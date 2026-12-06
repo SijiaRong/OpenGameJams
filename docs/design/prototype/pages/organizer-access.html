@@ -30,6 +30,7 @@
       <div class="org-account-list">
         <template data-role-options>
           <button type="button" data-go="organizer-application">
+            <span class="p-icon-tile p-icon-tile--small" aria-hidden="true" data-role-icon><i class="p-icon"></i></span>
             <span class="org-account-label"><strong data-role-name></strong><small data-role-summary></small></span>
             <span class="p-tag org-role-status" data-role-status></span>
           </button>
@@ -76,7 +77,7 @@
       <p>现阶段，平台功能全部免费开放。未来，我们可能会对成功举办的大型活动收取一定的服务费，用于覆盖实际运营成本。</p>
     </section>
     <div class="org-actions">
-      <button type="submit" class="p-primary">提交发起人审核 <span aria-hidden="true">→</span></button>
+      <button type="submit" class="p-primary">提交发起人审核 <i class="p-icon p-icon--small" data-lucide="arrow-right" aria-hidden="true"></i></button>
       <button type="button" class="p-link" data-go="roles">查看其他身份</button>
     </div>
   </form>
@@ -103,7 +104,7 @@
     </details>
   </div>
   <div class="p-screen-actions">
-    <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <span aria-hidden="true">→</span></button>
+    <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <i class="p-icon p-icon--small" data-lucide="arrow-right" aria-hidden="true"></i></button>
     <button type="button" class="p-link" data-go="roles">管理我的身份</button>
   </div>
 </template>

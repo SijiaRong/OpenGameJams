@@ -42,6 +42,12 @@
     media: '提供活动报道、拍摄或传播',
     venue: '提供空间、设备和可用档期'
   };
+  const roleIcons = {
+    organizer: ['flag', 'p-icon-tile--amber'],
+    sponsor: ['handshake'],
+    media: ['megaphone', 'p-icon-tile--mint'],
+    venue: ['map-pin', 'p-icon-tile--amber']
+  };
   const organizerDirectory = { campus: '高校游戏制作社', meetup: '独立开发者沙龙' };
   const roleStatusLabels = { unverified: '申请', pending: '待审核', approved: '已开通' };
   const partners = {
@@ -128,7 +134,7 @@
     }
   }
 
-  function fillCreditLogo(tile, name, key) {
+  function fillCreditLogo(tile, key) {
     const source = logos.get(key);
     if (source) {
       const image = document.createElement('img');
@@ -137,7 +143,11 @@
       if (key === 'founderpark') image.classList.add('p-logo-monochrome');
       tile.append(image);
     } else {
-      tile.textContent = [...name][0].toUpperCase();
+      const icon = document.createElement('i');
+      icon.className = 'p-icon';
+      icon.dataset.lucide = 'users-round';
+      tile.classList.add('p-icon-tile', 'p-icon-tile--small');
+      tile.append(icon);
     }
     tile.hidden = false;
   }
@@ -145,8 +155,7 @@
   function populateCreditLogos(view, data) {
     for (const tile of view.querySelectorAll('[data-credit-logo]')) {
       const label = tile.dataset.creditLogo;
-      const name = data[label];
-      if (name) fillCreditLogo(tile, name, data[label + 'Logo']);
+      if (data[label]) fillCreditLogo(tile, data[label + 'Logo']);
     }
   }
 
@@ -166,7 +175,7 @@
         const tile = document.createElement('span');
         tile.className = 'p-credit-logo';
         tile.setAttribute('aria-hidden', 'true');
-        fillCreditLogo(tile, name, key);
+        fillCreditLogo(tile, key);
         const label = document.createElement('span');
         label.className = 'event-assignment-name';
         label.textContent = name;
@@ -192,6 +201,10 @@
       const button = row.querySelector('button');
       button.dataset.go = organizer ? 'organizer-application' : 'provider-form';
       if (!organizer) button.dataset.params = 'category=' + role;
+      const [iconName, tileTone] = roleIcons[role];
+      const tile = row.querySelector('[data-role-icon]');
+      if (tileTone) tile.classList.add(tileTone);
+      tile.querySelector('i').dataset.lucide = iconName;
       row.querySelector('[data-role-name]').textContent = organizer ? '活动组织者' : categories[role];
       row.querySelector('[data-role-summary]').textContent = summary;
       row.querySelector('[data-role-status]').textContent = roleStatusLabels[status];
@@ -345,9 +358,6 @@
       }
       screenBody.replaceChildren(template.content.cloneNode(true));
       populate(screenBody, current.params);
-      if (screenBody.querySelector('[data-lucide]:not([hidden] *)')) {
-        globalThis.lucide?.createIcons?.({ attrs: { width: 20, height: 20 } });
-      }
       const { scene, sceneCategory } = template.dataset;
       if (scene && (!sceneCategory || sceneCategory === current.params.category)) {
         const artwork = document.createElement('div');
@@ -358,6 +368,7 @@
         screenBody.insertBefore(artwork, screenBody.querySelector(':scope > .p-screen-actions'));
       }
     }
+    renderIcons();
     screenTitle.focus({ preventScroll: true });
     viewport.scrollTop = scrollTop;
   }
@@ -444,12 +455,20 @@
       entry.querySelector('[data-event-toggle]').setAttribute('aria-expanded', String(selected));
       entry.querySelector('.event-detail').hidden = !selected;
     }
+    renderIcons();
+  }
+
+  function renderIcons() {
+    if (root.querySelector('i[data-lucide]:not([hidden] *)')) {
+      globalThis.lucide?.createIcons?.({ attrs: { width: 20, height: 20 } });
+    }
   }
 
   for (const entry of entries) {
     const event = new URLSearchParams(entry.querySelector('[data-go="event"]').dataset.params).get('event');
     populateCreditLogos(entry, bindings({ event }));
   }
+  renderIcons();
 
   cityFilter.addEventListener('change', () => {
     const matching = entries.filter((entry) => cityFilter.value === '全国' || entry.dataset.city === cityFilter.value);

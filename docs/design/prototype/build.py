@@ -32,6 +32,10 @@ def homepage():
     markup = re.sub(r'\n\s*<section class="(?:create-panel|event-extra|intent)"[^>]*>.*?</section>',
                     "", markup, flags=re.S)
     markup = re.sub(r'\n\s*<p class="rating-detail"[^>]*>.*?</p>', "", markup)
+    markup = markup.replace(
+        '<span aria-hidden="true">→</span>',
+        '<i class="p-icon p-icon--small" data-lucide="arrow-right" aria-hidden="true"></i>',
+    )
     markup = markup.replace("    display:grid; justify-items:center; padding:14px 3px;\n", "", 1)
     markup = re.sub(r'(?m)^  #ogj-roles \.(?:device|native(?: strong)?|capsule(?: i)?) \{[^\n]+\}\n', "", markup)
     markup = markup.replace('<div id="ogj-roles" class="viz-dotted-background">', '<div id="ogj-roles">', 1)
@@ -73,7 +77,7 @@ def homepage():
 
 
 def assemble():
-    theme = (ROOT / "theme.css").read_text()
+    theme = (ROOT / "theme.css").read_text() + "\n" + (ROOT / "icons.css").read_text()
     nav = (ROOT / "navigation.js").read_text()
     pages = "\n".join((ROOT / "pages" / name).read_text() for name in
                       ("events.html", "organizer.html", "organizer-access.html", "directory.html", "provider.html"))
@@ -81,7 +85,7 @@ def assemble():
   <div class="p-wrap viz-dotted-background">
     <article class="p-device" aria-labelledby="ogj-screen-title">
       <header class="p-navigation">
-        <button class="p-back" type="button" data-back aria-label="返回上一页" hidden>‹ 返回</button>
+        <button class="p-back" type="button" data-back aria-label="返回上一页" hidden><i class="p-icon p-icon--small" data-lucide="chevron-left" aria-hidden="true"></i>返回</button>
         <h1 class="p-route-focus" id="ogj-screen-title" tabindex="-1">OpenGameJams</h1>
         <span class="p-capsule" aria-hidden="true">•••<i></i>◎</span>
       </header>
@@ -91,13 +95,13 @@ def assemble():
       </div>
       <nav class="p-main-tabs" aria-label="底部导航">
         <button type="button" data-main-tab="home" aria-current="page">
-          <span class="p-tab-icon p-tab-icon--activity" aria-hidden="true"></span>活动
+          <i class="p-icon" data-lucide="calendar-days" aria-hidden="true"></i>活动
         </button>
         <button type="button" data-main-tab="directory">
-          <span class="p-tab-icon p-tab-icon--resources" aria-hidden="true"></span>资源
+          <i class="p-icon" data-lucide="layout-grid" aria-hidden="true"></i>资源
         </button>
         <button type="button" data-main-tab="account">
-          <span class="p-tab-icon p-tab-icon--account" aria-hidden="true"></span>我的
+          <i class="p-icon" data-lucide="user-round" aria-hidden="true"></i>我的
         </button>
       </nav>
       <div class="p-safe-area" aria-hidden="true"></div>

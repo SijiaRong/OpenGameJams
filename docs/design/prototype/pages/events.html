@@ -3,8 +3,6 @@
     --event-ink: #171717;
     --event-muted: #665e53;
     --event-rule: #e8dfca;
-    --event-violet: #4934af;
-    --event-tint: #f1ebff;
     --event-gold: #7a5721;
   }
 
@@ -151,22 +149,6 @@
 
   .event-flow .event-role--audience { background:#f8f3ff; border-color:#e2d6f2; }
 
-  .event-flow .event-role-mark {
-    border-radius: 7px;
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    font-size: 17px;
-    background: #fff0b9;
-    color: #61440d;
-  }
-
-  .event-flow .event-role--audience .event-role-mark {
-    color: var(--event-violet);
-    background: var(--event-tint);
-  }
-
   .event-flow .event-role strong,
   .event-flow .event-role small {
     display: block;
@@ -183,11 +165,6 @@
     line-height: 1.45;
   }
 
-  .event-flow .event-role-arrow {
-    font-size: 18px;
-    color: var(--event-violet);
-  }
-
   .event-flow > .event-page-actions {
     display: grid;
     gap: 8px;
@@ -201,19 +178,6 @@
 
   .event-flow .event-role-fields[hidden] {
     display: none;
-  }
-
-  .event-flow .event-result-mark {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: #ffe36e;
-    color: #242014;
-    display: grid;
-    place-items: center;
-    font-size: 24px;
-    font-weight: 850;
-    margin-bottom: 10px;
   }
 
   .event-flow .event-rating-number {
@@ -285,7 +249,7 @@
         <div data-event-assignment="media" hidden><dt>媒体合作方</dt><dd class="event-assignment-list"></dd></div>
         <div data-event-assignment="venue" hidden><dt>场地合作方</dt><dd class="event-assignment-list"></dd></div>
       </dl>
-      <button class="p-link event-rating-link" type="button" data-go="rating">查看组织者星级 <span aria-hidden="true">›</span></button>
+      <button class="p-link event-rating-link" type="button" data-go="rating">查看组织者星级 <i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i></button>
     </section>
   </div>
 </template>
@@ -300,14 +264,14 @@
   <div class="p-screen-actions event-flow">
     <div class="event-role-list">
       <button type="button" class="event-role" data-go="signup-form" data-params="role=player">
-        <span class="event-role-mark" aria-hidden="true">✦</span>
+        <span class="p-icon-tile p-icon-tile--large p-icon-tile--amber" aria-hidden="true"><i class="p-icon" data-lucide="gamepad-2"></i></span>
         <span><strong>选手报名</strong><small>组队创作并提交作品。</small></span>
-        <span class="event-role-arrow" aria-hidden="true">›</span>
+        <i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
       </button>
       <button type="button" class="event-role event-role--audience" data-go="signup-form" data-params="role=audience">
-        <span class="event-role-mark" aria-hidden="true">◎</span>
+        <span class="p-icon-tile p-icon-tile--large" aria-hidden="true"><i class="p-icon" data-lucide="eye"></i></span>
         <span><strong>观众报名</strong><small>预约到场，观看展示或试玩。</small></span>
-        <span class="event-role-arrow" aria-hidden="true">›</span>
+        <i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
       </button>
     </div>
   </div>
@@ -340,7 +304,7 @@
 <template data-screen="signup-result" data-title="报名回执" data-scene="ticket">
   <div class="p-content event-flow">
     <section class="p-hero">
-      <span class="event-result-mark" aria-hidden="true">✓</span>
+      <span class="p-icon-tile p-icon-tile--large" aria-hidden="true"><i class="p-icon" data-lucide="check"></i></span>
       <h2 class="event-title">演示报名已记录</h2>
       <p class="event-intro" data-bind="eventName">周末 Game Jam</p>
     </section>
