@@ -1,0 +1,80 @@
+<template data-screen="organizer-login" data-title="登录 / 注册">
+  <div class="p-content org-flow">
+    <header class="p-hero">
+      <h2>登录后发起活动</h2>
+      <p>使用微信登录。首次登录会创建账号，再填写发起人资料。</p>
+    </header>
+    <section class="p-card">
+      <h3>申请发起人资格</h3>
+      <ol class="p-steps"><li>提交基本资料和办赛经历</li><li>等待平台审核</li><li>通过后填写活动信息并申请资源</li></ol>
+    </section>
+    <button type="button" class="p-primary" data-organizer-action="login">微信登录 / 注册</button>
+    <p class="p-muted">原型体验使用演示账号。</p>
+  </div>
+</template>
+
+<template data-screen="organizer-application" data-title="申请发起人资格">
+  <form class="p-content org-flow" data-organizer-form data-form-go="organizer-status">
+    <header class="p-hero">
+      <h2>申请发起人资格</h2>
+      <p>资格通过后，你就可以发起 Game Jam 和申请办赛资源。</p>
+    </header>
+    <section class="p-card org-fields" aria-label="发起人资料">
+      <h3>发起人资料</h3>
+      <label class="p-field"><span>姓名</span><input name="organizerName" maxlength="40" required placeholder="请用演示姓名体验"></label>
+      <label class="p-field"><span>团队或机构（选填）</span><input name="organizerTeam" maxlength="60" placeholder="个人发起可留空"></label>
+      <label class="p-field"><span>联系邮箱或微信号</span><input name="organizerContact" maxlength="100" required placeholder="仅供平台审核与联系"></label>
+    </section>
+    <section class="p-card org-fields" aria-label="办赛经历">
+      <fieldset class="org-fieldset">
+        <legend><strong>你之前发起过 Game Jam 或类似活动吗？</strong></legend>
+        <div class="org-choices">
+          <label class="org-choice"><input type="radio" name="organizerExperience" value="有" required>发起过</label>
+          <label class="org-choice"><input type="radio" name="organizerExperience" value="无" required>首次发起</label>
+        </div>
+      </fieldset>
+      <div class="org-fields" data-field="organizerExperience" data-value="有" hidden>
+        <p class="p-note">提供一场可核实的往届活动。平台核实办赛经历后，免收发起人审核费。</p>
+        <label class="p-field"><span>往届活动名称</span><input name="organizerPastName" maxlength="80" required placeholder="例如：2025 秋季校园 Game Jam" disabled></label>
+        <label class="p-field"><span>可核实的公开链接</span><input name="organizerPastLink" type="url" pattern="https?://.+" maxlength="300" required placeholder="活动报名页、官方报道或成果页" disabled></label>
+        <label class="p-field"><span>你在活动中的职责</span><input name="organizerPastRole" maxlength="100" required placeholder="例如：主办，负责招募、场地与赛程" disabled></label>
+      </div>
+      <div class="org-fields" data-field="organizerExperience" data-value="无" hidden>
+        <p class="p-note">平台会安排工作人员与你沟通办赛计划。若需收取人工审核费，平台会在安排审核前说明金额与用途，待你确认后再继续。</p>
+        <label class="p-field"><span>简单说说你的首次办赛计划</span><textarea name="organizerFirstPlan" rows="3" maxlength="400" required placeholder="预计在哪办、规模多大、目前准备到哪一步？" disabled></textarea></label>
+      </div>
+    </section>
+    <section class="p-card">
+      <h3>平台如何运营</h3>
+      <p class="p-muted">OpenGameJams 以非营利为目的，帮助社区组织 Game Jam。若收取人工审核费，费用用于覆盖工作人员沟通与资料核实的成本。</p>
+    </section>
+    <div class="org-actions"><button type="submit" class="p-primary">提交发起人审核 <span aria-hidden="true">→</span></button></div>
+  </form>
+</template>
+
+<template data-screen="organizer-status" data-title="发起人审核">
+  <div class="p-content org-flow">
+    <header class="p-hero">
+      <span class="p-tag" data-bind="organizerStatusLabel"></span>
+      <h2 data-bind="organizerStatusTitle"></h2>
+      <p data-bind="organizerStatusNote"></p>
+    </header>
+    <section class="p-card">
+      <h3>申请记录</h3>
+      <dl class="org-info">
+        <div><dt>申请人</dt><dd data-bind="organizerName"></dd></div>
+        <div><dt>审核方式</dt><dd data-bind="organizerReviewMethod"></dd></div>
+        <div><dt>审核费用</dt><dd data-bind="organizerReviewFee"></dd></div>
+      </dl>
+    </section>
+    <div class="org-actions">
+      <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <span aria-hidden="true">→</span></button>
+      <button type="button" class="p-link" data-go="account">查看我的</button>
+    </div>
+    <details class="p-card org-demo" data-field="organizerStatus" data-value="pending" hidden>
+      <summary>原型演示</summary>
+      <p class="p-muted">用模拟审核结果体验后续流程。</p>
+      <button type="button" class="p-secondary" data-organizer-action="approve">模拟平台审核通过</button>
+    </details>
+  </div>
+</template>

@@ -61,7 +61,7 @@ def assemble():
     theme = (ROOT / "theme.css").read_text()
     nav = (ROOT / "navigation.js").read_text()
     pages = "\n".join((ROOT / "pages" / name).read_text() for name in
-                      ("events.html", "organizer.html", "directory.html", "provider.html"))
+                      ("events.html", "organizer.html", "organizer-access.html", "directory.html", "provider.html"))
     shell = """
   <div class="p-wrap viz-dotted-background" hidden>
     <article class="p-device" aria-labelledby="ogj-screen-title">

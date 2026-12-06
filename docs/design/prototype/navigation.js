@@ -42,6 +42,14 @@
   };
   const values = Object.create(null);
   const records = { creation: new Map(), signup: new Map(), provider: new Map() };
+  const workingCreations = new Map();
+  const organizerNotes = {
+    'signed-out': '微信登录后可申请发起人资格。',
+    unverified: '提交基本资料与办赛经历，审核通过后可发起活动。',
+    pending: '资料待审核。通过后会开放发起活动权限。',
+    approved: '发起人资格已通过，可以发起活动。'
+  };
+  let organizerStatus = 'signed-out';
   let creationSequence = 0;
   const trail = [];
   let current = { name: 'home', params: {} };
@@ -51,6 +59,8 @@
     const partner = partners[params.partner] || partners.actionlink;
     const category = params.category || partner[1];
     const submitted = params.mode === 'submit';
+    const experienced = values.organizerExperience === '有';
+    const approved = organizerStatus === 'approved';
     return {
       ...values,
       eventName: event.name, eventIntro: event.intro, eventCity: event.city, eventDate: event.date,
@@ -58,9 +68,34 @@
       partnerName: partner[0], partnerCategory: categories[partner[1]], partnerDescription: partner[2],
       categoryLabel: categories[category],
       roleLabel: params.role === 'audience' ? '观众' : '选手',
-      createModeLabel: submitted ? '已提交审核' : '草稿已保存',
-      createModeNote: submitted ? '演示稿已进入待审核状态。平台收到资源需求后协助对接。' : '演示草稿已暂存在本次预览，可返回继续编辑。'
+      organizerStatus,
+      accountLabel: organizerStatus === 'signed-out' ? '尚未登录 · 演示预览' : '微信演示账号',
+      accountOrganizerNote: organizerNotes[organizerStatus],
+      organizerStatusLabel: approved ? '已通过 · 演示' : '待审核 · 演示',
+      organizerStatusTitle: approved ? '发起人资格已通过' : '已提交发起人资料',
+      organizerStatusNote: approved ? organizerNotes.approved : experienced
+        ? '平台将核实你提供的往届活动资料。'
+        : '工作人员将联系你了解办赛计划。如涉及费用，会先联系你确认。',
+      organizerReviewMethod: experienced ? '核实往届活动' : '工作人员沟通审核',
+      organizerReviewFee: experienced ? (approved ? '已豁免' : '经历核实后免收') : '如需收取，将提前确认',
+      createDateLabel: values.createDate?.replace('T', ' '),
+      createEndDateLabel: values.createEndDate?.replace('T', ' '),
+      createRegistrationEndLabel: values.createRegistrationEnd?.replace('T', ' '),
+      createModeLabel: submitted ? '已提交活动审核' : '草稿已保存',
+      createModeNote: submitted ? '活动通过发布审核后才会公开。平台会跟进提交的资源需求。' : '演示草稿已暂存在本次预览，可返回继续编辑。'
     };
+  }
+
+  function updateConditionalFields(view, data, form) {
+    for (const section of view.querySelectorAll('[data-field]')) {
+      const { field, value } = section.dataset;
+      const controls = form?.elements.namedItem(field);
+      const selected = controls ? new FormData(form).getAll(field) : (data[field] || '').split('、').filter(Boolean);
+      section.hidden = value ? !value.split('|').some((option) => selected.includes(option)) : !selected.length;
+      for (const input of section.querySelectorAll('input, select, textarea')) {
+        input.disabled = Boolean(input.closest('[data-field][hidden]'));
+      }
+    }
   }
 
   function populate(view, params) {
@@ -111,17 +146,50 @@
       }
       field.value = prior;
     }
+    const form = view.querySelector('form[data-organizer-form]');
+    const updateConditions = () => updateConditionalFields(view, data, form);
+    form?.addEventListener('change', updateConditions);
+    updateConditions();
+
     const start = view.querySelector('[name="createDate"]');
     const end = view.querySelector('[name="createEndDate"]');
     if (start && end) {
       const validateDates = () => {
         end.min = start.value;
-        end.setCustomValidity(end.value && start.value && end.value < start.value ? '结束日期不得早于开始日期。' : '');
+        end.setCustomValidity(end.value && start.value && end.value <= start.value ? '结束时间必须晚于开始时间。' : '');
       };
       start.addEventListener('input', validateDates);
       end.addEventListener('input', validateDates);
       validateDates();
     }
+    const deadline = view.querySelector('[name="createRegistrationEnd"]');
+    if (deadline) deadline.max = values.createDate;
+    const sponsorBy = view.querySelector('[name="createSponsorBy"]');
+    if (sponsorBy) sponsorBy.max = values.createDate?.slice(0, 10) || '';
+  }
+
+  function captureForm(form) {
+    const data = new FormData(form);
+    const organizerForm = form.hasAttribute('data-organizer-form');
+    for (const field of form.querySelectorAll(organizerForm ? '[name]' : '[name]:enabled')) {
+      values[field.name] = data.getAll(field.name).map((value) => String(value).trim()).filter(Boolean).join('、');
+    }
+    if (current.name.startsWith('create')) {
+      workingCreations.set(current.params.record, Object.fromEntries(
+        Object.entries(values).filter(([name]) => name.startsWith('create'))
+      ));
+    }
+  }
+
+  function completeForm(form) {
+    if (form.hasAttribute('data-organizer-form')) {
+      for (const field of form.querySelectorAll('input:not([type]), textarea')) field.value = field.value.trim();
+    }
+    if (!form.reportValidity()) return;
+    captureForm(form);
+    const submittedApplication = current.name === 'organizer-application';
+    if (submittedApplication) organizerStatus = 'pending';
+    navigate(form.dataset.formGo, form.dataset.params, submittedApplication);
   }
 
   function render(focusTarget) {
@@ -129,6 +197,13 @@
     home.hidden = !isHome;
     shell.hidden = isHome;
     if (!isHome) {
+      if (current.name.startsWith('create')) {
+        const recordId = current.params.record;
+        const fields = current.name === 'create-result' ? records.creation.get(recordId)?.fields : workingCreations.get(recordId);
+        for (const field of Object.keys(values)) if (field.startsWith('create')) delete values[field];
+        values.createHost = values.organizerTeam || values.organizerName;
+        Object.assign(values, fields);
+      }
       const template = screens.get(current.name);
       screenTitle.textContent = template.dataset.title;
       screenBody.replaceChildren(template.content.cloneNode(true));
@@ -138,35 +213,42 @@
     (isHome ? home : shell).scrollIntoView({ block: 'start' });
   }
 
-  function navigate(name, params = '') {
+  function accessibleRoute(name) {
+    if (!name.startsWith('create') && name !== 'organizer-application' && name !== 'organizer-status') return name;
+    if (organizerStatus === 'signed-out') return 'organizer-login';
+    if (organizerStatus === 'unverified') return 'organizer-application';
+    if (organizerStatus === 'pending' || name === 'organizer-application') return 'organizer-status';
+    return name;
+  }
+
+  function navigate(target, params = '', replace = false) {
+    const name = accessibleRoute(target);
     if (name !== 'home' && !screens.has(name)) throw new Error('Unknown prototype screen: ' + name);
     if (name === 'home') {
       trail.length = 0;
       current = { name: 'home', params: {} };
     } else {
-      trail.push(current);
+      if (!replace && current.name !== name) trail.push(current);
       const requested = Object.fromEntries(new URLSearchParams(params));
       const combined = { ...current.params, ...requested };
       if (name === 'create') {
         combined.record = requested.record || 'draft-' + ++creationSequence;
-        for (const field of Object.keys(values)) {
-          if (field.startsWith('create')) delete values[field];
-        }
-        Object.assign(values, records.creation.get(combined.record)?.fields);
       }
       if (combined.partner && partners[combined.partner] && name === 'partner') {
         combined.category = partners[combined.partner][1];
       }
-      if (name === 'create-result') {
+      if (name === 'create-result' && !requested.record) {
         const record = combined.record;
         const submitted = combined.mode === 'submit';
-        if (requested.record) Object.assign(values, records.creation.get(record)?.fields);
         records.creation.set(record, {
           name: values.createName, status: submitted ? '待审核' : '草稿',
           route: submitted ? 'create-result' : 'create',
           params: new URLSearchParams({ record, mode: combined.mode }).toString(),
-          fields: Object.fromEntries(Object.entries(values).filter(([field]) => field.startsWith('create')))
+          fields: workingCreations.get(record)
         });
+        if (submitted) {
+          while (trail.at(-1)?.name.startsWith('create') && trail.at(-1).params.record === record) trail.pop();
+        }
       }
       if (name === 'signup-result') {
         records.signup.set(combined.event + ':' + combined.role, {
@@ -198,13 +280,30 @@
     eventCount.textContent = cityFilter.value + '，共 ' + matching.length + ' 场活动';
   });
   root.addEventListener('click', (event) => {
-    const element = event.target.closest('[data-go], [data-back], [data-event-toggle]');
+    const form = event.target.closest('button[type="submit"]')?.form;
+    if (form?.hasAttribute('data-form-go')) {
+      // The inline preview allows scripts but blocks native form submission.
+      event.preventDefault();
+      completeForm(form);
+      return;
+    }
+    const element = event.target.closest('[data-go], [data-back], [data-event-toggle], [data-organizer-action]');
     if (!element || !root.contains(element)) return;
     event.preventDefault();
     if (element.hasAttribute('data-event-toggle')) {
       expandEvent(element.getAttribute('aria-expanded') === 'true' ? null : element.closest('.event-entry'));
     } else if (element.hasAttribute('data-back')) {
-      current = trail.pop() || { name: 'home', params: {} };
+      const form = screenBody.querySelector('form[data-organizer-form]');
+      if (form) captureForm(form);
+      do {
+        current = trail.pop() || { name: 'home', params: {} };
+      } while (accessibleRoute(current.name) !== current.name || (current.name === 'organizer-login' && organizerStatus !== 'signed-out'));
+      render(true);
+    } else if (element.dataset.organizerAction === 'login' && organizerStatus === 'signed-out') {
+      organizerStatus = 'unverified';
+      navigate(current.params.next === 'account' ? 'account' : 'organizer-application', '', true);
+    } else if (element.dataset.organizerAction === 'approve' && organizerStatus === 'pending') {
+      organizerStatus = 'approved';
       render(true);
     } else {
       navigate(element.dataset.go, element.dataset.params);
@@ -214,10 +313,6 @@
     const form = event.target.closest('form[data-form-go]');
     if (!form) return;
     event.preventDefault();
-    const data = new FormData(form);
-    for (const field of form.querySelectorAll('[name]:enabled')) {
-      values[field.name] = data.getAll(field.name).map((value) => String(value).trim()).filter(Boolean).join('、');
-    }
-    navigate(form.dataset.formGo, form.dataset.params);
+    completeForm(form);
   });
 })();
