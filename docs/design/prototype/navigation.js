@@ -300,8 +300,10 @@
 
   function completeForm(form) {
     const submittedProvider = current.name === 'provider-form';
-    if (form.hasAttribute('data-organizer-form') || submittedProvider) {
-      for (const field of form.querySelectorAll('input:not([type]), textarea')) field.value = field.value.trim();
+    if (form.hasAttribute('data-organizer-form') || submittedProvider || current.name === 'inquiry') {
+      for (const field of form.querySelectorAll('input:not([type]), input[type="text"], textarea')) {
+        field.value = field.value.trim();
+      }
     }
     if (!form.reportValidity()) return;
     if (submittedProvider) {
@@ -397,7 +399,14 @@
     }
     if (!screens.has(name)) throw new Error('Unknown prototype screen: ' + name);
     rememberMainTab();
-    if (!replace && current.name !== name) trail.push({ ...current, scrollTop: viewport.scrollTop });
+    if (name === 'inquiry-sent') {
+      if (trail.at(-1)?.name === 'inquiry') trail.pop();
+    } else if (!replace && current.name !== name) {
+      trail.push({ ...current, scrollTop: viewport.scrollTop });
+    }
+    if (name === 'inquiry' && current.name === 'partner') {
+      for (const field of ['inquiryName', 'inquiryNote', 'inquiryContact']) delete values[field];
+    }
     if (name === 'login') combined.next = target === 'login' ? requested.next || 'roles' : target;
     if (name === 'create') {
       combined.record = requested.record || 'draft-' + ++creationSequence;

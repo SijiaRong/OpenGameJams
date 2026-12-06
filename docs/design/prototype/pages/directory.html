@@ -158,7 +158,7 @@
       <label class="p-field">联络方式（可选）
         <input name="inquiryContact" type="text" maxlength="80" autocomplete="off" placeholder="如团队邮箱">
       </label>
-      <p class="p-note">概念预览。请使用示例信息，提交后仅在本次预览中展示。</p>
+      <p class="p-note">请使用示例信息。填写后可先预览，再体验发起询问。</p>
     </form>
   </div>
   <div class="p-screen-actions">
@@ -177,11 +177,30 @@
         <div><dt>活动</dt><dd data-bind="inquiryName">活动名称</dd></div>
         <div><dt>合作对象</dt><dd data-bind="partnerName">合作方</dd></div>
         <div><dt>合作需求</dt><dd data-bind="inquiryNote">合作需求</dd></div>
+        <div data-field="inquiryContact" hidden><dt>联络方式</dt><dd data-bind="inquiryContact"></dd></div>
       </dl>
     </section>
   </div>
   <div class="p-screen-actions">
-    <button type="button" class="p-primary" data-back>修改询问</button>
-    <button type="button" class="p-link" data-go="directory">返回资源目录</button>
+    <button type="button" class="p-primary" data-go="inquiry-sent">发起询问</button>
+    <button type="button" class="p-secondary" data-back>修改询问</button>
+  </div>
+</template>
+
+<template data-screen="inquiry-sent" data-title="询问回执" data-scene="record">
+  <div class="p-content directory-flow">
+    <section class="p-hero">
+      <h2>询问已提交</h2>
+      <p>演示回执 · 仅在本次预览中生效</p>
+    </section>
+    <section class="p-card" aria-label="询问摘要">
+      <dl class="p-summary">
+        <div><dt>活动</dt><dd data-bind="inquiryName">活动名称</dd></div>
+        <div><dt>合作对象</dt><dd data-bind="partnerName">合作方</dd></div>
+      </dl>
+    </section>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-go="directory">查看办赛资源</button>
   </div>
 </template>

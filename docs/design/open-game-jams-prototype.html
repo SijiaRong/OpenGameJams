@@ -1456,7 +1456,7 @@
       <label class="p-field">联络方式（可选）
         <input name="inquiryContact" type="text" maxlength="80" autocomplete="off" placeholder="如团队邮箱">
       </label>
-      <p class="p-note">概念预览。请使用示例信息，提交后仅在本次预览中展示。</p>
+      <p class="p-note">请使用示例信息。填写后可先预览，再体验发起询问。</p>
     </form>
   </div>
   <div class="p-screen-actions">
@@ -1475,12 +1475,31 @@
         <div><dt>活动</dt><dd data-bind="inquiryName">活动名称</dd></div>
         <div><dt>合作对象</dt><dd data-bind="partnerName">合作方</dd></div>
         <div><dt>合作需求</dt><dd data-bind="inquiryNote">合作需求</dd></div>
+        <div data-field="inquiryContact" hidden><dt>联络方式</dt><dd data-bind="inquiryContact"></dd></div>
       </dl>
     </section>
   </div>
   <div class="p-screen-actions">
-    <button type="button" class="p-primary" data-back>修改询问</button>
-    <button type="button" class="p-link" data-go="directory">返回资源目录</button>
+    <button type="button" class="p-primary" data-go="inquiry-sent">发起询问</button>
+    <button type="button" class="p-secondary" data-back>修改询问</button>
+  </div>
+</template>
+
+<template data-screen="inquiry-sent" data-title="询问回执" data-scene="record">
+  <div class="p-content directory-flow">
+    <section class="p-hero">
+      <h2>询问已提交</h2>
+      <p>演示回执 · 仅在本次预览中生效</p>
+    </section>
+    <section class="p-card" aria-label="询问摘要">
+      <dl class="p-summary">
+        <div><dt>活动</dt><dd data-bind="inquiryName">活动名称</dd></div>
+        <div><dt>合作对象</dt><dd data-bind="partnerName">合作方</dd></div>
+      </dl>
+    </section>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-go="directory">查看办赛资源</button>
   </div>
 </template>
 
@@ -2010,8 +2029,10 @@
 
   function completeForm(form) {
     const submittedProvider = current.name === 'provider-form';
-    if (form.hasAttribute('data-organizer-form') || submittedProvider) {
-      for (const field of form.querySelectorAll('input:not([type]), textarea')) field.value = field.value.trim();
+    if (form.hasAttribute('data-organizer-form') || submittedProvider || current.name === 'inquiry') {
+      for (const field of form.querySelectorAll('input:not([type]), input[type="text"], textarea')) {
+        field.value = field.value.trim();
+      }
     }
     if (!form.reportValidity()) return;
     if (submittedProvider) {
@@ -2107,7 +2128,14 @@
     }
     if (!screens.has(name)) throw new Error('Unknown prototype screen: ' + name);
     rememberMainTab();
-    if (!replace && current.name !== name) trail.push({ ...current, scrollTop: viewport.scrollTop });
+    if (name === 'inquiry-sent') {
+      if (trail.at(-1)?.name === 'inquiry') trail.pop();
+    } else if (!replace && current.name !== name) {
+      trail.push({ ...current, scrollTop: viewport.scrollTop });
+    }
+    if (name === 'inquiry' && current.name === 'partner') {
+      for (const field of ['inquiryName', 'inquiryNote', 'inquiryContact']) delete values[field];
+    }
     if (name === 'login') combined.next = target === 'login' ? requested.next || 'roles' : target;
     if (name === 'create') {
       combined.record = requested.record || 'draft-' + ++creationSequence;
