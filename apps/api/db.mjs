@@ -111,6 +111,27 @@ export function openDatabase(path) {
       `);
     });
   }
+  if (db.prepare('PRAGMA user_version').get().user_version === 2) {
+    transaction(db, () => {
+      if (db.prepare('PRAGMA user_version').get().user_version !== 2) return;
+      db.exec(`
+        CREATE TABLE jam_page_packages (
+          jam_id TEXT PRIMARY KEY REFERENCES jams(id),
+          revision INTEGER NOT NULL,
+          package TEXT
+        ) STRICT;
+        CREATE TABLE jam_page_previews (
+          digest TEXT PRIMARY KEY,
+          jam_id TEXT NOT NULL REFERENCES jam_page_packages(jam_id),
+          revision INTEGER NOT NULL,
+          expires_at INTEGER NOT NULL
+        ) STRICT;
+        CREATE INDEX jam_page_preview_expiry ON jam_page_previews(expires_at);
+        CREATE INDEX jam_page_preview_jam ON jam_page_previews(jam_id);
+        PRAGMA user_version = 3;
+      `);
+    });
+  }
   return db;
 }
 

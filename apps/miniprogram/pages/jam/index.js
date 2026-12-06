@@ -62,8 +62,9 @@ Page({
         const { organization, contact, offer } = jam.sponsorIntent;
         this.setData({ organization, contact, offer });
       }
-      if (firstLoad && this.target === 'sponsorship' && jam.sponsorBrief) {
-        wx.nextTick(() => wx.pageScrollTo({ selector: '#sponsorship', duration: 0 }));
+      if (firstLoad && ((this.target === 'sponsorship' && jam.sponsorBrief) ||
+          (['participant', 'audience'].includes(this.target) && ['published', 'canceled'].includes(jam.publication)))) {
+        wx.nextTick(() => wx.pageScrollTo({ selector: '#' + this.target, duration: 0 }));
       }
     } catch (error) {
       if (error.status === 404) {
@@ -84,6 +85,12 @@ Page({
   copy(event) { wx.setClipboardData({ data: event.currentTarget.dataset.value }); },
 
   preview(event) { wx.previewImage({ urls: [event.currentTarget.dataset.url] }); },
+
+  openCustomPage() {
+    const jam = this.data.jam;
+    if (!jam?.pageUrl && !jam?.canPreviewPage) return;
+    wx.navigateTo({ url: '/pages/custom-page/index?id=' + this.id + (jam.canPreviewPage ? '&preview=1' : '') });
+  },
 
   edit() { wx.navigateTo({ url: '/pages/edit/index?id=' + this.id }); },
 
@@ -150,6 +157,7 @@ Page({
   async publication(event) {
     const action = event.currentTarget.dataset.action;
     const { reason } = this.data;
+    const pageRevision = action === 'approve' ? this.data.jam.pageRevision : undefined;
     if (['approve', 'cancel', 'take_down'].includes(action)) {
       const title = { approve: '通过并公开发布活动', cancel: '取消活动', take_down: '下架活动' }[action];
       const confirmed = await new Promise((resolve) => {
@@ -157,7 +165,7 @@ Page({
       });
       if (!confirmed) return;
     }
-    if (await this.update('publication', 'PUT', { action, reason }, '活动状态已更新')) {
+    if (await this.update('publication', 'PUT', { action, reason, pageRevision }, '活动状态已更新')) {
       this.setData({ reason: '' });
     }
   },

@@ -2,6 +2,7 @@
   "pages": [
     "pages/home/index",
     "pages/jam/index",
+    "pages/custom-page/index",
     "pages/account/index",
     "pages/edit/index",
     "pages/review/index",

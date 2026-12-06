@@ -1,0 +1,13 @@
+{
+  "sdkVersion": 1,
+  "theme": "paper",
+  "organizer": { "name": "周末造游戏工作室" },
+  "partners": [],
+  "sections": [
+    { "type": "custom", "htmlFile": "hero.html", "cssFile": "hero.css" },
+    { "type": "registration" },
+    { "type": "intro" },
+    { "type": "organizer" },
+    { "type": "partners" }
+  ]
+}

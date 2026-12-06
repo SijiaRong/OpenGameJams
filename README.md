@@ -10,12 +10,14 @@
 - 平台审核员可发布、退回或下架活动，有审核记录。参赛者可报名或撤回，按活动设置由发起人确认或即时确认。观众可查看展示，活动需要时可开放独立预约名额。
 - 赞助商浏览开放合作的活动，提交资源意向。发起人与赞助方线下确认后记录确认和交付。报名名单和合作联系方式按权限返回。
 - 组织者可在原生编辑页编排封面、图文及问答。同一草稿可授权 Agent 通过 CLI 编辑，发布仍使用现有审核流程。
+- 组织者可通过活动专页 SDK 上传自己的布局，用平台组件展示赛事、主办方、合作方和报名。
 
 ## 本地运行
 
-需要 Node.js 24 和微信开发者工具。小程序使用微信原生页面，API 使用 Node.js 和 SQLite，无需安装项目依赖。
+需要 Node.js 24 和微信开发者工具。小程序使用微信原生页面，API 使用 Node.js 和 SQLite。
 
 ```sh
+npm ci
 npm run demo
 ```
 
@@ -38,8 +40,29 @@ npm run --silent ogj -- save "$OGJ_EVENT_ID" page.json
 npm run --silent ogj -- preview "$OGJ_EVENT_ID" > preview.html
 ```
 
-原生小程序可用「预览详情」查看未保存修改。CLI 的 `preview` 输出已保存的草稿预览。首版封面和区块图片使用已托管的 HTTPS 图片地址。令牌只授权指定草稿的图文编辑，24 小时后过期。组织者可随时撤销，提交审核也会撤销令牌。
+原生小程序可用「预览详情」查看未保存修改。CLI 的 `preview` 输出已保存的草稿预览。封面和区块图片使用已托管的 HTTPS 图片地址。令牌限指定活动的草稿内容编辑，24 小时后过期。组织者可随时撤销，提交审核也会撤销令牌。
 
 集成方可直接使用 `GET /api/jams/{id}/editor` 读取草稿和版本，或用 `PUT /api/jams/{id}/editor` 提交 `contentRevision` 及要修改的 `coverUrl`、`contentBlocks`。两种请求都接受 `Authorization: Bearer <编辑令牌>`。遇到 409 时应重新读取最新版本并合并修改。[GUI 操作和 Agent 技能](.agents/skills/open-game-jams-page/SKILL.md)
+
+## 上传活动专页
+
+从[示例专页](examples/activity-page/page.json)复制一个目录，按活动调整 `page.json`、HTML 和 CSS。沿用活动自己的 Agent 编辑令牌。
+
+```sh
+npm run --silent ogj -- page-status "$OGJ_EVENT_ID"
+npm run --silent ogj -- page-upload "$OGJ_EVENT_ID" examples/activity-page 0
+npm run --silent ogj -- page-preview "$OGJ_EVENT_ID"
+```
+
+把命令中的 `0` 换成 `page-status` 返回的 `revision`。`page-preview` 生成 15 分钟有效的网页预览链接。组织者也可在草稿详情打开「预览活动专页」。提交审核后，审核员可预览同一版本。通过后「查看活动专页」才会对公众开放。移除草稿专页可用 `page-clear` 并传入当前版本。
+
+- `sdkVersion` 使用 `1`。`theme` 支持 `paper` 和 `arena`，两者共用适配手机的排版、可读字号和按钮规范。
+- `sections` 中 `intro`、`organizer`、`partners`、`registration` 各需出现一次，可重新排序。赛事介绍使用活动资料中的正文。`organizer` 是唯一主办方，`partners` 可填写协办、赞助、媒体和场地，角色分别为 `cohost`、`sponsor`、`media`、`venue`。每项必填 `name`，可填 `logo`。暂时没有合作方时传 `[]`。
+- 可加入最多四个 `custom` 区块，用 `htmlFile` 和 `cssFile` 引用目录内的文件。HTML 支持标题、正文、列表、图片和折叠说明。CSS 仅应用到所在区块。可在 `assets` 声明 PNG、JPEG 或 WebP 图片，映射到本地文件。HTML 的图片 `src` 和机构的 `logo` 使用该资源名。请填写 HTML 图片的 `alt`。
+- 平台 SDK 决定可用报名入口和名额状态。在微信内，按钮会进入小程序原有的参赛或观众预约区域，由平台处理登录及报名。
+
+其他接口使用同一个活动编辑令牌。`GET /api/jams/{id}/page-package` 读取版本与上传状态，`PUT` 提交 `{revision, package}`。可用 `package: null` 移除当前专页。API 接受直接内联的 `html`、`css` 和 Base64 图片数据。`POST /api/jams/{id}/page-preview` 返回预览链接及过期时间。页面包上传权限仅限草稿或已退回活动。
+
+在正式环境，把 `OGJ_PAGE_ORIGIN` 设为微信小程序已配置的 HTTPS 业务域名，并在该域名代理 `/event-pages/` 到 API 服务。`wx.request` 仍使用原有 API 合法域名。正式开通前，用体验版在真机验证 WebView 和报名跳转。
 
 生产测试域名计划使用 `actionl.ink` 的独立路径或子域。真实 AppID、部署地址、微信域名和提审配置见 [部署交接](docs/pilot-acceptance.md#mac-agent-部署交接)。

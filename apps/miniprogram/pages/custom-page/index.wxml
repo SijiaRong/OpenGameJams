@@ -1,0 +1,10 @@
+<web-view wx:if="{{url}}" src="{{url}}" binderror="webError" />
+<view class="page" wx:else>
+  <view class="card stack">
+    <view wx:if="{{loading}}">正在打开活动专页…</view>
+    <block wx:else>
+      <view class="error">{{error}}</view>
+      <button class="secondary" bindtap="load">重试</button>
+    </block>
+  </view>
+</view>

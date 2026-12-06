@@ -102,7 +102,7 @@ function updatedArticle(body, old) {
   return { coverUrl, contentBlocks, contentRevision: (old?.contentRevision ?? 0) + Number(Boolean(changed)) };
 }
 
-function jamEditorRow(db, id, user, authorization) {
+export function jamEditorRow(db, id, user, authorization) {
   if (!user) requireEditorToken(db, id, authorization);
   const row = user ? ownJam(db, id, user) : rowFor(db, id);
   if (!draftStates.includes(row.publication)) throw new HttpError(409, '只有草稿或已退回活动可以编辑图文');
@@ -328,6 +328,10 @@ export function changePublication(db, id, user, input) {
     if (reviewerAction && row.hostId === user.id) throw new HttpError(403, '请由其他审核员处理自己的活动');
     const rule = rules[action];
     if (!rule.from.includes(row.publication)) throw new HttpError(409, '当前状态无法进行此操作');
+    if (action === 'approve') {
+      const page = db.prepare('SELECT revision FROM jam_page_packages WHERE jam_id = ?').get(id);
+      if (page && page.revision !== input.pageRevision) throw new HttpError(409, '专页版本已变化，请刷新并重新核对');
+    }
     if (action === 'cancel' && row.endsAt <= now()) throw new HttpError(409, '活动已结束');
     if (['submit', 'approve'].includes(action) && row.signupDeadline <= now()) {
       throw new HttpError(409, '报名已截止，请先更新时间');

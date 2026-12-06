@@ -7,6 +7,8 @@ import {
   changePublication, decideRegistration, decideSponsorship, field, getJam, getJamEditor, listJams,
   manageJamEditorToken, publishUpdate, saveJam, saveJamEditor, setRegistration, setSponsorship
 } from './jams.mjs';
+import { createPreview, getPageDocument, PAGE_BODY_BYTES, pageStatus, publicPagePath, savePagePackage } from './page-packages.mjs';
+import { respondPage } from './page-renderer.mjs';
 
 const JAM_BODY_BYTES = 128 * 1024;
 
@@ -45,7 +47,15 @@ function json(res, status, value) {
   res.end(JSON.stringify(value));
 }
 
-export function buildServer({ db, appId, appSecret, fetcher, demo = false, reviewerIds = new Set() }) {
+export function buildServer({ db, appId, appSecret, fetcher, demo = false, reviewerIds = new Set(), pageOrigin = '' }) {
+  if (pageOrigin) {
+    const parsed = new URL(pageOrigin);
+    if (parsed.protocol !== 'https:' || ![parsed.origin, parsed.origin + '/'].includes(pageOrigin)) {
+      throw new Error('OGJ_PAGE_ORIGIN must be an HTTPS origin');
+    }
+    pageOrigin = parsed.origin;
+  }
+  const customPages = demo || Boolean(pageOrigin);
   return createServer({ requestTimeout: 15000 }, async (req, res) => {
     try {
       const { pathname, searchParams } = new URL(req.url, 'http://localhost');
@@ -60,6 +70,13 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false, revie
         const session = getSession(db, req.headers.authorization, required);
         if (!session) return null;
         return { ...session, user: markRole(session.user) };
+      };
+      const jamJson = (status, jam) => {
+        if (!customPages) return json(res, status, jam);
+        const page = publicPagePath(db, jam);
+        return json(res, status, {
+          ...jam, ...page, pagePackagesEnabled: true, pageUrl: page.pageUrl ? pageOrigin + page.pageUrl : ''
+        });
       };
       if (route === 'GET /health') return json(res, 200, { ok: true, demo });
       if (route === 'POST /api/auth/wechat') {
@@ -93,15 +110,19 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false, revie
       }
       if (route === 'POST /api/jams') {
         const { user } = auth();
-        return json(res, 201, saveJam(db, user, await readJson(req, JAM_BODY_BYTES)));
+        return jamJson(201, saveJam(db, user, await readJson(req, JAM_BODY_BYTES)));
       }
-      const match = /^\/api\/jams\/([a-f0-9-]{36})(?:\/(registration|audience|registration-review|publication|updates|sponsorship|sponsorship-review|editor|editor-token))?$/.exec(pathname);
+      const eventPage = /^\/event-pages\/([a-f0-9-]{36})$/.exec(pathname);
+      if (customPages && eventPage && method === 'GET') {
+        return respondPage(res, getPageDocument(db, eventPage[1], searchParams.get('preview')));
+      }
+      const match = /^\/api\/jams\/([a-f0-9-]{36})(?:\/(registration|audience|registration-review|publication|updates|sponsorship|sponsorship-review|editor|editor-token|page-package|page-preview))?$/.exec(pathname);
       if (match) {
         const [, id, action] = match;
-        if (!action && method === 'GET') return json(res, 200, getJam(db, id, auth(false)?.user));
+        if (!action && method === 'GET') return jamJson(200, getJam(db, id, auth(false)?.user));
         if (!action && method === 'PUT') {
           const { user } = auth();
-          return json(res, 200, saveJam(db, user, await readJson(req, JAM_BODY_BYTES), id));
+          return jamJson(200, saveJam(db, user, await readJson(req, JAM_BODY_BYTES), id));
         }
         if (action === 'editor' && ['GET', 'PUT'].includes(method)) {
           const authorization = req.headers.authorization;
@@ -111,6 +132,20 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false, revie
             : saveJamEditor(db, id, user, authorization, await readJson(req, JAM_BODY_BYTES));
           return json(res, 200, result);
         }
+        if (customPages && ((action === 'page-package' && ['GET', 'PUT'].includes(method)) ||
+                            (action === 'page-preview' && method === 'POST'))) {
+          const authorization = req.headers.authorization;
+          const user = authorization?.startsWith('Bearer ogj_') ? null : auth(false)?.user;
+          if (action === 'page-preview') {
+            req.resume();
+            const preview = createPreview(db, id, user, authorization);
+            return json(res, 200, { ...preview, url: pageOrigin + preview.url });
+          }
+          const result = method === 'GET'
+            ? pageStatus(db, id, user, authorization)
+            : savePagePackage(db, id, user, authorization, await readJson(req, PAGE_BODY_BYTES));
+          return json(res, 200, result);
+        }
         if (action === 'editor-token' && ['GET', 'POST', 'DELETE'].includes(method)) {
           const { user } = auth();
           if (method === 'POST') req.resume();
@@ -118,27 +153,27 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false, revie
         }
         if (['registration', 'audience'].includes(action) && ['PUT', 'DELETE'].includes(method)) {
           const kind = action === 'audience' ? 'audience' : 'participant';
-          return json(res, 200, setRegistration(db, id, auth().user, kind, method === 'PUT'));
+          return jamJson(200, setRegistration(db, id, auth().user, kind, method === 'PUT'));
         }
         if (action === 'registration-review' && method === 'PUT') {
           const { user } = auth();
-          return json(res, 200, decideRegistration(db, id, user, await readJson(req)));
+          return jamJson(200, decideRegistration(db, id, user, await readJson(req)));
         }
         if (action === 'publication' && method === 'PUT') {
           const { user } = auth();
-          return json(res, 200, changePublication(db, id, user, await readJson(req)));
+          return jamJson(200, changePublication(db, id, user, await readJson(req)));
         }
         if (action === 'sponsorship' && method === 'PUT') {
           const { user } = auth();
-          return json(res, 200, setSponsorship(db, id, user, await readJson(req)));
+          return jamJson(200, setSponsorship(db, id, user, await readJson(req)));
         }
         if (action === 'sponsorship-review' && method === 'PUT') {
           const { user } = auth();
-          return json(res, 200, decideSponsorship(db, id, user, await readJson(req)));
+          return jamJson(200, decideSponsorship(db, id, user, await readJson(req)));
         }
         if (action === 'updates' && method === 'POST') {
           const { user } = auth();
-          return json(res, 201, publishUpdate(db, id, user, await readJson(req)));
+          return jamJson(201, publishUpdate(db, id, user, await readJson(req)));
         }
       }
       throw new HttpError(404, '找不到请求的内容');
@@ -157,6 +192,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     db: openDatabase(demo ? 'data/demo.sqlite' : process.env.DATABASE_PATH || 'data/game-jam.sqlite'),
     appId: process.env.WECHAT_APP_ID,
     appSecret: process.env.WECHAT_APP_SECRET,
+    pageOrigin: process.env.OGJ_PAGE_ORIGIN,
     reviewerIds: new Set((process.env.REVIEWER_USER_IDS || '').split(',').map((id) => id.trim()).filter(Boolean))
   };
   if (!demo && process.env.NODE_ENV === 'production' && (!config.appId || !config.appSecret)) {

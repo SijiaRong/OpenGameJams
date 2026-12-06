@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
+import { readPagePackage } from './page-package.mjs';
 
 const usage = `OpenGameJams 活动图文编辑
 
   ogj show <活动 ID>                读取草稿图文和内容版本，输出 JSON
   ogj save <活动 ID> <文件或 ->     保存 JSON，使用 - 从标准输入读取
   ogj preview <活动 ID>            输出已保存草稿的 HTML 预览
+  ogj page-status <活动 ID>        读取活动专页版本
+  ogj page-upload <活动 ID> <目录> <版本>  将 SDK 专页包上传到草稿
+  ogj page-preview <活动 ID>       生成 15 分钟有效的专页预览地址
+  ogj page-clear <活动 ID> <版本>  移除草稿上的活动专页
 
 环境变量
   OGJ_API_URL      OpenGameJams API 地址，正式环境使用 HTTPS
@@ -27,17 +32,17 @@ function configuration() {
   return { base: base.href.replace(/\/$/, ''), token };
 }
 
-async function editorRequest(id, body) {
+async function apiRequest(id, action, method = 'GET', body) {
   const { base, token } = configuration();
   const headers = { Authorization: 'Bearer ' + token, Accept: 'application/json' };
   if (body) headers['Content-Type'] = 'application/json';
-  const response = await fetch(`${base}/api/jams/${id}/editor`, {
-    headers, method: body ? 'PUT' : 'GET', body: body && JSON.stringify(body),
+  const response = await fetch(`${base}/api/jams/${id}/${action}`, {
+    headers, method, body: body && JSON.stringify(body),
     redirect: 'error', signal: AbortSignal.timeout(15000)
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(`HTTP ${response.status} · ${data?.message || '编辑请求失败'}`);
-  if (!data || !Array.isArray(data.contentBlocks)) throw new Error('API 返回了无效的活动详情');
+  if (!data) throw new Error('API 返回了无效的响应');
   return data;
 }
 
@@ -117,16 +122,32 @@ ${jam.contentBlocks.map(blockHtml).join('\n')}
 `;
 }
 
-async function main([command, id, path, ...extras]) {
+async function main([command, id, ...args]) {
   if (!command || command === '--help' || command === '-h') return process.stdout.write(usage + '\n');
-  if (!['show', 'save', 'preview'].includes(command) || extras.length ||
+  const argumentCount = { show: 0, save: 1, preview: 0, 'page-status': 0, 'page-upload': 2, 'page-preview': 0, 'page-clear': 1 };
+  if (!Object.hasOwn(argumentCount, command) || args.length !== argumentCount[command] ||
       !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id || '') ||
-      (command === 'save' ? !path : Boolean(path))) {
+      args.some((arg) => !arg)) {
     throw new Error('参数有误，请运行 ogj --help');
   }
-  const body = command === 'save' ? await readEdit(path, id) : null;
-  const jam = await editorRequest(id, body);
-  process.stdout.write(command === 'preview' ? previewHtml(jam) : JSON.stringify(jam, null, 2) + '\n');
+  let output;
+  if (command === 'page-upload' || command === 'page-clear') {
+    const version = args.at(-1);
+    if (!/^\d+$/.test(version) || !Number.isSafeInteger(Number(version))) throw new Error('请提供 page-status 返回的版本');
+    const page = command === 'page-upload' ? await readPagePackage(args[0]) : null;
+    output = await apiRequest(id, 'page-package', 'PUT', { revision: Number(version), package: page });
+  } else if (command === 'page-status') {
+    output = await apiRequest(id, 'page-package');
+  } else if (command === 'page-preview') {
+    output = await apiRequest(id, 'page-preview', 'POST');
+    output.url = new URL(output.url, configuration().base).href;
+  } else {
+    const body = command === 'save' ? await readEdit(args[0], id) : undefined;
+    output = await apiRequest(id, 'editor', body ? 'PUT' : 'GET', body);
+    if (!Array.isArray(output.contentBlocks)) throw new Error('API 返回了无效的活动详情');
+    if (command === 'preview') return process.stdout.write(previewHtml(output));
+  }
+  process.stdout.write(JSON.stringify(output, null, 2) + '\n');
 }
 
 main(process.argv.slice(2)).catch((error) => {

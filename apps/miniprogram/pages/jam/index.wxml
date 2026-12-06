@@ -16,6 +16,7 @@
       <button class="secondary" wx:if="{{jam.shareable}}" open-type="share">分享活动</button>
     </view>
     <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button class="secondary" wx:if="{{jam.pageUrl || jam.canPreviewPage}}" bindtap="openCustomPage">{{jam.canPreviewPage ? '预览活动专页' : '查看活动专页'}}</button>
 
     <view class="card stack" wx:if="{{(jam.isHost && !jam.shareable) || (jam.canReview && (jam.publication === 'pending' || jam.publication === 'taken_down'))}}">
       <view class="heading">活动审核</view>
@@ -39,7 +40,7 @@
     <view class="card stack" wx:if="{{jam.agentEditable}}">
       <button class="secondary" aria-expanded="{{agentOpen}}" bindtap="toggleAgentAccess" disabled="{{agentBusy}}">{{agentOpen ? '收起 Agent 编辑权限' : 'Agent 编辑权限'}}</button>
       <block wx:if="{{agentOpen}}">
-        <view class="muted">令牌只可编辑此活动的封面与正文，提交活动审核时失效。</view>
+        <view class="muted">{{jam.pagePackagesEnabled ? '令牌可编辑此活动的图文或上传活动专页，提交审核时失效。' : '令牌只可编辑此活动的封面与正文，提交活动审核时失效。'}}</view>
         <view class="label">活动 ID</view>
         <view class="pre"><text selectable="true">{{jam.id}}</text></view>
         <button class="secondary" data-value="{{jam.id}}" bindtap="copy">复制活动 ID</button>
@@ -76,7 +77,7 @@
       <button class="secondary" wx:if="{{jam.submissionUrl && jam.publication === 'published'}}" data-value="{{jam.submissionUrl}}" bindtap="copy">复制作品提交链接</button>
     </view>
 
-    <view class="card stack" wx:if="{{jam.shareable}}">
+    <view id="participant" class="card stack" wx:if="{{jam.shareable}}">
       <view class="heading">报名参赛</view>
       <view class="muted">截止 {{jam.deadlineText}} · {{jam.registrationCount}}{{jam.capacity ? ' / ' + jam.capacity : ''}} 人已确认</view>
       <view class="status" wx:if="{{jam.signupLabel}}">{{jam.signupLabel}}</view>
@@ -87,7 +88,7 @@
       </block>
     </view>
 
-    <view class="card stack" wx:if="{{jam.shareable && (jam.audience !== 'none' || jam.audienceLabel)}}">
+    <view id="audience" class="card stack" wx:if="{{jam.shareable && (jam.audience !== 'none' || jam.audienceLabel)}}">
       <view class="heading">观众与作品展示</view>
       <view class="muted" wx:if="{{jam.audience === 'public'}}">公开展示无需预约，见上方的关键日程。</view>
       <view class="muted" wx:elif="{{jam.audience === 'reservation'}}">{{jam.audienceCount}}{{jam.audienceCapacity ? ' / ' + jam.audienceCapacity : ''}} 人已预约。</view>

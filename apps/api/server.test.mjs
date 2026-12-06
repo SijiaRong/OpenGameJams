@@ -321,3 +321,94 @@ test('agent and mini-program edit the same private versioned article, with event
   await issue(host, 409);
   await request(detail, 409, { method: 'PUT', token: host, body: createBody({ contentRevision: 2, contentBlocks: [] }) });
 });
+
+test('SDK activity package validates required components and publishes only the reviewed revision', async (t) => {
+  const { base, db, request } = await start(t, { demo: true });
+  const { token: host } = await demoUser(request, 'host');
+  const { token: reviewer } = await demoUser(request, 'reviewer');
+  const { token: guest } = await demoUser(request, 'guest');
+  const jam = await draft(request, host, createBody({ audience: 'reservation' }));
+  const other = await draft(request, host);
+  const detail = '/api/jams/' + jam.id;
+  const endpoint = detail + '/page-package';
+  const publicUrl = '/event-pages/' + jam.id;
+  const { token: agent } = await request(detail + '/editor-token', 200, { method: 'POST', token: host });
+  const page = {
+    sdkVersion: 1, theme: 'paper', organizer: { name: '创作小组', logo: 'mark' },
+    partners: [{ role: 'sponsor', name: 'Action Link' }, { role: 'media', name: '游戏媒体' }],
+    assets: { mark: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j4ioAAAAASUVORK5CYII=' },
+    sections: [
+      { type: 'intro' }, { type: 'organizer' }, { type: 'partners' }, { type: 'registration' },
+      {
+        type: 'custom', html: '<div>自定义海报<img src="mark" alt="海报"><a href="https://invalid.example">入口</a></div>',
+        css: '.poster { display: grid }'
+      }
+    ]
+  };
+  const save = (status, pkg, revision = 0, token = agent) =>
+    request(endpoint, status, { method: 'PUT', token, body: { revision, package: pkg } });
+
+  assert.deepEqual(await request(endpoint, 200, { token: agent }), { revision: 0, hasPage: false });
+  await request('/api/jams/' + other.id + '/page-package', 401, { token: agent });
+  await save(403, page, 0, guest);
+  await save(400, { ...page, sections: page.sections.slice(0, 3) });
+  await save(400, { ...page, sections: [...page.sections.slice(0, 3), { type: 'intro' }] });
+  await save(400, { ...page, organizer: {} });
+  await save(400, { ...page, sections: [{ ...page.sections[0], html: '不能覆盖赛事介绍' }, ...page.sections.slice(1)] });
+  await save(400, { ...page, assets: { mark: 'AAAA' } });
+  const saved = await save(200, page);
+  assert.deepEqual(saved, { revision: 1, hasPage: true });
+  await save(409, page);
+
+  const cli = fileURLToPath(new URL('../cli/ogj.mjs', import.meta.url));
+  const example = fileURLToPath(new URL('../../examples/activity-page/', import.meta.url));
+  const runCli = async (command, ...args) => JSON.parse((await promisify(execFile)(
+    process.execPath, [cli, command, jam.id, ...args],
+    { env: { ...process.env, OGJ_API_URL: base, OGJ_EDITOR_TOKEN: agent } }
+  )).stdout);
+  assert.deepEqual(await runCli('page-status'), saved);
+  const preview = await runCli('page-preview');
+  assert.equal(await fetch(base + publicUrl).then((res) => res.status), 404);
+  assert.equal(await fetch(preview.url.replace(jam.id, other.id)).then((res) => res.status), 404);
+  const draftPage = await fetch(preview.url);
+  assert.equal(draftPage.status, 200);
+  assert.equal(draftPage.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.match(draftPage.headers.get('content-security-policy'), /default-src 'none'/);
+  const markup = await draftPage.text();
+  for (const text of ['赛事介绍', '主办方', '赞助方', '媒体合作方', '活动报名', '自定义海报', '预览模式']) {
+    assert.ok(markup.includes(text), text);
+  }
+  assert.doesNotMatch(markup, /invalid\.example|data-ogj-signup="participant"/);
+  db.prepare('UPDATE jam_page_previews SET expires_at = 0').run();
+  assert.equal(await fetch(preview.url).then((res) => res.status), 404);
+  const priorRevision = await runCli('page-preview');
+  assert.deepEqual(await runCli('page-upload', example, '1'), { revision: 2, hasPage: true });
+  assert.equal(await fetch(priorRevision.url).then((res) => res.status), 404);
+
+  await publication(request, jam, host, 'submit');
+  await request(endpoint, 401, { token: agent });
+  await save(409, page, 2, host);
+  const reviewDetail = await request(detail, 200, { token: reviewer });
+  assert.equal(reviewDetail.canPreviewPage, true);
+  assert.equal(reviewDetail.pageRevision, 2);
+  const review = await request(detail + '/page-preview', 200, { method: 'POST', token: reviewer });
+  assert.match(await fetch(base + review.url).then((res) => res.text()), /周末造游戏工作室/);
+  await publication(request, jam, reviewer, 'approve', 409);
+  const published = await request(detail + '/publication', 200, {
+    method: 'PUT', token: reviewer, body: { action: 'approve', pageRevision: reviewDetail.pageRevision }
+  });
+  assert.equal(published.pageUrl, publicUrl);
+  const publicRes = await fetch(base + publicUrl);
+  assert.equal(publicRes.status, 200);
+  const publicMarkup = await publicRes.text();
+  assert.match(publicMarkup, /data-ogj-signup="participant"/);
+  assert.match(publicMarkup, /data-ogj-signup="audience"/);
+  assert.match(publicMarkup, /暂无合作方/);
+  await request(detail + '/registration', 200, { method: 'PUT', token: guest });
+  const canceled = await publication(request, jam, host, 'cancel', 200, '活动取消');
+  assert.equal(canceled.pageUrl, publicUrl);
+  assert.doesNotMatch(await fetch(base + publicUrl).then((res) => res.text()), /data-ogj-signup="participant"/);
+  await publication(request, jam, reviewer, 'take_down', 200, '内容下架');
+  assert.equal(await fetch(base + publicUrl).then((res) => res.status), 404);
+  assert.equal(await fetch(base + review.url).then((res) => res.status), 404);
+});
