@@ -15,11 +15,19 @@
 #ogj-prototype *, #ogj-prototype *::before, #ogj-prototype *::after { box-sizing: border-box; }
 #ogj-prototype [hidden] { display: none !important; }
 #ogj-prototype .p-wrap { display: grid; justify-items: center; padding: 14px 3px; }
-#ogj-prototype .p-device { width: min(100%, 382px); min-width: 0; background: var(--p-paper); color: var(--p-ink); border: 1px solid #292629; border-radius: 24px; overflow: hidden; box-shadow: 0 13px 34px #18212a24; }
-#ogj-prototype .p-navigation { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; align-items: center; gap: 1px; padding: 6px 12px; min-height: 46px; background: var(--p-yellow); border-bottom: 1px solid #29262926; }
-#ogj-prototype .p-navigation h1 { font-size: 14px; line-height: 1.3; font-weight: 850; text-align: center; margin: 0; padding: 3px; overflow-wrap: anywhere; }
-#ogj-prototype .p-back { border: 0; background: transparent; color: var(--p-ink); font-size: 12px; font-weight: 750; min-height: 40px; text-align: left; padding: 2px; }
-#ogj-prototype .p-capsule { display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid #2926295c; border-radius: 20px; height: 23px; font-size: 11px; }
+#ogj-prototype .p-device {
+  width: min(100%, 393px); min-width: 0; min-height: 0; aspect-ratio: 393 / 852;
+  display: grid; grid-template-rows: auto minmax(0, 1fr);
+  container-type: inline-size; background: var(--p-paper); color: var(--p-ink);
+  border: 1px solid #292629; border-radius: 24px; overflow: hidden; box-shadow: 0 13px 34px #18212a24;
+}
+#ogj-prototype .p-viewport { min-height: 0; overflow-y: auto; scrollbar-width: none; }
+#ogj-prototype .p-viewport::-webkit-scrollbar { display: none; }
+#ogj-prototype #ogj-roles .hero h2 { font-size: clamp(38px, 11cqi, 46px); }
+#ogj-prototype .p-navigation { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; align-items: center; gap: 1px; padding: 6px 12px; min-height: 53px; background: var(--p-yellow); border-bottom: 1px solid #29262926; }
+#ogj-prototype .p-navigation h1 { grid-column: 2; grid-row: 1; font-size: 14px; line-height: 1.3; font-weight: 850; text-align: center; margin: 0; padding: 3px; overflow-wrap: anywhere; }
+#ogj-prototype .p-back { grid-column: 1; grid-row: 1; border: 0; background: transparent; color: var(--p-ink); font-size: 12px; font-weight: 750; min-height: 40px; text-align: left; padding: 2px; }
+#ogj-prototype .p-capsule { grid-column: 3; grid-row: 1; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid #2926295c; border-radius: 20px; height: 23px; font-size: 11px; }
 #ogj-prototype .p-capsule i { height: 10px; width: 1px; background: #2926295c; }
 #ogj-prototype .p-content { display: grid; gap: 13px; padding: 15px 14px 18px; min-width: 0; }
 #ogj-prototype h2, #ogj-prototype h3, #ogj-prototype h4, #ogj-prototype p { margin: 0; overflow-wrap: anywhere; }
@@ -63,6 +71,15 @@
 @media(max-width: 345px) { #ogj-prototype .p-content { padding-inline: 11px; } }
 </style>
 <div id="ogj-prototype">
+
+  <div class="p-wrap viz-dotted-background">
+    <article class="p-device" aria-labelledby="ogj-screen-title">
+      <header class="p-navigation">
+        <button class="p-back" type="button" data-back aria-label="返回上一页" hidden>‹ 返回</button>
+        <h1 class="p-route-focus" id="ogj-screen-title" tabindex="-1">OpenGameJams</h1>
+        <span class="p-capsule" aria-hidden="true">•••<i></i>◎</span>
+      </header>
+      <div class="p-viewport" role="region" aria-labelledby="ogj-screen-title">
 <!-- Public artwork sources for internal design review.
   ACTION: https://github.com/Action-Link/actionlinkweb/blob/main/media/Logo-single.png
   KIMI: https://www.kimi.com/favicon.ico?favicon.36c2dc54.ico
@@ -77,18 +94,12 @@
     --ink:#151b1d; --paper:#fffdf4; --yellow:#ffd544; --purple:#5144dc;
     --muted:#615b55; --line:#e2ddcf;
     font: 500 14px/1.44 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
-    display:grid; justify-items:center; padding:14px 3px;
   }
   #ogj-roles * { box-sizing:border-box; }
   #ogj-roles .intent[hidden], #ogj-roles .partner-options[hidden], #ogj-roles .create-panel[hidden], #ogj-roles .create-result[hidden] { display:none; }
-  #ogj-roles .device { width:min(100%,382px); background:var(--paper); color:var(--ink); border:1px solid #292629; border-radius:24px; overflow:hidden; box-shadow:0 13px 34px #18212a24; }
   #ogj-roles h2,#ogj-roles h3,#ogj-roles p { margin:0; }
   #ogj-roles button { font:inherit; color:inherit; background:none; text-align:left; cursor:inherit; }
   #ogj-roles button:focus-visible { outline:2px solid #4437c4; outline-offset:3px; }
-  #ogj-roles .native { background:var(--yellow); min-height:46px; padding:6px 14px; display:grid; grid-template-columns:54px 1fr 54px; align-items:center; border-bottom:1px solid #24212126; }
-  #ogj-roles .native strong { grid-column:2; text-align:center; font-weight:870; font-size:13px; }
-  #ogj-roles .capsule { display:flex; align-items:center; justify-content:center; gap:5px; border:1px solid #2926295c; border-radius:20px; height:23px; font-size:11px; }
-  #ogj-roles .capsule i { height:10px; width:1px; background:#2926295c; }
   #ogj-roles .hero { position:relative; isolation:isolate; padding:16px 17px 19px; overflow:hidden; background:radial-gradient(#32281b25 .7px,transparent .85px) 0 0/13px 13px,var(--yellow); border-bottom:2px solid var(--ink); }
   #ogj-roles .hero h2 { font-size:clamp(38px,11vw,53px); line-height:1.02; letter-spacing:-.065em; font-weight:950; margin:0 0 10px; }
   #ogj-roles .hero h2 span { display:block; color:var(--purple); text-shadow:2px 2px var(--ink); white-space:nowrap; letter-spacing:-.055em; }
@@ -215,9 +226,8 @@
   @media(max-width:345px) { #ogj-roles .hero { padding-inline:13px; } #ogj-roles .spark { right:17px; width:43px; height:43px; } #ogj-roles .body { padding-inline:11px; } }
 </style>
 
-<div id="ogj-roles" tabindex="-1" class="viz-dotted-background">
-  <article class="device" aria-label="OpenGameJams 首页，各方入口">
-    <header class="native"><strong>OpenGameJams</strong><span class="capsule" aria-hidden="true">•••<i></i>◎</span></header>
+<div id="ogj-roles">
+  <article aria-label="OpenGameJams 首页，各方入口">
     <div class="hero">
       <h2>一起做<span>游戏。</span></h2>
       <span class="spark" aria-hidden="true"></span>
@@ -349,15 +359,8 @@
 </div>
 
 
-
-  <div class="p-wrap viz-dotted-background" hidden>
-    <article class="p-device" aria-labelledby="ogj-screen-title">
-      <header class="p-navigation">
-        <button class="p-back" type="button" data-back aria-label="返回上一页">‹ 返回</button>
-        <h1 class="p-route-focus" id="ogj-screen-title" tabindex="-1"></h1>
-        <span class="p-capsule" aria-hidden="true">•••<i></i>◎</span>
-      </header>
-      <div class="p-screen-body"></div>
+        <div class="p-screen-body" hidden></div>
+      </div>
     </article>
   </div>
 <style>
@@ -1515,7 +1518,8 @@
 <script>(() => {
   const root = document.getElementById('ogj-prototype');
   const home = root.querySelector('#ogj-roles');
-  const shell = root.querySelector('.p-wrap');
+  const viewport = root.querySelector('.p-viewport');
+  const backButton = root.querySelector('.p-back');
   const screenTitle = root.querySelector('.p-navigation h1');
   const screenBody = root.querySelector('.p-screen-body');
   const screens = new Map([...root.querySelectorAll('template[data-screen]')]
@@ -1812,10 +1816,13 @@
     navigate(form.dataset.formGo, form.dataset.params, submittedApplication || submittedProvider);
   }
 
-  function render(focusTarget) {
+  function render(scrollTop = 0) {
     const isHome = current.name === 'home';
     home.hidden = !isHome;
-    shell.hidden = isHome;
+    screenBody.hidden = isHome;
+    backButton.hidden = isHome;
+    const template = screens.get(current.name);
+    screenTitle.textContent = isHome ? 'OpenGameJams' : template.dataset.title;
     if (!isHome) {
       if (current.name.startsWith('create')) {
         const recordId = current.params.record;
@@ -1824,13 +1831,11 @@
         values.createHost = values.organizerTeam || values.organizerName;
         Object.assign(values, fields);
       }
-      const template = screens.get(current.name);
-      screenTitle.textContent = template.dataset.title;
       screenBody.replaceChildren(template.content.cloneNode(true));
       populate(screenBody, current.params);
     }
-    if (focusTarget) (isHome ? home : screenTitle).focus({ preventScroll: true });
-    (isHome ? home : shell).scrollIntoView({ block: 'start' });
+    screenTitle.focus({ preventScroll: true });
+    viewport.scrollTop = scrollTop;
   }
 
   function accessibleRoute(name, params) {
@@ -1855,7 +1860,7 @@
       trail.length = 0;
       current = { name: 'home', params: {} };
     } else {
-      if (!replace && current.name !== name) trail.push(current);
+      if (!replace && current.name !== name) trail.push({ ...current, scrollTop: viewport.scrollTop });
       if (name === 'login') combined.next = target === 'login' ? 'roles' : target;
       if (name === 'create') {
         combined.record = requested.record || 'draft-' + ++creationSequence;
@@ -1885,7 +1890,7 @@
       }
       current = { name, params: combined };
     }
-    render(true);
+    render();
   }
 
   function expandEvent(expandedEntry) {
@@ -1926,16 +1931,16 @@
       do {
         current = trail.pop() || { name: 'home', params: {} };
       } while (accessibleRoute(current.name, current.params) !== current.name || (current.name === 'login' && signedIn));
-      render(true);
+      render(current.scrollTop);
     } else if (element.dataset.accountAction === 'login') {
       signedIn = true;
       navigate(current.params.next || 'roles', '', true);
     } else if (element.dataset.accountAction === 'approve-provider') {
       records.provider.get(current.params.category).status = 'approved';
-      render(true);
+      render();
     } else if (element.dataset.organizerAction === 'approve' && organizerStatus === 'pending') {
       organizerStatus = 'approved';
-      render(true);
+      render();
     } else {
       navigate(element.dataset.go, element.dataset.params);
     }

@@ -1,7 +1,8 @@
 (() => {
   const root = document.getElementById('ogj-prototype');
   const home = root.querySelector('#ogj-roles');
-  const shell = root.querySelector('.p-wrap');
+  const viewport = root.querySelector('.p-viewport');
+  const backButton = root.querySelector('.p-back');
   const screenTitle = root.querySelector('.p-navigation h1');
   const screenBody = root.querySelector('.p-screen-body');
   const screens = new Map([...root.querySelectorAll('template[data-screen]')]
@@ -298,10 +299,13 @@
     navigate(form.dataset.formGo, form.dataset.params, submittedApplication || submittedProvider);
   }
 
-  function render(focusTarget) {
+  function render(scrollTop = 0) {
     const isHome = current.name === 'home';
     home.hidden = !isHome;
-    shell.hidden = isHome;
+    screenBody.hidden = isHome;
+    backButton.hidden = isHome;
+    const template = screens.get(current.name);
+    screenTitle.textContent = isHome ? 'OpenGameJams' : template.dataset.title;
     if (!isHome) {
       if (current.name.startsWith('create')) {
         const recordId = current.params.record;
@@ -310,13 +314,11 @@
         values.createHost = values.organizerTeam || values.organizerName;
         Object.assign(values, fields);
       }
-      const template = screens.get(current.name);
-      screenTitle.textContent = template.dataset.title;
       screenBody.replaceChildren(template.content.cloneNode(true));
       populate(screenBody, current.params);
     }
-    if (focusTarget) (isHome ? home : screenTitle).focus({ preventScroll: true });
-    (isHome ? home : shell).scrollIntoView({ block: 'start' });
+    screenTitle.focus({ preventScroll: true });
+    viewport.scrollTop = scrollTop;
   }
 
   function accessibleRoute(name, params) {
@@ -341,7 +343,7 @@
       trail.length = 0;
       current = { name: 'home', params: {} };
     } else {
-      if (!replace && current.name !== name) trail.push(current);
+      if (!replace && current.name !== name) trail.push({ ...current, scrollTop: viewport.scrollTop });
       if (name === 'login') combined.next = target === 'login' ? 'roles' : target;
       if (name === 'create') {
         combined.record = requested.record || 'draft-' + ++creationSequence;
@@ -371,7 +373,7 @@
       }
       current = { name, params: combined };
     }
-    render(true);
+    render();
   }
 
   function expandEvent(expandedEntry) {
@@ -412,16 +414,16 @@
       do {
         current = trail.pop() || { name: 'home', params: {} };
       } while (accessibleRoute(current.name, current.params) !== current.name || (current.name === 'login' && signedIn));
-      render(true);
+      render(current.scrollTop);
     } else if (element.dataset.accountAction === 'login') {
       signedIn = true;
       navigate(current.params.next || 'roles', '', true);
     } else if (element.dataset.accountAction === 'approve-provider') {
       records.provider.get(current.params.category).status = 'approved';
-      render(true);
+      render();
     } else if (element.dataset.organizerAction === 'approve' && organizerStatus === 'pending') {
       organizerStatus = 'approved';
-      render(true);
+      render();
     } else {
       navigate(element.dataset.go, element.dataset.params);
     }

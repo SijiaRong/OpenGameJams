@@ -32,7 +32,11 @@ def homepage():
     markup = re.sub(r'\n\s*<section class="(?:create-panel|event-extra|intent)"[^>]*>.*?</section>',
                     "", markup, flags=re.S)
     markup = re.sub(r'\n\s*<p class="rating-detail"[^>]*>.*?</p>', "", markup)
-    markup = markup.replace('id="ogj-roles" class=', 'id="ogj-roles" tabindex="-1" class=', 1)
+    markup = markup.replace("    display:grid; justify-items:center; padding:14px 3px;\n", "", 1)
+    markup = re.sub(r'(?m)^  #ogj-roles \.(?:device|native(?: strong)?|capsule(?: i)?) \{[^\n]+\}\n', "", markup)
+    markup = markup.replace('<div id="ogj-roles" class="viz-dotted-background">', '<div id="ogj-roles">', 1)
+    markup = markup.replace('<article class="device"', '<article', 1)
+    markup = re.sub(r'\n    <header class="native">[^\n]+</header>', "", markup, count=1)
     for role, route, params in [
         ("organizer", "create", ""),
         ("account", "account", ""),
@@ -71,18 +75,21 @@ def assemble():
     nav = (ROOT / "navigation.js").read_text()
     pages = "\n".join((ROOT / "pages" / name).read_text() for name in
                       ("events.html", "organizer.html", "organizer-access.html", "directory.html", "provider.html"))
-    shell = """
-  <div class="p-wrap viz-dotted-background" hidden>
+    shell = f"""
+  <div class="p-wrap viz-dotted-background">
     <article class="p-device" aria-labelledby="ogj-screen-title">
       <header class="p-navigation">
-        <button class="p-back" type="button" data-back aria-label="返回上一页">‹ 返回</button>
-        <h1 class="p-route-focus" id="ogj-screen-title" tabindex="-1"></h1>
+        <button class="p-back" type="button" data-back aria-label="返回上一页" hidden>‹ 返回</button>
+        <h1 class="p-route-focus" id="ogj-screen-title" tabindex="-1">OpenGameJams</h1>
         <span class="p-capsule" aria-hidden="true">•••<i></i>◎</span>
       </header>
-      <div class="p-screen-body"></div>
+      <div class="p-viewport" role="region" aria-labelledby="ogj-screen-title">
+{homepage()}
+        <div class="p-screen-body" hidden></div>
+      </div>
     </article>
   </div>"""
-    fragment = f'<style>{theme}</style>\n<div id="ogj-prototype">\n{homepage()}\n{shell}\n{pages}\n</div>\n<script>{nav}</script>\n'
+    fragment = f'<style>{theme}</style>\n<div id="ogj-prototype">\n{shell}\n{pages}\n</div>\n<script>{nav}</script>\n'
     routes = re.findall(r'data-screen="([^"]+)"', pages)
     if len(routes) != len(set(routes)):
         raise ValueError("Duplicate prototype page name")

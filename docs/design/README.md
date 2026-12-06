@@ -34,6 +34,8 @@ OpenGameJams 是 Action&Link 发起的非营利项目，帮助社区组织 Game 
 
 下载完整仓库后在浏览器打开 `open-game-jams-prototype.html`，可离线体验。修改 `prototype/` 内的页面、样式或导航后，从仓库根目录重新构建。首页修改应保留在后续设计版本，冻结文件作为原始对照。
 
+首页和子页共用一个 393 × 852 的竖屏画框，以 iPhone 15 的屏幕比例为基准。预览空间较窄时按比例缩小画框。长页面在画框内滚动，顶部导航固定，返回时恢复上一页的滚动位置。[iPhone 15 技术规格](https://support.apple.com/en-ie/111831)
+
 ```sh
 python3 docs/design/prototype/build.py
 ```
