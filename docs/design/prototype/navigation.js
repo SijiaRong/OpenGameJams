@@ -1,0 +1,223 @@
+(() => {
+  const root = document.getElementById('ogj-prototype');
+  const home = root.querySelector('#ogj-roles');
+  const shell = root.querySelector('.p-wrap');
+  const screenTitle = root.querySelector('.p-navigation h1');
+  const screenBody = root.querySelector('.p-screen-body');
+  const screens = new Map([...root.querySelectorAll('template[data-screen]')]
+    .map((template) => [template.dataset.screen, template]));
+  const entries = [...home.querySelectorAll('.event-entry')];
+  const cityFilter = home.querySelector('[data-city-filter]');
+  const eventCount = home.querySelector('[data-city-count]');
+  const logos = new Map([...home.querySelectorAll('.logo[data-go="partner"]')].map((button) => [
+    new URLSearchParams(button.dataset.params).get('partner'), button.querySelector('img').getAttribute('src')
+  ]));
+
+  const events = {
+    shanghai: {
+      name: '周末 Game Jam', intro: '用 48 小时组队做一款小游戏，周日现场试玩。', city: '上海',
+      date: '12 月 19 日–20 日', host: '上海独立游戏社', sponsor: 'Action&Link', score: '4',
+      schedule: '12 月 19 日 09:30 签到与揭题\n12 月 19 日 11:00 组队创作\n12 月 20 日 15:00 作品展示与试玩'
+    },
+    shenzhen: {
+      name: '深圳独立游戏 Jam', intro: '围绕同一个主题做可试玩的原型，新手也可以组队。', city: '深圳',
+      date: '12 月 20 日', host: '深圳开发者社区', sponsor: '招募中', score: '0',
+      schedule: '09:30 签到与揭题\n10:30 自由组队\n16:00 原型试玩'
+    },
+    beijing: {
+      name: '冬日创作 Jam', intro: '用一个周末做出有冬日主题的游戏，最后一起试玩。', city: '北京',
+      date: '12 月 26 日–27 日', host: '北京高校游戏社', sponsor: '招募中', score: '5',
+      schedule: '12 月 26 日 10:00 开场与组队\n12 月 26 日 12:00 开发\n12 月 27 日 15:00 作品演示'
+    }
+  };
+  const categories = { sponsor: '赞助方', media: '媒体合作方', venue: '场地合作方' };
+  const partners = {
+    actionlink: ['Action&Link', 'sponsor', 'Action&Link 提供体感游戏工具。'],
+    kimi: ['Kimi', 'sponsor', '月之暗面研发的 AI 助手。'],
+    hi3d: ['Hi3D', 'sponsor', '面向开发者和创作者的 AI 3D 建模工具。'],
+    zhenfund: ['真格基金', 'sponsor', '关注早期创业团队的投资机构。'],
+    xiaohongshu: ['小红书', 'media', '以用户分享和兴趣内容为主的社区。'],
+    founderpark: ['Founder Park', 'media', '极客公园孵化的科技创业者社区。'],
+    caohejing: ['漕河泾高科技园', 'venue', '上海漕河泾开发区的科技创新园区。']
+  };
+  const values = Object.create(null);
+  const records = { creation: new Map(), signup: new Map(), provider: new Map() };
+  let creationSequence = 0;
+  const trail = [];
+  let current = { name: 'home', params: {} };
+
+  function bindings(params) {
+    const event = events[params.event] || events.shanghai;
+    const partner = partners[params.partner] || partners.actionlink;
+    const category = params.category || partner[1];
+    const submitted = params.mode === 'submit';
+    return {
+      ...values,
+      eventName: event.name, eventIntro: event.intro, eventCity: event.city, eventDate: event.date,
+      eventHost: event.host, eventSponsor: event.sponsor, eventScore: event.score, eventSchedule: event.schedule,
+      partnerName: partner[0], partnerCategory: categories[partner[1]], partnerDescription: partner[2],
+      categoryLabel: categories[category],
+      roleLabel: params.role === 'audience' ? '观众' : '选手',
+      createModeLabel: submitted ? '已提交审核' : '草稿已保存',
+      createModeNote: submitted ? '演示稿已进入待审核状态。平台收到资源需求后协助对接。' : '演示草稿已暂存在本次预览，可返回继续编辑。'
+    };
+  }
+
+  function populate(view, params) {
+    const data = bindings(params);
+    for (const element of view.querySelectorAll('[data-if-category], [data-if-role], [data-if-mode]')) {
+      const hide = ['category', 'role', 'mode'].some((key) =>
+        element.hasAttribute('data-if-' + key) &&
+        !element.getAttribute('data-if-' + key).split('|').includes(params[key])
+      );
+      element.hidden = hide;
+      if (hide) for (const input of element.querySelectorAll('input, select, textarea')) input.disabled = true;
+    }
+    for (const element of view.querySelectorAll('[data-bind]')) {
+      element.textContent = data[element.dataset.bind] || element.dataset.fallback || '—';
+    }
+    for (const template of view.querySelectorAll('template[data-record-list]')) {
+      for (const record of [...records[template.dataset.recordList].values()].reverse()) {
+        const row = template.content.cloneNode(true);
+        for (const label of row.querySelectorAll('[data-record-text]')) label.textContent = record[label.dataset.recordText] || '';
+        const target = row.querySelector('[data-go]');
+        if (target && record.params) target.dataset.params = record.params;
+        if (target && record.route) target.dataset.go = record.route;
+        template.before(row);
+      }
+    }
+    for (const image of view.querySelectorAll('img[data-image]')) {
+      const key = image.dataset.image === 'partner' ? params.partner || 'actionlink' : image.dataset.image;
+      if (logos.has(key)) image.src = logos.get(key);
+      if (key === 'founderpark') image.classList.add('p-logo-monochrome');
+    }
+    for (const tab of view.querySelectorAll('[data-category-tab]')) {
+      tab.setAttribute('aria-pressed', String(tab.dataset.categoryTab === params.category));
+    }
+    for (const logo of view.querySelectorAll('[data-partner-logo]')) {
+      logo.dataset.look = params.partner || 'actionlink';
+    }
+    for (const stars of view.querySelectorAll('[data-rating-stars]')) {
+      const score = Number(data.eventScore);
+      stars.textContent = score ? '★'.repeat(score) : '暂无评级';
+      stars.setAttribute('aria-label', score ? score + ' 星' : '暂无评级');
+    }
+    for (const field of view.querySelectorAll('input[name], select[name], textarea[name]')) {
+      const prior = values[field.name];
+      if (prior === undefined) continue;
+      if (field.type === 'checkbox' || field.type === 'radio') {
+        field.checked = prior.split('、').includes(field.value);
+        continue;
+      }
+      field.value = prior;
+    }
+    const start = view.querySelector('[name="createDate"]');
+    const end = view.querySelector('[name="createEndDate"]');
+    if (start && end) {
+      const validateDates = () => {
+        end.min = start.value;
+        end.setCustomValidity(end.value && start.value && end.value < start.value ? '结束日期不得早于开始日期。' : '');
+      };
+      start.addEventListener('input', validateDates);
+      end.addEventListener('input', validateDates);
+      validateDates();
+    }
+  }
+
+  function render(focusTarget) {
+    const isHome = current.name === 'home';
+    home.hidden = !isHome;
+    shell.hidden = isHome;
+    if (!isHome) {
+      const template = screens.get(current.name);
+      screenTitle.textContent = template.dataset.title;
+      screenBody.replaceChildren(template.content.cloneNode(true));
+      populate(screenBody, current.params);
+    }
+    if (focusTarget) (isHome ? home : screenTitle).focus({ preventScroll: true });
+    (isHome ? home : shell).scrollIntoView({ block: 'start' });
+  }
+
+  function navigate(name, params = '') {
+    if (name !== 'home' && !screens.has(name)) throw new Error('Unknown prototype screen: ' + name);
+    if (name === 'home') {
+      trail.length = 0;
+      current = { name: 'home', params: {} };
+    } else {
+      trail.push(current);
+      const requested = Object.fromEntries(new URLSearchParams(params));
+      const combined = { ...current.params, ...requested };
+      if (name === 'create') {
+        combined.record = requested.record || 'draft-' + ++creationSequence;
+        for (const field of Object.keys(values)) {
+          if (field.startsWith('create')) delete values[field];
+        }
+        Object.assign(values, records.creation.get(combined.record)?.fields);
+      }
+      if (combined.partner && partners[combined.partner] && name === 'partner') {
+        combined.category = partners[combined.partner][1];
+      }
+      if (name === 'create-result') {
+        const record = combined.record;
+        const submitted = combined.mode === 'submit';
+        if (requested.record) Object.assign(values, records.creation.get(record)?.fields);
+        records.creation.set(record, {
+          name: values.createName, status: submitted ? '待审核' : '草稿',
+          route: submitted ? 'create-result' : 'create',
+          params: new URLSearchParams({ record, mode: combined.mode }).toString(),
+          fields: Object.fromEntries(Object.entries(values).filter(([field]) => field.startsWith('create')))
+        });
+      }
+      if (name === 'signup-result') {
+        records.signup.set(combined.event + ':' + combined.role, {
+          name: (events[combined.event] || events.shanghai).name,
+          role: combined.role === 'audience' ? '观众报名' : '选手报名',
+          params: new URLSearchParams({ event: combined.event || 'shanghai' }).toString()
+        });
+      }
+      if (name === 'provider-result') {
+        records.provider.set(combined.category, { name: values.providerName, category: categories[combined.category] });
+      }
+      current = { name, params: combined };
+    }
+    render(true);
+  }
+
+  function expandEvent(expandedEntry) {
+    for (const entry of entries) {
+      const selected = entry === expandedEntry;
+      entry.querySelector('[data-event-toggle]').setAttribute('aria-expanded', String(selected));
+      entry.querySelector('.event-detail').hidden = !selected;
+    }
+  }
+
+  cityFilter.addEventListener('change', () => {
+    const matching = entries.filter((entry) => cityFilter.value === '全国' || entry.dataset.city === cityFilter.value);
+    for (const entry of entries) entry.hidden = !matching.includes(entry);
+    expandEvent(matching[0]);
+    eventCount.textContent = cityFilter.value + '，共 ' + matching.length + ' 场活动';
+  });
+  root.addEventListener('click', (event) => {
+    const element = event.target.closest('[data-go], [data-back], [data-event-toggle]');
+    if (!element || !root.contains(element)) return;
+    event.preventDefault();
+    if (element.hasAttribute('data-event-toggle')) {
+      expandEvent(element.getAttribute('aria-expanded') === 'true' ? null : element.closest('.event-entry'));
+    } else if (element.hasAttribute('data-back')) {
+      current = trail.pop() || { name: 'home', params: {} };
+      render(true);
+    } else {
+      navigate(element.dataset.go, element.dataset.params);
+    }
+  });
+  root.addEventListener('submit', (event) => {
+    const form = event.target.closest('form[data-form-go]');
+    if (!form) return;
+    event.preventDefault();
+    const data = new FormData(form);
+    for (const field of form.querySelectorAll('[name]:enabled')) {
+      values[field.name] = data.getAll(field.name).map((value) => String(value).trim()).filter(Boolean).join('、');
+    }
+    navigate(form.dataset.formGo, form.dataset.params);
+  });
+})();

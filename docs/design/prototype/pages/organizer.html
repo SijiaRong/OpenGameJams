@@ -1,0 +1,164 @@
+<style>
+  .org-flow .org-steps { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:11px; font-weight:700; }
+  .org-flow .org-steps span { color:#6e6458; }
+  .org-flow .org-steps strong { display:inline-block; padding:4px 7px; border-radius:5px; background:#ffdc57; color:#191a1b; font-weight:850; }
+  .org-flow .org-fields { display:grid; gap:11px; min-width:0; }
+  .org-flow .org-dates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .org-flow .org-dates label, .org-flow .org-dates input { min-width:0; max-width:100%; }
+  .org-flow .org-fieldset { min-width:0; padding:0; border:0; margin:0; }
+  .org-flow .org-choices { display:flex; gap:7px; flex-wrap:wrap; margin:9px 0 7px; }
+  .org-flow .org-choice { min-height:40px; display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border:1px solid #ded2ad; border-radius:7px; font-size:12px; font-weight:740; background:#fffdf5; }
+  .org-flow .org-choice:has(input:checked) { background:#fff0ad; border-color:#d9ac37; }
+  .org-flow .org-choice input { width:15px; height:15px; margin:0; accent-color:#5144dc; }
+  .org-flow .org-info { margin:0; display:grid; gap:8px; }
+  .org-flow .org-info > div { display:grid; grid-template-columns:55px minmax(0,1fr); gap:6px; align-items:baseline; }
+  .org-flow .org-info dt { font-size:11px; color:#615b55; }
+  .org-flow .org-info dd { margin:0; font-size:13px; font-weight:700; overflow-wrap:anywhere; }
+  .org-flow .org-actions { display:flex; align-items:center; gap:9px 14px; flex-wrap:wrap; }
+  .org-flow .org-account { display:flex; align-items:center; gap:10px; }
+  .org-flow .org-avatar { display:grid; place-items:center; flex:0 0 40px; height:40px; border-radius:9px; background:#ffdc57; color:#242023; font-size:15px; font-weight:850; }
+  .org-flow .org-account h2 { margin:0 0 2px; }
+  .org-flow .org-account p { margin:0; }
+  .org-flow .org-account-list { display:grid; }
+  .org-flow .org-account-list button { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; min-height:45px; border:0; border-bottom:1px solid #eae0c9; padding:7px 0; text-align:left; background:transparent; color:#191a1b; font:inherit; }
+  .org-flow .org-record { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:42px; border-bottom:1px solid #eae0c9; padding:7px 0; }
+  .org-flow .org-account-list button:last-child { border-bottom:0; }
+  .org-flow .org-account-label { display:grid; gap:2px; min-width:0; }
+  .org-flow .org-account-label small { font-size:11px; color:#615b55; }
+</style>
+
+<template data-screen="create" data-title="发起活动">
+  <form class="p-content org-flow" data-form-go="create-preview">
+    <header class="p-hero">
+      <h2>发起活动</h2>
+      <p>填写活动信息，再预览报名页。</p>
+      <div class="org-steps" aria-label="填写信息、预览、提交审核"><strong>填写信息</strong><span>›</span><span>预览</span><span>›</span><span>提交审核</span></div>
+    </header>
+    <section class="p-card org-fields" aria-label="活动信息">
+      <h3>活动信息</h3>
+      <label class="p-field"><span>活动名称</span><input type="text" name="createName" maxlength="60" placeholder="例如：周末 Game Jam" required></label>
+      <label class="p-field"><span>一句话介绍（最多 40 字）</span><input type="text" name="createIntro" maxlength="40" placeholder="例如：48 小时组队做游戏，周日试玩。" required></label>
+    </section>
+    <section class="p-card org-fields" aria-label="时间地点">
+      <h3>时间地点</h3>
+      <label class="p-field"><span>城市</span><select name="createCity" aria-label="城市" required><option value="" disabled selected>选择举办城市</option><option>上海</option><option>深圳</option><option>北京</option><option>其他城市</option></select></label>
+      <div class="org-dates">
+        <label class="p-field"><span>开始日期</span><input type="date" name="createDate" required></label>
+        <label class="p-field"><span>结束日期（可选）</span><input type="date" name="createEndDate"></label>
+      </div>
+      <label class="p-field"><span>活动场地（可选）</span><input type="text" name="createVenue" maxlength="60" placeholder="例如：徐汇区创客空间"></label>
+    </section>
+    <section class="p-card" aria-label="办赛资源">
+      <fieldset class="org-fieldset">
+        <legend><strong>需要哪些办赛资源？</strong></legend>
+        <div class="org-choices">
+          <label class="org-choice"><input type="checkbox" name="createResources" value="场地">场地</label>
+          <label class="org-choice"><input type="checkbox" name="createResources" value="赞助">赞助</label>
+          <label class="org-choice"><input type="checkbox" name="createResources" value="媒体合作">媒体合作</label>
+        </div>
+        <p class="p-muted">可多选。平台会结合活动城市和档期协助你联系合作方。</p>
+      </fieldset>
+    </section>
+    <div class="org-actions">
+      <button type="submit" class="p-primary">预览活动 <span aria-hidden="true">→</span></button>
+    </div>
+  </form>
+</template>
+
+<template data-screen="create-preview" data-title="预览活动">
+  <div class="p-content org-flow">
+    <header class="p-hero">
+      <h2>预览活动</h2>
+      <p>确认参加者能看见的信息和需要对接的资源。</p>
+      <div class="org-steps" aria-label="填写信息、预览、提交审核"><span>填写信息</span><span>›</span><strong>预览</strong><span>›</span><span>提交审核</span></div>
+    </header>
+    <section class="p-card" aria-label="活动公开信息">
+      <h3 data-bind="createName">新 Game Jam</h3>
+      <p data-bind="createIntro"></p>
+      <dl class="org-info">
+        <div><dt>城市</dt><dd data-bind="createCity"></dd></div>
+        <div><dt>开始日期</dt><dd data-bind="createDate"></dd></div>
+        <div><dt>结束日期</dt><dd data-bind="createEndDate" data-fallback="同日结束">同日结束</dd></div>
+        <div><dt>活动场地</dt><dd data-bind="createVenue" data-fallback="待确认">待确认</dd></div>
+      </dl>
+    </section>
+    <section class="p-card">
+      <h3>资源需求</h3>
+      <p data-bind="createResources" data-fallback="本次暂无资源需求">本次暂无资源需求</p>
+      <p class="p-muted">需求由平台跟进，具体档期与合作条款由双方确认。</p>
+    </section>
+    <div class="org-actions">
+      <button type="button" class="p-primary" data-go="create-result" data-params="mode=submit">提交审核</button>
+      <button type="button" class="p-secondary" data-go="create-result" data-params="mode=draft">存为草稿</button>
+      <button type="button" class="p-link" data-back>返回修改</button>
+    </div>
+  </div>
+</template>
+
+<template data-screen="create-result" data-title="活动处理结果">
+  <div class="p-content org-flow">
+    <header class="p-hero">
+      <span class="p-tag">演示结果</span>
+      <h2 data-bind="createModeLabel">已提交审核</h2>
+      <p data-bind="createModeNote">审核通过后，活动才会出现在近期活动中。</p>
+    </header>
+    <section class="p-card">
+      <h3 data-bind="createName">新 Game Jam</h3>
+      <dl class="org-info">
+        <div><dt>城市</dt><dd data-bind="createCity"></dd></div>
+        <div><dt>开始日期</dt><dd data-bind="createDate"></dd></div>
+        <div><dt>资源需求</dt><dd data-bind="createResources" data-fallback="未选择">未选择</dd></div>
+      </dl>
+    </section>
+    <div class="org-actions">
+      <button type="button" class="p-primary" data-go="account">我的活动 <span aria-hidden="true">→</span></button>
+      <button type="button" class="p-link" data-go="home">返回首页</button>
+    </div>
+  </div>
+</template>
+
+<template data-screen="account" data-title="我的">
+  <div class="p-content org-flow">
+    <header class="p-hero org-account">
+      <span class="org-avatar" aria-hidden="true">Jam</span>
+      <div><h2>我的</h2><p>本地演示账号</p></div>
+    </header>
+    <section class="p-card">
+      <h3>我发起的</h3>
+      <div class="org-account-list">
+        <template data-record-list="creation">
+          <button type="button" data-go="create"><strong data-record-text="name"></strong><span class="p-tag" data-record-text="status"></span></button>
+        </template>
+        <button type="button" data-go="event" data-params="event=shanghai">
+          <span class="org-account-label"><strong>周末 Game Jam</strong><small>12 月 19 日 · 上海</small></span><span class="p-tag">已发布</span>
+        </button>
+        <button type="button" data-go="create"><span><strong>发起新活动</strong></span><span aria-hidden="true">›</span></button>
+      </div>
+    </section>
+    <section class="p-card">
+      <h3>我的报名</h3>
+      <div class="org-account-list">
+        <template data-record-list="signup">
+          <button type="button" data-go="event"><span class="org-account-label"><strong data-record-text="name"></strong><small data-record-text="role"></small></span><span class="p-tag">已登记</span></button>
+        </template>
+        <button type="button" data-go="event" data-params="event=shenzhen">
+          <span class="org-account-label"><strong>深圳独立游戏 Jam</strong><small>12 月 20 日 · 观众</small></span><span class="p-tag">已报名</span>
+        </button>
+      </div>
+    </section>
+    <section class="p-card">
+      <h3>我的办赛资源</h3>
+      <div class="org-account-list">
+        <template data-record-list="provider">
+          <div class="org-record">
+            <span class="org-account-label"><strong data-record-text="name"></strong><small data-record-text="category"></small></span>
+            <span class="p-tag">待审核</span>
+          </div>
+        </template>
+        <button type="button" data-go="provider">
+          <span class="org-account-label"><strong>我能提供资源</strong><small>提供场地、赞助或媒体合作</small></span><span aria-hidden="true">›</span>
+        </button>
+      </div>
+    </section>
+  </div>
+</template>

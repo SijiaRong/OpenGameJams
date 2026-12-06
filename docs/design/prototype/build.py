@@ -1,0 +1,101 @@
+import argparse
+import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent
+DESIGN = ROOT.parent
+
+
+def to_route(markup, selector, route, params=""):
+    pattern = re.compile(r"<button\b[^>]*\b" + selector + r"[^>]*>")
+
+    def replace(match):
+        button = re.sub(r'\s+(data-role|data-event-action|data-rating-toggle|aria-expanded|aria-controls)(?:="[^"]*")?', "", match[0])
+        extras = f' data-go="{route}"'
+        if params:
+            extras += f' data-params="{params}"'
+        return button[:-1] + extras + ">"
+
+    markup, count = pattern.subn(replace, markup)
+    if count != 1:
+        raise ValueError(f"Expected one homepage button for {selector}, found {count}")
+    return markup
+
+
+def homepage():
+    frozen = (DESIGN / "home-v1.fragment.html").read_text()
+    markup, separator, _ = frozen.rpartition("<script>")
+    if not separator:
+        raise ValueError("The frozen homepage is missing its script")
+    # Adapt the reviewed homepage to route into dedicated screens. The frozen file is untouched.
+    markup = re.sub(r'\n\s*<section class="(?:create-panel|event-extra|intent)"[^>]*>.*?</section>',
+                    "", markup, flags=re.S)
+    markup = re.sub(r'\n\s*<p class="rating-detail"[^>]*>.*?</p>', "", markup)
+    markup = markup.replace('id="ogj-roles" class=', 'id="ogj-roles" tabindex="-1" class=', 1)
+    for role, route, params in [
+        ("organizer", "create", ""),
+        ("account", "account", ""),
+        ("partner", "provider", ""),
+        ("browse-sponsor", "directory", "category=sponsor"),
+        ("browse-media", "directory", "category=media"),
+        ("browse-venue", "directory", "category=venue"),
+    ]:
+        markup = to_route(markup, f'data-role="{role}"', route, params)
+    for key in ("actionlink", "kimi", "hi3d", "zhenfund", "xiaohongshu", "founderpark", "caohejing"):
+        markup = to_route(markup, f'data-role="{key}"', "partner", f"partner={key}")
+    for city, code in (("上海", "shanghai"), ("深圳", "shenzhen"), ("北京", "beijing")):
+        start = markup.index(f'data-city="{city}"')
+        tail = markup[start:]
+        next_entry = tail.find('class="event-entry"', 1)
+        end = start + (next_entry if next_entry != -1 else tail.index('id="ogj-resources-title"'))
+        snippet = markup[start:end]
+        snippet = to_route(snippet, 'aria-controls="ogj-' + code + '-signup"', "signup", "event=" + code)
+        snippet = to_route(snippet, 'aria-controls="ogj-' + code + '-info"', "event", "event=" + code)
+        snippet = to_route(snippet, 'aria-controls="ogj-' + code + '-rating"', "rating", "event=" + code)
+        markup = markup[:start] + snippet + markup[end:]
+    return markup
+
+
+def assemble():
+    theme = (ROOT / "theme.css").read_text()
+    nav = (ROOT / "navigation.js").read_text()
+    pages = "\n".join((ROOT / "pages" / name).read_text() for name in
+                      ("events.html", "organizer.html", "directory.html", "provider.html"))
+    shell = """
+  <div class="p-wrap viz-dotted-background" hidden>
+    <article class="p-device" aria-labelledby="ogj-screen-title">
+      <header class="p-navigation">
+        <button class="p-back" type="button" data-back aria-label="返回上一页">‹ 返回</button>
+        <h1 class="p-route-focus" id="ogj-screen-title" tabindex="-1"></h1>
+        <span class="p-capsule" aria-hidden="true">•••<i></i>◎</span>
+      </header>
+      <div class="p-screen-body"></div>
+    </article>
+  </div>"""
+    fragment = f'<style>{theme}</style>\n<div id="ogj-prototype">\n{homepage()}\n{shell}\n{pages}\n</div>\n<script>{nav}</script>\n'
+    routes = re.findall(r'data-screen="([^"]+)"', pages)
+    if len(routes) != len(set(routes)):
+        raise ValueError("Duplicate prototype page name")
+    references = set(re.findall(r'data-(?:go|form-go)="([^"]+)"', fragment))
+    missing = references - set(routes) - {"home"}
+    if missing:
+        raise ValueError(f"Missing prototype page definitions: {sorted(missing)}")
+    if len(fragment.encode()) >= 1_000_000:
+        raise ValueError("Prototype fragment exceeds inline preview size")
+    return fragment
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fragment", type=Path, help="Also write the inline visualization fragment")
+    args = parser.parse_args()
+    fragment = assemble()
+    standalone = '<!doctype html>\n<html lang="zh-Hans">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenGameJams 交互原型</title><style>body{margin:0;background:#eee9dd}</style></head>\n<body>\n'
+    (DESIGN / "open-game-jams-prototype.html").write_text(standalone + fragment + "</body>\n</html>\n")
+    if args.fragment:
+        args.fragment.write_text(fragment)
+
+
+if __name__ == "__main__":
+    main()

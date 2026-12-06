@@ -2,7 +2,7 @@
 
 给高校社团、独立游戏开发者社区和创客空间使用的 Game Jam 微信平台。平台统一维护小程序和后端。组织者在平台内办活动，参赛者和观众从同一张活动页参加，赞助商可以向开放合作的活动提交意向。
 
-[产品方向](docs/product-direction.md) · [产品调研](docs/product-research/README.md) · [Mac 本地验收与部署交接](docs/pilot-acceptance.md)
+[产品方向](docs/product-direction.md) · [产品调研](docs/product-research/README.md) · [首页与子页设计](docs/design/README.md) · [Mac 本地验收与部署交接](docs/pilot-acceptance.md)
 
 ## MVP 功能
 

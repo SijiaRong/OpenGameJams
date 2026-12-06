@@ -1,0 +1,154 @@
+<style>
+  .provider-flow .provider-hero { display:grid; gap:6px; }
+  .provider-flow .provider-hero p { max-width:24em; }
+  .provider-flow .provider-options { display:grid; gap:8px; }
+  .provider-flow .provider-option { width:100%; min-height:65px; display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:9px; align-items:center; text-align:left; padding:9px 10px; }
+  .provider-flow .provider-option-copy { display:grid; gap:2px; }
+  .provider-flow .provider-option strong { font-size:14px; }
+  .provider-flow .provider-option small { font-size:11px; }
+  .provider-flow .provider-marker {
+    display:grid; place-items:center; width:32px; height:32px; border-radius:7px;
+    color:#262252; background:#eee9ff; font-size:14px; font-weight:850;
+  }
+  .provider-flow .provider-marker--venue { color:#543d14; background:#fff0bd; }
+  .provider-flow .provider-marker--media { color:#174b45; background:#e3f3e9; }
+  .provider-flow .provider-chevron { width:7px; height:7px; border-top:1.5px solid #625b52; border-right:1.5px solid #625b52; transform:rotate(45deg); }
+  .provider-flow .provider-form { display:grid; gap:12px; }
+  .provider-flow .provider-fields { display:grid; gap:10px; }
+  .provider-flow .provider-fields[hidden] { display:none; }
+  .provider-flow .provider-fields h3 { font-size:14px; }
+  .provider-flow .provider-fields .p-field { min-width:0; }
+  .provider-flow .provider-consent { display:flex; align-items:flex-start; gap:8px; font-size:12px; }
+  .provider-flow .provider-consent input { appearance:auto; accent-color:#5144dc; flex:0 0 15px; width:15px; height:15px; margin:2px 0 0; }
+  .provider-flow .provider-success-mark { width:39px; height:39px; border-radius:10px; display:grid; place-items:center; color:#4b318f; background:#fff; font-size:21px; font-weight:900; }
+  .provider-flow .provider-facts { display:grid; gap:8px; margin:0; }
+  .provider-flow .provider-facts div { display:grid; grid-template-columns:65px minmax(0,1fr); gap:8px; }
+  .provider-flow .provider-facts dt { color:#615b55; }
+  .provider-flow .provider-facts dd { margin:0; overflow-wrap:anywhere; }
+</style>
+
+<template data-screen="provider" data-title="我能提供资源">
+  <div class="p-content provider-flow">
+    <section class="p-hero provider-hero">
+      <h2>我能提供资源</h2>
+      <p>选择你能提供的资源。通过审核后，不同活动的主办方都能发现你。</p>
+    </section>
+    <section class="p-list provider-options" aria-label="资源类型">
+      <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=venue">
+        <span class="provider-marker provider-marker--venue" aria-hidden="true">场</span>
+        <span class="provider-option-copy"><strong>提供场地</strong><small class="p-muted">空间、设备或可用档期</small></span>
+        <span class="provider-chevron" aria-hidden="true"></span>
+      </button>
+      <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=sponsor">
+        <span class="provider-marker" aria-hidden="true">赞</span>
+        <span class="provider-option-copy"><strong>提供赞助</strong><small class="p-muted">经费、奖品或开发工具</small></span>
+        <span class="provider-chevron" aria-hidden="true"></span>
+      </button>
+      <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=media">
+        <span class="provider-marker provider-marker--media" aria-hidden="true">媒</span>
+        <span class="provider-option-copy"><strong>媒体合作</strong><small class="p-muted">预热、拍摄或赛后报道</small></span>
+        <span class="provider-chevron" aria-hidden="true"></span>
+      </button>
+    </section>
+  </div>
+</template>
+
+<template data-screen="provider-form" data-title="合作方入驻">
+  <div class="p-content provider-flow">
+    <section class="p-hero provider-hero">
+      <span class="p-tag" data-bind="categoryLabel">场地</span>
+      <h2>合作方入驻</h2>
+      <p>填写一份合作资料，确认公开范围后提交审核。</p>
+    </section>
+    <form class="provider-form" data-form-go="provider-result">
+      <section class="p-card provider-fields" aria-label="基本信息">
+        <h3>基本信息</h3>
+        <label class="p-field">
+          <span>合作方名称</span>
+          <input name="providerName" required maxlength="60" placeholder="品牌、机构或空间名称">
+        </label>
+        <label class="p-field">
+          <span>所在城市或服务区域</span>
+          <input name="providerCity" required maxlength="40" placeholder="例如：上海，或全国线上">
+        </label>
+        <label class="p-field">
+          <span>联系邮箱或微信</span>
+          <input name="providerContact" required maxlength="120" placeholder="仅用于审核和联系对接">
+        </label>
+        <label class="p-field">
+          <span>官网或机构主页（可选）</span>
+          <input name="providerWebsite" type="url" maxlength="200" placeholder="https://">
+        </label>
+      </section>
+
+      <section class="p-card provider-fields" data-if-category="venue" aria-label="场地信息">
+        <h3>场地信息</h3>
+        <label class="p-field">
+          <span>可容纳人数</span>
+          <input name="providerCapacity" type="number" min="1" max="10000" required placeholder="例如：80">
+        </label>
+        <label class="p-field">
+          <span>可用档期与设备</span>
+          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：周末可用，提供桌椅、网络和投影"></textarea>
+        </label>
+      </section>
+
+      <section class="p-card provider-fields" data-if-category="sponsor" aria-label="赞助信息">
+        <h3>赞助信息</h3>
+        <label class="p-field">
+          <span>主要支持方式</span>
+          <select name="providerSupport" aria-label="主要支持方式" required>
+            <option value="">请选择</option><option>经费支持</option><option>奖品或实物</option><option>开发工具或额度</option><option>多种资源</option>
+          </select>
+        </label>
+        <label class="p-field">
+          <span>可提供的资源或希望支持的活动</span>
+          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：可提供开发工具授权，优先支持高校 Game Jam"></textarea>
+        </label>
+      </section>
+
+      <section class="p-card provider-fields" data-if-category="media" aria-label="媒体信息">
+        <h3>媒体信息</h3>
+        <label class="p-field">
+          <span>内容栏目或渠道</span>
+          <input name="providerChannel" required maxlength="60" placeholder="例如：独立游戏推文、短视频或播客">
+        </label>
+        <label class="p-field">
+          <span>可提供的合作内容</span>
+          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：活动预热、现场拍摄、赛后采访"></textarea>
+        </label>
+      </section>
+
+      <section class="p-card provider-fields" aria-label="公开范围">
+        <h3>公开范围</h3>
+        <label class="provider-consent">
+          <input name="providerConsent" type="checkbox" value="同意" required>
+          <span>同意审核通过后展示合作方名称和资源资料。公开 Logo 前单独确认授权。</span>
+        </label>
+        <p class="p-muted">联系方式仅供平台审核和对接时使用。</p>
+      </section>
+      <button type="submit" class="p-primary">提交入驻申请</button>
+    </form>
+  </div>
+</template>
+
+<template data-screen="provider-result" data-title="入驻回执">
+  <div class="p-content provider-flow">
+    <section class="p-hero provider-hero">
+      <span class="provider-success-mark" aria-hidden="true">✓</span>
+      <h2>申请已记录</h2>
+      <p>演示回执。正式申请会先进入资料审核。</p>
+    </section>
+    <section class="p-card provider-fields" aria-label="申请摘要">
+      <dl class="provider-facts">
+        <div><dt>合作方</dt><dd data-bind="providerName">示例合作方</dd></div>
+        <div><dt>资源类型</dt><dd data-bind="categoryLabel">场地</dd></div>
+      </dl>
+      <p class="p-muted">审核通过并确认公开范围后，资料可在资源目录中展示。</p>
+    </section>
+    <div class="p-list">
+      <button type="button" class="p-primary" data-go="directory">查看办赛资源</button>
+      <button type="button" class="p-link" data-go="home">返回首页</button>
+    </div>
+  </div>
+</template>
