@@ -57,13 +57,26 @@
       </fieldset>
       <div class="org-fields" data-field="organizerSubject" data-value="company" hidden>
         <label class="p-field"><span>企业全称（仅审核）</span><input name="organizerLegalName" maxlength="80" required disabled placeholder="与营业执照一致"></label>
+        <label class="p-field"><span>统一社会信用代码（仅审核）</span><input name="organizerCreditCode" maxlength="18" pattern="[0-9A-HJ-NP-RT-UW-Ya-hj-np-rt-uw-y]{18}" title="营业执照上的 18 位统一社会信用代码" autocapitalize="characters" autocomplete="off" required disabled placeholder="营业执照上的 18 位代码"></label>
         <div data-proof="business-license"></div>
-        <p class="p-muted">请由一位账户注册人、管理员或企业联系人作为经办人，提交本人的实名材料。</p>
+        <p class="p-muted">可用有效营业执照原件的彩色扫描件，或加盖本企业公章的复印件。</p>
+        <label class="p-field">
+          <span>谁来办理？</span>
+          <select name="organizerRepresentative" required disabled>
+            <option value="">请选择经办人身份</option>
+            <option value="legal">法定代表人本人</option>
+            <option value="agent">受企业委托的经办人</option>
+          </select>
+        </label>
       </div>
       <div class="org-fields" data-field="organizerSubject" hidden>
         <label class="p-field"><span>申请人姓名（仅审核）</span><input name="organizerName" maxlength="40" required disabled placeholder="与本人身份证一致"></label>
         <div data-proof="id-card" data-field="organizerSubject" data-value="personal" hidden></div>
         <div data-proof="representative-id" data-field="organizerSubject" data-value="company" hidden></div>
+      </div>
+      <div class="org-fields" data-field="organizerRepresentative" data-value="agent" hidden>
+        <div data-proof="company-authorization"></div>
+        <p class="p-muted">授权书需写明企业、经办人和办理事项，并加盖企业公章。</p>
       </div>
       <p class="p-muted">证件仅用于平台审核。体验时请使用示例材料。</p>
     </section>

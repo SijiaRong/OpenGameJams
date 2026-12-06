@@ -51,7 +51,10 @@
   };
   const organizerDirectory = { campus: '高校游戏制作社', meetup: '独立开发者沙龙' };
   const roleStatusLabels = { unverified: '申请', pending: '待审核', approved: '已开通' };
-  const proofLabels = { 'id-card': '身份证', 'business-license': '营业执照', 'representative-id': '经办人身份证' };
+  const proofLabels = {
+    'id-card': '身份证', 'business-license': '营业执照',
+    'representative-id': '经办人身份证', 'company-authorization': '盖章的企业授权委托书'
+  };
   const partners = {
     actionlink: ['Action&Link', 'sponsor', 'Action&Link 提供体感游戏工具。'],
     kimi: ['Kimi', 'sponsor', '月之暗面研发的 AI 助手。'],
@@ -76,6 +79,12 @@
   const trail = [];
   const mainTabStates = new Map();
   let current = { name: 'home', params: {} };
+
+  function companyProofSummary(representative) {
+    return representative === 'agent'
+      ? '营业执照、经办人身份证、企业授权委托书（示例）'
+      : '营业执照、经办人身份证（示例）';
+  }
 
   function bindings(params) {
     const event = events[params.event] || events.shanghai;
@@ -102,13 +111,14 @@
       organizerStatusLabel: approved ? '已通过 · 演示' : '待审核 · 演示',
       organizerStatusTitle: approved ? '发起人资格已通过' : '已提交发起人资料',
       organizerSubjectLabel: companyOrganizer ? '企业' : '个人',
-      organizerProofLabel: companyOrganizer ? '营业执照、经办人身份证（示例）' : '身份证（示例）',
+      organizerProofLabel: companyOrganizer ? companyProofSummary(values.organizerRepresentative) : '身份证（示例）',
       firstOrganizerContactNote,
       organizerStatusNote: approved ? organizerNotes.approved : experienced
         ? '平台将核实你提供的往届活动资料。'
         : firstOrganizerContactNote,
       organizerReviewMethod: experienced ? '核实往届活动' : '工作人员沟通审核',
       providerRecordName: providerRecord?.name,
+      providerProofLabel: providerRecord && companyProofSummary(providerRecord.representative),
       providerSponsorTypes: providerRecord?.sponsorTypes.join('、'),
       providerStatus: providerRecord?.status,
       providerStatusLabel: roleStatusLabels[providerRecord?.status],
@@ -344,6 +354,7 @@
       const data = new FormData(form);
       records.provider.set(category, {
         name: data.get('providerName'), category: categories[category], status: 'pending',
+        representative: data.get('providerRepresentative'),
         sponsorTypes: data.getAll('providerSupport'),
         params: 'category=' + category
       });

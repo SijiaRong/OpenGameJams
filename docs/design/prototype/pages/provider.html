@@ -71,10 +71,23 @@
       <section class="p-card provider-fields" aria-label="企业与经办人实名认证">
         <h3>企业与经办人实名认证</h3>
         <label class="p-field"><span>企业全称（仅审核）</span><input name="providerLegalName" maxlength="80" required placeholder="与营业执照一致"></label>
+        <label class="p-field"><span>统一社会信用代码（仅审核）</span><input name="providerCreditCode" maxlength="18" pattern="[0-9A-HJ-NP-RT-UW-Ya-hj-np-rt-uw-y]{18}" title="营业执照上的 18 位统一社会信用代码" autocapitalize="characters" autocomplete="off" required placeholder="营业执照上的 18 位代码"></label>
         <div data-proof="business-license"></div>
-        <p class="p-muted">请由一位账户注册人、管理员或企业联系人作为经办人，提交本人的实名材料。</p>
+        <p class="p-muted">可用有效营业执照原件的彩色扫描件，或加盖本企业公章的复印件。</p>
+        <label class="p-field">
+          <span>谁来办理？</span>
+          <select name="providerRepresentative" required>
+            <option value="">请选择经办人身份</option>
+            <option value="legal">法定代表人本人</option>
+            <option value="agent">受企业委托的经办人</option>
+          </select>
+        </label>
         <label class="p-field"><span>经办人姓名（仅审核）</span><input name="providerRepresentativeName" maxlength="40" required placeholder="与经办人本人身份证一致"></label>
         <div data-proof="representative-id"></div>
+        <div class="provider-fields" data-field="providerRepresentative" data-value="agent" hidden>
+          <div data-proof="company-authorization"></div>
+          <p class="p-muted">授权书需写明企业、经办人和办理事项，并加盖企业公章。</p>
+        </div>
         <p class="p-muted">证件仅用于平台审核。体验时请使用示例材料。</p>
       </section>
       <section class="p-card provider-fields" data-if-category="sponsor" aria-label="赞助信息">
@@ -120,8 +133,8 @@
           <input name="providerCity" required maxlength="40" placeholder="例如：上海，或全国线上">
         </label>
         <label class="p-field">
-          <span>联系邮箱或微信</span>
-          <input name="providerContact" required maxlength="120" placeholder="仅用于审核和联系对接">
+          <span>经办人联系方式</span>
+          <input name="providerContact" required maxlength="120" placeholder="手机号、邮箱或微信号">
         </label>
         <label class="p-field">
           <span>官网或机构主页（可选）</span>
@@ -159,7 +172,7 @@
           <input name="providerConsent" type="checkbox" value="同意" required>
           <span>同意审核通过后展示合作方名称和资源资料。公开 Logo 前单独确认授权。</span>
         </label>
-        <p class="p-muted">营业执照和经办人身份证仅用于平台审核，联系方式仅用于审核和对接。</p>
+        <p class="p-muted">认证材料仅用于平台审核，联系方式仅用于审核和对接。</p>
       </section>
       <button type="submit" class="p-primary">提交入驻申请</button>
     </form>
@@ -179,7 +192,7 @@
         <div><dt>资源类型</dt><dd data-bind="categoryLabel">场地</dd></div>
         <div data-field="providerSponsorTypes" hidden><dt>赞助方式</dt><dd data-bind="providerSponsorTypes"></dd></div>
         <div><dt>状态</dt><dd data-bind="providerStatusLabel">待审核</dd></div>
-        <div><dt>实名材料</dt><dd>营业执照、经办人身份证（示例）</dd></div>
+        <div><dt>实名材料</dt><dd data-bind="providerProofLabel">营业执照、经办人身份证（示例）</dd></div>
       </dl>
       <p class="p-muted">审核通过并确认公开范围后，资料可在资源目录中展示。</p>
     </section>
