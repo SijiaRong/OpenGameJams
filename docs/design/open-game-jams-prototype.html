@@ -60,6 +60,11 @@
 #ogj-prototype .p-secondary { background: #fff8df; border-color: #d6ca9e; }
 #ogj-prototype .p-link { background: none; border: 0; padding-inline: 1px; color: #4a327f; text-decoration: underline; text-underline-offset: 3px; }
 #ogj-prototype .p-field { display: grid; gap: 4px; min-width: 0; color: var(--p-ink); font-size: 12px; font-weight: 760; }
+#ogj-prototype .p-sponsor-types { padding: 0; border: 0; margin: 0; }
+#ogj-prototype .p-sponsor-options { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+#ogj-prototype .p-sponsor-options label { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 5px 8px; border: 1px solid #ded2ad; border-radius: 7px; background: #fffdf5; font-size: 12px; font-weight: 740; }
+#ogj-prototype .p-sponsor-options label:has(input:checked) { background: #fff0ad; border-color: #d9ac37; }
+#ogj-prototype .p-sponsor-options input { width: 15px; height: 15px; margin: 0; }
 #ogj-prototype :is(input:not([type="checkbox"],[type="radio"]),select,textarea) {
   box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; color: var(--p-ink);
   padding: 6px 8px; border: 1px solid #d9d0bc; border-radius: 7px; background: #fff; font-size: 16px;
@@ -468,6 +473,7 @@
     margin: 0;
   }
   .event-flow .event-assignment-list { display:flex; align-items:center; gap:5px 10px; flex-wrap:wrap; }
+  .event-flow .event-assignment-name { display:grid; min-width:0; }
 
   .event-flow .event-people dt {
     color: var(--event-muted);
@@ -640,7 +646,6 @@
         <div data-event-assignment="cohost" hidden><dt>协办方</dt><dd class="event-assignment-list"></dd></div>
         <div data-event-assignment="sponsor" hidden><dt>赞助方</dt><dd class="event-assignment-list">招募中</dd></div>
         <div data-event-assignment="media" hidden><dt>媒体合作方</dt><dd class="event-assignment-list"></dd></div>
-        <div data-event-assignment="product" hidden><dt>产品合作方</dt><dd class="event-assignment-list"></dd></div>
         <div data-event-assignment="venue" hidden><dt>场地合作方</dt><dd class="event-assignment-list"></dd></div>
       </dl>
       <button class="p-link event-rating-link" type="button" data-go="rating">查看组织者星级 <span aria-hidden="true">›</span></button>
@@ -850,16 +855,27 @@
           <label class="org-choice"><input type="checkbox" name="createResources" value="赞助">赞助</label>
           <label class="org-choice" data-field="createFormat" data-value="线下|线上与线下" hidden><input type="checkbox" name="createResources" value="场地" disabled>场地</label>
           <label class="org-choice"><input type="checkbox" name="createResources" value="媒体合作">媒体合作</label>
-          <label class="org-choice"><input type="checkbox" name="createResources" value="产品合作">产品合作</label>
         </div>
         <p class="p-muted">预计参赛 <strong data-bind="createParticipants"></strong> 人<span data-field="createAudienceOpen" data-value="开放" hidden>，预计观众 <strong data-bind="createAudienceCount"></strong> 人</span>。人数与参与人群会带入资源需求。</p>
       </fieldset>
     </section>
     <section class="p-card org-fields" data-field="createResources" data-value="赞助" hidden>
       <h3>赞助需求</h3>
-      <label class="p-field"><span>主要赞助形式</span><select name="createSponsorType" required disabled><option value="" disabled selected>选择主要形式</option><option>资金</option><option>工具授权或算力</option><option>设备、奖品或物资</option><option>导师或技术支持</option><option>其他</option></select></label>
-      <label class="p-field" data-field="createSponsorType" data-value="资金" hidden><span>期望金额（人民币元）</span><input name="createSponsorAmount" type="number" min="1" step="1" placeholder="例如：5000" required disabled></label>
-      <label class="p-field"><span>具体需求与用途</span><textarea name="createSponsorNeeds" maxlength="400" rows="3" placeholder="写明数量、使用场景或资金用途，例如：40 份工具授权供参赛队使用" required disabled></textarea></label>
+      <fieldset class="p-sponsor-types" data-required-choice>
+        <legend><strong>赞助方式（可多选）</strong></legend>
+        <div class="p-sponsor-options">
+          <label><input type="checkbox" name="createSponsorType" value="资金赞助" disabled>资金赞助</label>
+          <label><input type="checkbox" name="createSponsorType" value="产品赞助" disabled>产品赞助</label>
+          <label><input type="checkbox" name="createSponsorType" value="实物赞助" disabled>实物赞助</label>
+          <label><input type="checkbox" name="createSponsorType" value="其他支持" disabled>其他支持</label>
+        </div>
+      </fieldset>
+      <label class="p-field" data-field="createSponsorType" data-value="资金赞助" hidden><span>期望金额（人民币元）</span><input name="createSponsorAmount" type="number" min="1" step="1" placeholder="例如：5000" required disabled></label>
+      <div class="org-fields" data-field="createSponsorType" data-value="产品赞助" hidden>
+        <label class="p-field"><span>需要的产品或服务</span><textarea name="createProductNeeds" maxlength="400" rows="3" placeholder="例如：游戏音效工具，供预计 20 支队伍使用" required disabled></textarea></label>
+        <label class="p-field"><span>接入与技术支持要求（选填）</span><textarea name="createProductSupport" maxlength="400" rows="3" placeholder="例如：授权期限、开通人数、教程或现场答疑" disabled></textarea></label>
+      </div>
+      <label class="p-field"><span>赞助用途与安排</span><textarea name="createSponsorNeeds" maxlength="400" rows="3" placeholder="例如：经费支付场地，软件授权供参赛队使用" required disabled></textarea></label>
       <label class="p-field"><span>希望确认合作的日期</span><input name="createSponsorBy" type="date" required disabled></label>
       <label class="p-field"><span>能提供的赞助权益</span><textarea name="createSponsorBenefits" maxlength="300" rows="3" placeholder="例如：活动页 Logo、开场鸣谢、作品展示区或赛后总结露出" required disabled></textarea></label>
     </section>
@@ -873,11 +889,6 @@
       <h3>媒体合作需求</h3>
       <label class="p-field"><span>希望媒体提供哪些支持？</span><textarea name="createMediaNeeds" maxlength="400" rows="3" placeholder="例如：活动预热、现场摄影、作品试玩报道或赛后专访" required disabled></textarea></label>
       <label class="p-field"><span>传播目标与可配合事项</span><textarea name="createMediaPlan" maxlength="400" rows="3" placeholder="例如：面向本地开发者，可提供现场采访和经授权的活动照片" required disabled></textarea></label>
-    </section>
-    <section class="p-card org-fields" data-field="createResources" data-value="产品合作" hidden>
-      <h3>产品合作需求</h3>
-      <label class="p-field"><span>需要的产品或服务</span><textarea name="createProductNeeds" maxlength="400" rows="3" placeholder="例如：游戏音效工具，供预计 20 支队伍使用" required disabled></textarea></label>
-      <label class="p-field"><span>接入与技术支持要求</span><textarea name="createProductSupport" maxlength="400" rows="3" placeholder="例如：授权期限、开通人数、教程或现场答疑" required disabled></textarea></label>
     </section>
     <div class="org-actions">
       <button type="submit" class="p-primary">预览活动 <span aria-hidden="true">→</span></button>
@@ -928,8 +939,10 @@
       <section class="org-preview-section" data-field="createResources" data-value="赞助" hidden>
         <h4>赞助</h4>
         <dl class="org-info">
-          <div><dt>主要形式</dt><dd data-bind="createSponsorType"></dd></div>
-          <div data-field="createSponsorType" data-value="资金" hidden><dt>期望金额</dt><dd><span data-bind="createSponsorAmount"></span> 元</dd></div>
+          <div><dt>赞助方式</dt><dd data-bind="createSponsorType"></dd></div>
+          <div data-field="createSponsorType" data-value="资金赞助" hidden><dt>期望金额</dt><dd><span data-bind="createSponsorAmount"></span> 元</dd></div>
+          <div data-field="createSponsorType" data-value="产品赞助" hidden><dt>产品服务</dt><dd class="org-multiline" data-bind="createProductNeeds"></dd></div>
+          <div data-field="createProductSupport" hidden><dt>接入支持</dt><dd class="org-multiline" data-bind="createProductSupport"></dd></div>
           <div><dt>用途</dt><dd class="org-multiline" data-bind="createSponsorNeeds"></dd></div>
           <div><dt>期望确认</dt><dd data-bind="createSponsorBy"></dd></div>
           <div><dt>权益</dt><dd class="org-multiline" data-bind="createSponsorBenefits"></dd></div>
@@ -948,13 +961,6 @@
         <dl class="org-info">
           <div><dt>需要支持</dt><dd class="org-multiline" data-bind="createMediaNeeds"></dd></div>
           <div><dt>合作安排</dt><dd class="org-multiline" data-bind="createMediaPlan"></dd></div>
-        </dl>
-      </section>
-      <section class="org-preview-section" data-field="createResources" data-value="产品合作" hidden>
-        <h4>产品合作</h4>
-        <dl class="org-info">
-          <div><dt>产品服务</dt><dd class="org-multiline" data-bind="createProductNeeds"></dd></div>
-          <div><dt>接入支持</dt><dd class="org-multiline" data-bind="createProductSupport"></dd></div>
         </dl>
       </section>
     </section>
@@ -1033,7 +1039,7 @@
           </button>
         </template>
         <button type="button" data-go="provider">
-          <span class="org-account-label"><strong>我能提供资源</strong><small>提供场地、赞助、媒体或产品合作</small></span><span aria-hidden="true">›</span>
+          <span class="org-account-label"><strong>我能提供资源</strong><small>提供场地、赞助或媒体合作</small></span><span aria-hidden="true">›</span>
         </button>
       </div>
     </section>
@@ -1199,33 +1205,31 @@
   <div class="p-content directory-flow">
     <div class="p-hero">
       <h2 data-bind="categoryLabel">赞助方</h2>
-      <p class="p-muted" data-if-category="sponsor">查看资金、奖品和开发工具的合作方向。</p>
+      <p class="p-muted" data-if-category="sponsor">查看资金、产品授权与实物等赞助方式。</p>
       <p class="p-muted" data-if-category="media">查看活动预热、现场拍摄和赛后报道的合作方向。</p>
-      <p class="p-muted" data-if-category="product">查看办赛工具、使用授权和技术支持。</p>
       <p class="p-muted" data-if-category="venue">查看场地位置、设备和档期咨询入口。</p>
     </div>
     <div class="resource-switch" role="group" aria-label="资源类别">
       <button type="button" data-go="directory" data-params="category=sponsor" data-category-tab="sponsor">赞助方</button>
       <button type="button" data-go="directory" data-params="category=media" data-category-tab="media">媒体合作方</button>
-      <button type="button" data-go="directory" data-params="category=product" data-category-tab="product">产品合作方</button>
       <button type="button" data-go="directory" data-params="category=venue" data-category-tab="venue">场地合作方</button>
     </div>
     <section class="resource-list" data-if-category="sponsor" aria-label="赞助方名单">
       <button class="resource-row" type="button" data-go="partner" data-params="partner=actionlink&amp;category=sponsor">
         <span class="resource-logo"><img data-image="actionlink" alt=""></span>
-        <span class="resource-text"><strong>Action&amp;Link</strong><small>游戏体感工具</small></span><span class="resource-arrow" aria-hidden="true">›</span>
+        <span class="resource-text"><strong>Action&amp;Link</strong><small>产品赞助 · 游戏体感工具</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
       <button class="resource-row" type="button" data-go="partner" data-params="partner=kimi&amp;category=sponsor">
         <span class="resource-logo"><img data-image="kimi" alt=""></span>
-        <span class="resource-text"><strong>Kimi</strong><small>月之暗面研发的 AI 助手</small></span><span class="resource-arrow" aria-hidden="true">›</span>
+        <span class="resource-text"><strong>Kimi</strong><small>产品赞助 · AI 助手</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
       <button class="resource-row" type="button" data-go="partner" data-params="partner=hi3d&amp;category=sponsor">
         <span class="resource-logo"><img data-image="hi3d" alt=""></span>
-        <span class="resource-text"><strong>Hi3D</strong><small>AI 3D 创作平台</small></span><span class="resource-arrow" aria-hidden="true">›</span>
+        <span class="resource-text"><strong>Hi3D</strong><small>产品赞助 · AI 3D 创作平台</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
       <button class="resource-row" type="button" data-go="partner" data-params="partner=zhenfund&amp;category=sponsor">
         <span class="resource-logo"><img data-image="zhenfund" alt=""></span>
-        <span class="resource-text"><strong>真格基金</strong><small>早期投资机构</small></span><span class="resource-arrow" aria-hidden="true">›</span>
+        <span class="resource-text"><strong>真格基金</strong><small>资金赞助 · 早期投资机构</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
     </section>
     <section class="resource-list" data-if-category="media" aria-label="媒体合作方名单">
@@ -1236,12 +1240,6 @@
       <button class="resource-row" type="button" data-go="partner" data-params="partner=founderpark&amp;category=media">
         <span class="resource-logo"><img data-image="founderpark" alt=""></span>
         <span class="resource-text"><strong>Founder Park</strong><small>科技创业者社区</small></span><span class="resource-arrow" aria-hidden="true">›</span>
-      </button>
-    </section>
-    <section class="resource-list" data-if-category="product" aria-label="产品合作方名单">
-      <button class="resource-row" type="button" data-go="partner" data-params="partner=actionlink&amp;category=product">
-        <span class="resource-logo"><img data-image="actionlink" alt=""></span>
-        <span class="resource-text"><strong>Action&amp;Link</strong><small>体感游戏工具与技术支持</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
     </section>
     <section class="resource-list" data-if-category="venue" aria-label="场地合作方名单">
@@ -1272,15 +1270,11 @@
     </section>
     <section class="p-card" data-if-category="sponsor">
       <h3>合作询问</h3>
-      <p>说明活动主题、预计规模，以及希望获得的资金、奖品或工具支持。平台可根据这些信息协助对接。</p>
+      <p>说明活动主题、预计规模和所需支持。可在一次询问中沟通资金、产品授权、实物等多种赞助方式。</p>
     </section>
     <section class="p-card" data-if-category="media">
       <h3>合作询问</h3>
       <p>说明目标受众、活动时间和可提供的素材，再选定希望沟通的预热、拍摄或报道形式。</p>
-    </section>
-    <section class="p-card" data-if-category="product">
-      <h3>产品合作询问</h3>
-      <p>说明需要的产品、预计使用人数、授权周期和现场技术支持。</p>
     </section>
     <section class="p-card" data-if-category="venue">
       <h3>场地询问</h3>
@@ -1379,17 +1373,12 @@
       </button>
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=sponsor">
         <span class="provider-marker" aria-hidden="true">赞</span>
-        <span class="provider-option-copy"><strong>提供赞助</strong><small class="p-muted">经费、奖品或开发工具</small></span>
+        <span class="provider-option-copy"><strong>提供赞助</strong><small class="p-muted">资金、产品授权或实物支持</small></span>
         <span class="provider-chevron" aria-hidden="true"></span>
       </button>
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=media">
         <span class="provider-marker provider-marker--media" aria-hidden="true">媒</span>
         <span class="provider-option-copy"><strong>媒体合作</strong><small class="p-muted">预热、拍摄或赛后报道</small></span>
-        <span class="provider-chevron" aria-hidden="true"></span>
-      </button>
-      <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=product">
-        <span class="provider-marker" aria-hidden="true">产</span>
-        <span class="provider-option-copy"><strong>产品合作</strong><small class="p-muted">软件授权、API、设备或技术支持</small></span>
         <span class="provider-chevron" aria-hidden="true"></span>
       </button>
     </section>
@@ -1438,15 +1427,22 @@
 
       <section class="p-card provider-fields" data-if-category="sponsor" aria-label="赞助信息">
         <h3>赞助信息</h3>
-        <label class="p-field">
-          <span>主要支持方式</span>
-          <select name="providerSupport" aria-label="主要支持方式" required>
-            <option value="">请选择</option><option>经费支持</option><option>奖品或实物</option><option>开发工具或额度</option><option>多种资源</option>
-          </select>
+        <fieldset class="p-sponsor-types" data-required-choice>
+          <legend><strong>赞助方式（可多选）</strong></legend>
+          <div class="p-sponsor-options">
+            <label><input type="checkbox" name="providerSupport" value="资金赞助">资金赞助</label>
+            <label><input type="checkbox" name="providerSupport" value="产品赞助">产品赞助</label>
+            <label><input type="checkbox" name="providerSupport" value="实物赞助">实物赞助</label>
+            <label><input type="checkbox" name="providerSupport" value="其他支持">其他支持</label>
+          </div>
+        </fieldset>
+        <label class="p-field" data-field="providerSupport" data-value="产品赞助" hidden>
+          <span>产品或服务名称</span>
+          <input name="providerProduct" maxlength="80" required placeholder="例如：游戏音效工具" disabled>
         </label>
         <label class="p-field">
           <span>可提供的资源或希望支持的活动</span>
-          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：可提供开发工具授权，优先支持高校 Game Jam"></textarea>
+          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：5000 元经费、30 份工具授权，可提供教程和答疑"></textarea>
         </label>
       </section>
 
@@ -1459,18 +1455,6 @@
         <label class="p-field">
           <span>可提供的合作内容</span>
           <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：活动预热、现场拍摄、赛后采访"></textarea>
-        </label>
-      </section>
-
-      <section class="p-card provider-fields" data-if-category="product" aria-label="产品合作信息">
-        <h3>产品合作信息</h3>
-        <label class="p-field">
-          <span>产品或服务名称</span>
-          <input name="providerProduct" maxlength="80" required placeholder="例如：游戏音效工具">
-        </label>
-        <label class="p-field">
-          <span>可提供的额度、授权或支持方式</span>
-          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：50 个活动授权，提供入门教程和答疑"></textarea>
         </label>
       </section>
 
@@ -1498,6 +1482,7 @@
       <dl class="provider-facts">
         <div><dt>合作方</dt><dd data-bind="providerRecordName">示例合作方</dd></div>
         <div><dt>资源类型</dt><dd data-bind="categoryLabel">场地</dd></div>
+        <div data-field="providerSponsorTypes" hidden><dt>赞助方式</dt><dd data-bind="providerSponsorTypes"></dd></div>
         <div><dt>状态</dt><dd data-bind="providerStatusLabel">待审核</dd></div>
       </dl>
       <p class="p-muted">审核通过并确认公开范围后，资料可在资源目录中展示。</p>
@@ -1535,7 +1520,8 @@
     shanghai: {
       name: '周末 Game Jam', intro: '用 48 小时组队做一款小游戏，周日现场试玩。', city: '上海',
       date: '12 月 19 日–20 日', host: '上海独立游戏社', score: '4',
-      assignments: { cohost: ['campus', 'meetup'], sponsor: ['actionlink'], media: ['founderpark'], product: ['actionlink'], venue: ['caohejing'] },
+      assignments: { cohost: ['campus', 'meetup'], sponsor: ['actionlink'], media: ['founderpark'], venue: ['caohejing'] },
+      sponsorTypes: { actionlink: ['产品赞助'] },
       schedule: '12 月 19 日 09:30 签到与揭题\n12 月 19 日 11:00 组队创作\n12 月 20 日 15:00 作品展示与试玩'
     },
     shenzhen: {
@@ -1549,12 +1535,11 @@
       schedule: '12 月 26 日 10:00 开场与组队\n12 月 26 日 12:00 开发\n12 月 27 日 15:00 作品演示'
     }
   };
-  const categories = { sponsor: '赞助方', media: '媒体合作方', product: '产品合作方', venue: '场地合作方' };
+  const categories = { sponsor: '赞助方', media: '媒体合作方', venue: '场地合作方' };
   const roleSummaries = {
     organizer: '发起活动或受邀协办',
-    sponsor: '提供经费、奖品或其他支持',
+    sponsor: '提供资金、产品授权或实物支持',
     media: '提供活动报道、拍摄或传播',
-    product: '提供软件、授权或技术支持',
     venue: '提供空间、设备和可用档期'
   };
   const organizerDirectory = { campus: '高校游戏制作社', meetup: '独立开发者沙龙' };
@@ -1596,7 +1581,7 @@
       ...values,
       eventName: event.name, eventIntro: event.intro, eventCity: event.city, eventDate: event.date,
       eventHost: event.host, eventSponsor: partners[sponsor]?.[0], eventSponsorLogo: sponsor, eventAssignments: assignments,
-      eventScore: event.score, eventSchedule: event.schedule,
+      eventScore: event.score, eventSchedule: event.schedule, eventSponsorTypes: event.sponsorTypes || {},
       partnerName: partner[0], partnerCategory: categories[category], partnerDescription: partner[2],
       categoryLabel: categories[category],
       roleLabel: params.role === 'audience' ? '观众' : '选手',
@@ -1610,6 +1595,7 @@
         : '工作人员会联系你，聊聊你的办赛计划和需要的支持。',
       organizerReviewMethod: experienced ? '核实往届活动' : '工作人员沟通审核',
       providerRecordName: providerRecord?.name,
+      providerSponsorTypes: providerRecord?.sponsorTypes.join('、'),
       providerStatus: providerRecord?.status,
       providerStatusLabel: roleStatusLabels[providerRecord?.status],
       providerStatusTitle: providerRecord?.status === 'approved' ? '合作身份已开通' : '申请已记录',
@@ -1630,8 +1616,12 @@
       const selected = controls ? new FormData(form).getAll(field) : (data[field] || '').split('、').filter(Boolean);
       section.hidden = value ? !value.split('|').some((option) => selected.includes(option)) : !selected.length;
       for (const input of section.querySelectorAll('input, select, textarea')) {
-        input.disabled = Boolean(input.closest('[data-field][hidden]'));
+        input.disabled = Boolean(input.closest('[hidden]'));
       }
+    }
+    for (const group of form?.querySelectorAll('[data-required-choice]') || []) {
+      const choices = [...group.querySelectorAll('input[type="checkbox"]:enabled')];
+      choices[0]?.setCustomValidity(choices.some((choice) => choice.checked) ? '' : '请选择至少一种赞助方式。');
     }
   }
 
@@ -1657,7 +1647,7 @@
     }
   }
 
-  function populateAssignments(view, assignments) {
+  function populateAssignments(view, assignments, sponsorTypes) {
     for (const row of view.querySelectorAll('[data-event-assignment]')) {
       const role = row.dataset.eventAssignment;
       const members = assignments[role] || [];
@@ -1674,7 +1664,16 @@
         tile.className = 'p-credit-logo';
         tile.setAttribute('aria-hidden', 'true');
         fillCreditLogo(tile, name, key);
-        credit.append(tile, name);
+        const label = document.createElement('span');
+        label.className = 'event-assignment-name';
+        label.textContent = name;
+        if (role === 'sponsor' && sponsorTypes[key]?.length) {
+          const types = document.createElement('small');
+          types.className = 'p-muted';
+          types.textContent = sponsorTypes[key].join('、');
+          label.append(types);
+        }
+        credit.append(tile, label);
         cell.append(credit);
       }
     }
@@ -1722,7 +1721,7 @@
       element.textContent = data[element.dataset.bind] || element.dataset.fallback || '—';
     }
     populateCreditLogos(view, data);
-    populateAssignments(view, data.eventAssignments);
+    populateAssignments(view, data.eventAssignments, data.eventSponsorTypes);
     populateRoleOptions(view);
     populateCohostOptions(view);
     for (const template of view.querySelectorAll('template[data-record-list]')) {
@@ -1761,7 +1760,7 @@
       }
       field.value = prior;
     }
-    const form = view.querySelector('form[data-organizer-form]');
+    const form = view.querySelector('form');
     const updateConditions = () => updateConditionalFields(view, data, form);
     form?.addEventListener('change', updateConditions);
     updateConditions();
@@ -1804,8 +1803,10 @@
     if (!form.reportValidity()) return;
     if (submittedProvider) {
       const category = current.params.category;
+      const data = new FormData(form);
       records.provider.set(category, {
-        name: new FormData(form).get('providerName'), category: categories[category], status: 'pending',
+        name: data.get('providerName'), category: categories[category], status: 'pending',
+        sponsorTypes: data.getAll('providerSupport'),
         params: 'category=' + category
       });
     } else {

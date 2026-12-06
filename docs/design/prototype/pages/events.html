@@ -103,6 +103,7 @@
     margin: 0;
   }
   .event-flow .event-assignment-list { display:flex; align-items:center; gap:5px 10px; flex-wrap:wrap; }
+  .event-flow .event-assignment-name { display:grid; min-width:0; }
 
   .event-flow .event-people dt {
     color: var(--event-muted);
@@ -275,7 +276,6 @@
         <div data-event-assignment="cohost" hidden><dt>协办方</dt><dd class="event-assignment-list"></dd></div>
         <div data-event-assignment="sponsor" hidden><dt>赞助方</dt><dd class="event-assignment-list">招募中</dd></div>
         <div data-event-assignment="media" hidden><dt>媒体合作方</dt><dd class="event-assignment-list"></dd></div>
-        <div data-event-assignment="product" hidden><dt>产品合作方</dt><dd class="event-assignment-list"></dd></div>
         <div data-event-assignment="venue" hidden><dt>场地合作方</dt><dd class="event-assignment-list"></dd></div>
       </dl>
       <button class="p-link event-rating-link" type="button" data-go="rating">查看组织者星级 <span aria-hidden="true">›</span></button>

@@ -41,17 +41,12 @@
       </button>
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=sponsor">
         <span class="provider-marker" aria-hidden="true">赞</span>
-        <span class="provider-option-copy"><strong>提供赞助</strong><small class="p-muted">经费、奖品或开发工具</small></span>
+        <span class="provider-option-copy"><strong>提供赞助</strong><small class="p-muted">资金、产品授权或实物支持</small></span>
         <span class="provider-chevron" aria-hidden="true"></span>
       </button>
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=media">
         <span class="provider-marker provider-marker--media" aria-hidden="true">媒</span>
         <span class="provider-option-copy"><strong>媒体合作</strong><small class="p-muted">预热、拍摄或赛后报道</small></span>
-        <span class="provider-chevron" aria-hidden="true"></span>
-      </button>
-      <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=product">
-        <span class="provider-marker" aria-hidden="true">产</span>
-        <span class="provider-option-copy"><strong>产品合作</strong><small class="p-muted">软件授权、API、设备或技术支持</small></span>
         <span class="provider-chevron" aria-hidden="true"></span>
       </button>
     </section>
@@ -100,15 +95,22 @@
 
       <section class="p-card provider-fields" data-if-category="sponsor" aria-label="赞助信息">
         <h3>赞助信息</h3>
-        <label class="p-field">
-          <span>主要支持方式</span>
-          <select name="providerSupport" aria-label="主要支持方式" required>
-            <option value="">请选择</option><option>经费支持</option><option>奖品或实物</option><option>开发工具或额度</option><option>多种资源</option>
-          </select>
+        <fieldset class="p-sponsor-types" data-required-choice>
+          <legend><strong>赞助方式（可多选）</strong></legend>
+          <div class="p-sponsor-options">
+            <label><input type="checkbox" name="providerSupport" value="资金赞助">资金赞助</label>
+            <label><input type="checkbox" name="providerSupport" value="产品赞助">产品赞助</label>
+            <label><input type="checkbox" name="providerSupport" value="实物赞助">实物赞助</label>
+            <label><input type="checkbox" name="providerSupport" value="其他支持">其他支持</label>
+          </div>
+        </fieldset>
+        <label class="p-field" data-field="providerSupport" data-value="产品赞助" hidden>
+          <span>产品或服务名称</span>
+          <input name="providerProduct" maxlength="80" required placeholder="例如：游戏音效工具" disabled>
         </label>
         <label class="p-field">
           <span>可提供的资源或希望支持的活动</span>
-          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：可提供开发工具授权，优先支持高校 Game Jam"></textarea>
+          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：5000 元经费、30 份工具授权，可提供教程和答疑"></textarea>
         </label>
       </section>
 
@@ -121,18 +123,6 @@
         <label class="p-field">
           <span>可提供的合作内容</span>
           <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：活动预热、现场拍摄、赛后采访"></textarea>
-        </label>
-      </section>
-
-      <section class="p-card provider-fields" data-if-category="product" aria-label="产品合作信息">
-        <h3>产品合作信息</h3>
-        <label class="p-field">
-          <span>产品或服务名称</span>
-          <input name="providerProduct" maxlength="80" required placeholder="例如：游戏音效工具">
-        </label>
-        <label class="p-field">
-          <span>可提供的额度、授权或支持方式</span>
-          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：50 个活动授权，提供入门教程和答疑"></textarea>
         </label>
       </section>
 
@@ -160,6 +150,7 @@
       <dl class="provider-facts">
         <div><dt>合作方</dt><dd data-bind="providerRecordName">示例合作方</dd></div>
         <div><dt>资源类型</dt><dd data-bind="categoryLabel">场地</dd></div>
+        <div data-field="providerSponsorTypes" hidden><dt>赞助方式</dt><dd data-bind="providerSponsorTypes"></dd></div>
         <div><dt>状态</dt><dd data-bind="providerStatusLabel">待审核</dd></div>
       </dl>
       <p class="p-muted">审核通过并确认公开范围后，资料可在资源目录中展示。</p>

@@ -18,7 +18,8 @@
     shanghai: {
       name: '周末 Game Jam', intro: '用 48 小时组队做一款小游戏，周日现场试玩。', city: '上海',
       date: '12 月 19 日–20 日', host: '上海独立游戏社', score: '4',
-      assignments: { cohost: ['campus', 'meetup'], sponsor: ['actionlink'], media: ['founderpark'], product: ['actionlink'], venue: ['caohejing'] },
+      assignments: { cohost: ['campus', 'meetup'], sponsor: ['actionlink'], media: ['founderpark'], venue: ['caohejing'] },
+      sponsorTypes: { actionlink: ['产品赞助'] },
       schedule: '12 月 19 日 09:30 签到与揭题\n12 月 19 日 11:00 组队创作\n12 月 20 日 15:00 作品展示与试玩'
     },
     shenzhen: {
@@ -32,12 +33,11 @@
       schedule: '12 月 26 日 10:00 开场与组队\n12 月 26 日 12:00 开发\n12 月 27 日 15:00 作品演示'
     }
   };
-  const categories = { sponsor: '赞助方', media: '媒体合作方', product: '产品合作方', venue: '场地合作方' };
+  const categories = { sponsor: '赞助方', media: '媒体合作方', venue: '场地合作方' };
   const roleSummaries = {
     organizer: '发起活动或受邀协办',
-    sponsor: '提供经费、奖品或其他支持',
+    sponsor: '提供资金、产品授权或实物支持',
     media: '提供活动报道、拍摄或传播',
-    product: '提供软件、授权或技术支持',
     venue: '提供空间、设备和可用档期'
   };
   const organizerDirectory = { campus: '高校游戏制作社', meetup: '独立开发者沙龙' };
@@ -79,7 +79,7 @@
       ...values,
       eventName: event.name, eventIntro: event.intro, eventCity: event.city, eventDate: event.date,
       eventHost: event.host, eventSponsor: partners[sponsor]?.[0], eventSponsorLogo: sponsor, eventAssignments: assignments,
-      eventScore: event.score, eventSchedule: event.schedule,
+      eventScore: event.score, eventSchedule: event.schedule, eventSponsorTypes: event.sponsorTypes || {},
       partnerName: partner[0], partnerCategory: categories[category], partnerDescription: partner[2],
       categoryLabel: categories[category],
       roleLabel: params.role === 'audience' ? '观众' : '选手',
@@ -93,6 +93,7 @@
         : '工作人员会联系你，聊聊你的办赛计划和需要的支持。',
       organizerReviewMethod: experienced ? '核实往届活动' : '工作人员沟通审核',
       providerRecordName: providerRecord?.name,
+      providerSponsorTypes: providerRecord?.sponsorTypes.join('、'),
       providerStatus: providerRecord?.status,
       providerStatusLabel: roleStatusLabels[providerRecord?.status],
       providerStatusTitle: providerRecord?.status === 'approved' ? '合作身份已开通' : '申请已记录',
@@ -113,8 +114,12 @@
       const selected = controls ? new FormData(form).getAll(field) : (data[field] || '').split('、').filter(Boolean);
       section.hidden = value ? !value.split('|').some((option) => selected.includes(option)) : !selected.length;
       for (const input of section.querySelectorAll('input, select, textarea')) {
-        input.disabled = Boolean(input.closest('[data-field][hidden]'));
+        input.disabled = Boolean(input.closest('[hidden]'));
       }
+    }
+    for (const group of form?.querySelectorAll('[data-required-choice]') || []) {
+      const choices = [...group.querySelectorAll('input[type="checkbox"]:enabled')];
+      choices[0]?.setCustomValidity(choices.some((choice) => choice.checked) ? '' : '请选择至少一种赞助方式。');
     }
   }
 
@@ -140,7 +145,7 @@
     }
   }
 
-  function populateAssignments(view, assignments) {
+  function populateAssignments(view, assignments, sponsorTypes) {
     for (const row of view.querySelectorAll('[data-event-assignment]')) {
       const role = row.dataset.eventAssignment;
       const members = assignments[role] || [];
@@ -157,7 +162,16 @@
         tile.className = 'p-credit-logo';
         tile.setAttribute('aria-hidden', 'true');
         fillCreditLogo(tile, name, key);
-        credit.append(tile, name);
+        const label = document.createElement('span');
+        label.className = 'event-assignment-name';
+        label.textContent = name;
+        if (role === 'sponsor' && sponsorTypes[key]?.length) {
+          const types = document.createElement('small');
+          types.className = 'p-muted';
+          types.textContent = sponsorTypes[key].join('、');
+          label.append(types);
+        }
+        credit.append(tile, label);
         cell.append(credit);
       }
     }
@@ -205,7 +219,7 @@
       element.textContent = data[element.dataset.bind] || element.dataset.fallback || '—';
     }
     populateCreditLogos(view, data);
-    populateAssignments(view, data.eventAssignments);
+    populateAssignments(view, data.eventAssignments, data.eventSponsorTypes);
     populateRoleOptions(view);
     populateCohostOptions(view);
     for (const template of view.querySelectorAll('template[data-record-list]')) {
@@ -244,7 +258,7 @@
       }
       field.value = prior;
     }
-    const form = view.querySelector('form[data-organizer-form]');
+    const form = view.querySelector('form');
     const updateConditions = () => updateConditionalFields(view, data, form);
     form?.addEventListener('change', updateConditions);
     updateConditions();
@@ -287,8 +301,10 @@
     if (!form.reportValidity()) return;
     if (submittedProvider) {
       const category = current.params.category;
+      const data = new FormData(form);
       records.provider.set(category, {
-        name: new FormData(form).get('providerName'), category: categories[category], status: 'pending',
+        name: data.get('providerName'), category: categories[category], status: 'pending',
+        sponsorTypes: data.getAll('providerSupport'),
         params: 'category=' + category
       });
     } else {

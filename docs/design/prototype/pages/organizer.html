@@ -115,16 +115,27 @@
           <label class="org-choice"><input type="checkbox" name="createResources" value="赞助">赞助</label>
           <label class="org-choice" data-field="createFormat" data-value="线下|线上与线下" hidden><input type="checkbox" name="createResources" value="场地" disabled>场地</label>
           <label class="org-choice"><input type="checkbox" name="createResources" value="媒体合作">媒体合作</label>
-          <label class="org-choice"><input type="checkbox" name="createResources" value="产品合作">产品合作</label>
         </div>
         <p class="p-muted">预计参赛 <strong data-bind="createParticipants"></strong> 人<span data-field="createAudienceOpen" data-value="开放" hidden>，预计观众 <strong data-bind="createAudienceCount"></strong> 人</span>。人数与参与人群会带入资源需求。</p>
       </fieldset>
     </section>
     <section class="p-card org-fields" data-field="createResources" data-value="赞助" hidden>
       <h3>赞助需求</h3>
-      <label class="p-field"><span>主要赞助形式</span><select name="createSponsorType" required disabled><option value="" disabled selected>选择主要形式</option><option>资金</option><option>工具授权或算力</option><option>设备、奖品或物资</option><option>导师或技术支持</option><option>其他</option></select></label>
-      <label class="p-field" data-field="createSponsorType" data-value="资金" hidden><span>期望金额（人民币元）</span><input name="createSponsorAmount" type="number" min="1" step="1" placeholder="例如：5000" required disabled></label>
-      <label class="p-field"><span>具体需求与用途</span><textarea name="createSponsorNeeds" maxlength="400" rows="3" placeholder="写明数量、使用场景或资金用途，例如：40 份工具授权供参赛队使用" required disabled></textarea></label>
+      <fieldset class="p-sponsor-types" data-required-choice>
+        <legend><strong>赞助方式（可多选）</strong></legend>
+        <div class="p-sponsor-options">
+          <label><input type="checkbox" name="createSponsorType" value="资金赞助" disabled>资金赞助</label>
+          <label><input type="checkbox" name="createSponsorType" value="产品赞助" disabled>产品赞助</label>
+          <label><input type="checkbox" name="createSponsorType" value="实物赞助" disabled>实物赞助</label>
+          <label><input type="checkbox" name="createSponsorType" value="其他支持" disabled>其他支持</label>
+        </div>
+      </fieldset>
+      <label class="p-field" data-field="createSponsorType" data-value="资金赞助" hidden><span>期望金额（人民币元）</span><input name="createSponsorAmount" type="number" min="1" step="1" placeholder="例如：5000" required disabled></label>
+      <div class="org-fields" data-field="createSponsorType" data-value="产品赞助" hidden>
+        <label class="p-field"><span>需要的产品或服务</span><textarea name="createProductNeeds" maxlength="400" rows="3" placeholder="例如：游戏音效工具，供预计 20 支队伍使用" required disabled></textarea></label>
+        <label class="p-field"><span>接入与技术支持要求（选填）</span><textarea name="createProductSupport" maxlength="400" rows="3" placeholder="例如：授权期限、开通人数、教程或现场答疑" disabled></textarea></label>
+      </div>
+      <label class="p-field"><span>赞助用途与安排</span><textarea name="createSponsorNeeds" maxlength="400" rows="3" placeholder="例如：经费支付场地，软件授权供参赛队使用" required disabled></textarea></label>
       <label class="p-field"><span>希望确认合作的日期</span><input name="createSponsorBy" type="date" required disabled></label>
       <label class="p-field"><span>能提供的赞助权益</span><textarea name="createSponsorBenefits" maxlength="300" rows="3" placeholder="例如：活动页 Logo、开场鸣谢、作品展示区或赛后总结露出" required disabled></textarea></label>
     </section>
@@ -138,11 +149,6 @@
       <h3>媒体合作需求</h3>
       <label class="p-field"><span>希望媒体提供哪些支持？</span><textarea name="createMediaNeeds" maxlength="400" rows="3" placeholder="例如：活动预热、现场摄影、作品试玩报道或赛后专访" required disabled></textarea></label>
       <label class="p-field"><span>传播目标与可配合事项</span><textarea name="createMediaPlan" maxlength="400" rows="3" placeholder="例如：面向本地开发者，可提供现场采访和经授权的活动照片" required disabled></textarea></label>
-    </section>
-    <section class="p-card org-fields" data-field="createResources" data-value="产品合作" hidden>
-      <h3>产品合作需求</h3>
-      <label class="p-field"><span>需要的产品或服务</span><textarea name="createProductNeeds" maxlength="400" rows="3" placeholder="例如：游戏音效工具，供预计 20 支队伍使用" required disabled></textarea></label>
-      <label class="p-field"><span>接入与技术支持要求</span><textarea name="createProductSupport" maxlength="400" rows="3" placeholder="例如：授权期限、开通人数、教程或现场答疑" required disabled></textarea></label>
     </section>
     <div class="org-actions">
       <button type="submit" class="p-primary">预览活动 <span aria-hidden="true">→</span></button>
@@ -193,8 +199,10 @@
       <section class="org-preview-section" data-field="createResources" data-value="赞助" hidden>
         <h4>赞助</h4>
         <dl class="org-info">
-          <div><dt>主要形式</dt><dd data-bind="createSponsorType"></dd></div>
-          <div data-field="createSponsorType" data-value="资金" hidden><dt>期望金额</dt><dd><span data-bind="createSponsorAmount"></span> 元</dd></div>
+          <div><dt>赞助方式</dt><dd data-bind="createSponsorType"></dd></div>
+          <div data-field="createSponsorType" data-value="资金赞助" hidden><dt>期望金额</dt><dd><span data-bind="createSponsorAmount"></span> 元</dd></div>
+          <div data-field="createSponsorType" data-value="产品赞助" hidden><dt>产品服务</dt><dd class="org-multiline" data-bind="createProductNeeds"></dd></div>
+          <div data-field="createProductSupport" hidden><dt>接入支持</dt><dd class="org-multiline" data-bind="createProductSupport"></dd></div>
           <div><dt>用途</dt><dd class="org-multiline" data-bind="createSponsorNeeds"></dd></div>
           <div><dt>期望确认</dt><dd data-bind="createSponsorBy"></dd></div>
           <div><dt>权益</dt><dd class="org-multiline" data-bind="createSponsorBenefits"></dd></div>
@@ -213,13 +221,6 @@
         <dl class="org-info">
           <div><dt>需要支持</dt><dd class="org-multiline" data-bind="createMediaNeeds"></dd></div>
           <div><dt>合作安排</dt><dd class="org-multiline" data-bind="createMediaPlan"></dd></div>
-        </dl>
-      </section>
-      <section class="org-preview-section" data-field="createResources" data-value="产品合作" hidden>
-        <h4>产品合作</h4>
-        <dl class="org-info">
-          <div><dt>产品服务</dt><dd class="org-multiline" data-bind="createProductNeeds"></dd></div>
-          <div><dt>接入支持</dt><dd class="org-multiline" data-bind="createProductSupport"></dd></div>
         </dl>
       </section>
     </section>
@@ -298,7 +299,7 @@
           </button>
         </template>
         <button type="button" data-go="provider">
-          <span class="org-account-label"><strong>我能提供资源</strong><small>提供场地、赞助、媒体或产品合作</small></span><span aria-hidden="true">›</span>
+          <span class="org-account-label"><strong>我能提供资源</strong><small>提供场地、赞助或媒体合作</small></span><span aria-hidden="true">›</span>
         </button>
       </div>
     </section>

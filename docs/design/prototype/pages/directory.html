@@ -50,33 +50,31 @@
   <div class="p-content directory-flow">
     <div class="p-hero">
       <h2 data-bind="categoryLabel">赞助方</h2>
-      <p class="p-muted" data-if-category="sponsor">查看资金、奖品和开发工具的合作方向。</p>
+      <p class="p-muted" data-if-category="sponsor">查看资金、产品授权与实物等赞助方式。</p>
       <p class="p-muted" data-if-category="media">查看活动预热、现场拍摄和赛后报道的合作方向。</p>
-      <p class="p-muted" data-if-category="product">查看办赛工具、使用授权和技术支持。</p>
       <p class="p-muted" data-if-category="venue">查看场地位置、设备和档期咨询入口。</p>
     </div>
     <div class="resource-switch" role="group" aria-label="资源类别">
       <button type="button" data-go="directory" data-params="category=sponsor" data-category-tab="sponsor">赞助方</button>
       <button type="button" data-go="directory" data-params="category=media" data-category-tab="media">媒体合作方</button>
-      <button type="button" data-go="directory" data-params="category=product" data-category-tab="product">产品合作方</button>
       <button type="button" data-go="directory" data-params="category=venue" data-category-tab="venue">场地合作方</button>
     </div>
     <section class="resource-list" data-if-category="sponsor" aria-label="赞助方名单">
       <button class="resource-row" type="button" data-go="partner" data-params="partner=actionlink&amp;category=sponsor">
         <span class="resource-logo"><img data-image="actionlink" alt=""></span>
-        <span class="resource-text"><strong>Action&amp;Link</strong><small>游戏体感工具</small></span><span class="resource-arrow" aria-hidden="true">›</span>
+        <span class="resource-text"><strong>Action&amp;Link</strong><small>产品赞助 · 游戏体感工具</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
       <button class="resource-row" type="button" data-go="partner" data-params="partner=kimi&amp;category=sponsor">
         <span class="resource-logo"><img data-image="kimi" alt=""></span>
-        <span class="resource-text"><strong>Kimi</strong><small>月之暗面研发的 AI 助手</small></span><span class="resource-arrow" aria-hidden="true">›</span>
+        <span class="resource-text"><strong>Kimi</strong><small>产品赞助 · AI 助手</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
       <button class="resource-row" type="button" data-go="partner" data-params="partner=hi3d&amp;category=sponsor">
         <span class="resource-logo"><img data-image="hi3d" alt=""></span>
-        <span class="resource-text"><strong>Hi3D</strong><small>AI 3D 创作平台</small></span><span class="resource-arrow" aria-hidden="true">›</span>
+        <span class="resource-text"><strong>Hi3D</strong><small>产品赞助 · AI 3D 创作平台</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
       <button class="resource-row" type="button" data-go="partner" data-params="partner=zhenfund&amp;category=sponsor">
         <span class="resource-logo"><img data-image="zhenfund" alt=""></span>
-        <span class="resource-text"><strong>真格基金</strong><small>早期投资机构</small></span><span class="resource-arrow" aria-hidden="true">›</span>
+        <span class="resource-text"><strong>真格基金</strong><small>资金赞助 · 早期投资机构</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
     </section>
     <section class="resource-list" data-if-category="media" aria-label="媒体合作方名单">
@@ -87,12 +85,6 @@
       <button class="resource-row" type="button" data-go="partner" data-params="partner=founderpark&amp;category=media">
         <span class="resource-logo"><img data-image="founderpark" alt=""></span>
         <span class="resource-text"><strong>Founder Park</strong><small>科技创业者社区</small></span><span class="resource-arrow" aria-hidden="true">›</span>
-      </button>
-    </section>
-    <section class="resource-list" data-if-category="product" aria-label="产品合作方名单">
-      <button class="resource-row" type="button" data-go="partner" data-params="partner=actionlink&amp;category=product">
-        <span class="resource-logo"><img data-image="actionlink" alt=""></span>
-        <span class="resource-text"><strong>Action&amp;Link</strong><small>体感游戏工具与技术支持</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
     </section>
     <section class="resource-list" data-if-category="venue" aria-label="场地合作方名单">
@@ -123,15 +115,11 @@
     </section>
     <section class="p-card" data-if-category="sponsor">
       <h3>合作询问</h3>
-      <p>说明活动主题、预计规模，以及希望获得的资金、奖品或工具支持。平台可根据这些信息协助对接。</p>
+      <p>说明活动主题、预计规模和所需支持。可在一次询问中沟通资金、产品授权、实物等多种赞助方式。</p>
     </section>
     <section class="p-card" data-if-category="media">
       <h3>合作询问</h3>
       <p>说明目标受众、活动时间和可提供的素材，再选定希望沟通的预热、拍摄或报道形式。</p>
-    </section>
-    <section class="p-card" data-if-category="product">
-      <h3>产品合作询问</h3>
-      <p>说明需要的产品、预计使用人数、授权周期和现场技术支持。</p>
     </section>
     <section class="p-card" data-if-category="venue">
       <h3>场地询问</h3>
