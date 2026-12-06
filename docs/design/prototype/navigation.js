@@ -345,7 +345,7 @@
       }
       screenBody.replaceChildren(template.content.cloneNode(true));
       populate(screenBody, current.params);
-      if (current.name === 'provider-form' && current.params.category === 'sponsor') {
+      if (screenBody.querySelector('[data-lucide]:not([hidden] *)')) {
         globalThis.lucide?.createIcons?.({ attrs: { width: 20, height: 20 } });
       }
       const { scene, sceneCategory } = template.dataset;
