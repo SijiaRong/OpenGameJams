@@ -17,6 +17,12 @@
     align-items:center; gap:10px; padding:8px 1px; background:transparent; border:0;
     border-bottom:1px solid var(--p-line);
   }
+  #ogj-prototype .directory-flow .resource-list[data-if-category="venue"] { border-top:0; }
+  #ogj-prototype .directory-flow .resource-list[data-if-category="venue"] .resource-row {
+    grid-template-columns:56px minmax(0,1fr) auto; min-height:88px; padding:10px;
+    border:1px solid #eadaab; border-radius:11px; background:#fffae9;
+  }
+  #ogj-prototype .directory-flow .resource-list[data-if-category="venue"] .resource-logo { width:56px; height:56px; }
   #ogj-prototype .directory-flow .resource-logo {
     display:grid; place-items:center; width:44px; height:44px; overflow:hidden;
     border-radius:11px; background:#fff;
@@ -44,9 +50,14 @@
   #ogj-prototype .directory-flow .p-summary div { display:grid; grid-template-columns:63px minmax(0,1fr); gap:7px; }
   #ogj-prototype .directory-flow .p-summary dt { color:var(--p-muted); font-size:12px; }
   #ogj-prototype .directory-flow .p-summary dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+  #ogj-prototype .directory-flow .resource-letter { gap:13px; padding:15px; border-color:#e1d6ee; background:#fffdf9; }
+  #ogj-prototype .directory-flow .resource-letter-head { display:grid; grid-template-columns:35px minmax(0,1fr); gap:11px; align-items:center; }
+  #ogj-prototype .directory-flow .resource-letter .p-summary { border-block:1px dashed #d9cce6; padding-block:12px; }
+  #ogj-prototype .directory-flow .resource-envelope { width:35px; height:24px; position:relative; overflow:hidden; border:1px solid #9279bd; border-radius:4px; background:#f1eaff; }
+  #ogj-prototype .directory-flow .resource-envelope::after { content:""; position:absolute; width:25px; height:25px; left:4px; top:-15px; transform:rotate(45deg); border-right:1px solid #9279bd; border-bottom:1px solid #9279bd; }
 </style>
 
-<template data-screen="directory" data-title="办赛资源">
+<template data-screen="directory" data-title="办赛资源" data-scene="resources" data-scene-category="venue">
   <div class="p-content directory-flow">
     <div class="p-hero">
       <h2 data-bind="categoryLabel">赞助方</h2>
@@ -100,7 +111,7 @@
   </div>
 </template>
 
-<template data-screen="partner" data-title="合作方详情">
+<template data-screen="partner" data-title="合作方详情" data-scene="paper">
   <div class="p-content directory-flow">
     <div class="p-hero resource-intro">
       <span class="resource-logo" data-partner-logo><img data-image="partner" alt=""></span>
@@ -155,22 +166,22 @@
   </div>
 </template>
 
-<template data-screen="inquiry-result" data-title="合作询问预览">
+<template data-screen="inquiry-result" data-title="合作询问预览" data-scene="paper">
   <div class="p-content directory-flow">
-    <div class="p-hero">
-      <h2>合作询问预览</h2>
-      <p class="p-muted">示例流程 · 询问未发送</p>
-    </div>
-    <section class="p-card">
+    <section class="p-card resource-letter">
+      <div class="resource-letter-head">
+        <span class="resource-envelope" aria-hidden="true"></span>
+        <div><h2>合作询问预览</h2><p class="p-muted">示例流程 · 询问未发送</p></div>
+      </div>
       <dl class="p-summary">
         <div><dt>活动</dt><dd data-bind="inquiryName">活动名称</dd></div>
         <div><dt>合作对象</dt><dd data-bind="partnerName">合作方</dd></div>
         <div><dt>合作需求</dt><dd data-bind="inquiryNote">合作需求</dd></div>
       </dl>
+      <div class="resource-actions">
+        <button type="button" class="p-secondary" data-back>修改询问</button>
+        <button type="button" class="p-link" data-go="directory">返回资源目录</button>
+      </div>
     </section>
-    <div class="resource-actions">
-      <button type="button" class="p-secondary" data-back>修改询问</button>
-      <button type="button" class="p-link" data-go="directory">返回资源目录</button>
-    </div>
   </div>
 </template>

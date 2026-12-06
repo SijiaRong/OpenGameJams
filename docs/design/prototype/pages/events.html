@@ -126,19 +126,21 @@
     gap: 8px;
   }
 
+  .event-flow .event-intro [data-bind="eventDate"] { white-space: nowrap; }
+
   .event-flow .event-role {
     appearance: none;
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
     align-items: center;
     gap: 9px;
     text-align: start;
     width: 100%;
-    min-height: 69px;
-    background: #fffaf1;
-    border: 1px solid var(--event-rule);
+    min-height: 78px;
+    background: #fff8e5;
+    border: 1px solid #ead8a5;
     border-radius: 9px;
-    padding: 9px;
+    padding: 11px;
     color: var(--event-ink);
     font: inherit;
   }
@@ -147,10 +149,12 @@
     border-color: #8d79cf;
   }
 
+  .event-flow .event-role--audience { background:#f8f3ff; border-color:#e2d6f2; }
+
   .event-flow .event-role-mark {
     border-radius: 7px;
-    width: 34px;
-    height: 34px;
+    width: 42px;
+    height: 42px;
     display: grid;
     place-items: center;
     font-size: 17px;
@@ -219,7 +223,12 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 4px;
-    margin-bottom: 10px;
+    width: fit-content;
+    margin-bottom: 4px;
+    padding: 4px 10px;
+    border: 1px solid #e5c46f;
+    border-radius: 7px;
+    background: #ffecab;
     color: var(--event-gold);
     font-weight: 800;
     font-size: 19px;
@@ -283,7 +292,7 @@
   </div>
 </template>
 
-<template data-screen="signup" data-title="报名">
+<template data-screen="signup" data-title="报名" data-scene="ticket">
   <div class="p-content event-flow">
     <section class="p-hero">
       <h2 class="event-title">选择报名身份</h2>
@@ -304,7 +313,7 @@
   </div>
 </template>
 
-<template data-screen="signup-form" data-title="填写报名">
+<template data-screen="signup-form" data-title="填写报名" data-scene="ticket">
   <div class="p-content event-flow">
     <section class="p-hero">
       <div class="event-kicker"><span class="p-tag" data-bind="roleLabel">选手</span></div>
@@ -328,7 +337,7 @@
   </div>
 </template>
 
-<template data-screen="signup-result" data-title="报名回执">
+<template data-screen="signup-result" data-title="报名回执" data-scene="ticket">
   <div class="p-content event-flow">
     <section class="p-hero">
       <span class="event-result-mark" aria-hidden="true">✓</span>
@@ -349,7 +358,7 @@
   </div>
 </template>
 
-<template data-screen="rating" data-title="组织者星级">
+<template data-screen="rating" data-title="组织者星级" data-scene="paper">
   <div class="p-content event-flow">
     <section class="p-hero">
       <span class="event-rating-number" data-rating-stars aria-label="组织者星级"><span data-bind="eventScore">4</span> 星</span>

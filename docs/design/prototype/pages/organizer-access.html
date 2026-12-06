@@ -1,12 +1,14 @@
-<template data-screen="login" data-title="登录 / 注册">
-  <div class="p-content org-flow">
+<template data-screen="login" data-title="登录 / 注册" data-scene="paper">
+  <div class="p-content org-flow org-login">
     <header class="p-hero">
       <h2>微信登录 / 注册</h2>
       <p>首次登录会创建账号。用同一个账号报名，也可以按需申请多个办赛身份。</p>
     </header>
     <button type="button" class="p-primary" data-account-action="login">微信登录 / 注册</button>
-    <p class="p-muted">OpenGameJams 是 Action&amp;Link 发起的非营利项目。</p>
-    <p class="p-muted">原型体验使用演示账号。</p>
+    <div class="org-login-notes">
+      <p class="p-muted">OpenGameJams 是 Action&amp;Link 发起的非营利项目。</p>
+      <p class="p-muted">原型体验使用演示账号。</p>
+    </div>
   </div>
 </template>
 
@@ -79,7 +81,7 @@
   </form>
 </template>
 
-<template data-screen="organizer-status" data-title="发起人审核">
+<template data-screen="organizer-status" data-title="发起人审核" data-scene="record">
   <div class="p-content org-flow">
     <header class="p-hero">
       <span class="p-tag" data-bind="organizerStatusLabel"></span>

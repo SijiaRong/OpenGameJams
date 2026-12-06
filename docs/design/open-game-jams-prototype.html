@@ -73,6 +73,64 @@
 #ogj-prototype input[type="checkbox"], #ogj-prototype input[type="radio"] { accent-color: var(--p-purple); }
 #ogj-prototype fieldset { min-width: 0; }
 #ogj-prototype .p-route-focus:focus { outline: none; }
+
+/* Decorative artwork uses only spare space inside the phone. */
+#ogj-prototype .p-screen-body:has(> .p-scene) { min-height: 100%; display: flex; flex-direction: column; }
+#ogj-prototype .p-scene {
+  flex: 1 0 0; min-height: 0; overflow: hidden;
+  display: grid; place-items: center; container: p-scene / size;
+  --p-scene-dots: #d7c99f; --p-scene-wash: #faf0d6;
+}
+#ogj-prototype .p-scene > span {
+  position: relative; display: none; width: min(calc(100% - 24px), 340px); height: min(84%, 280px);
+  background: radial-gradient(circle, var(--p-scene-dots) .65px, transparent 1.2px) center / 12px 12px,
+    radial-gradient(ellipse, var(--p-scene-wash), transparent 70%);
+  mask-image: radial-gradient(ellipse closest-side, #000 42%, transparent 100%);
+}
+@container p-scene (min-height: 150px) {
+  #ogj-prototype .p-scene > span { display: block; }
+}
+#ogj-prototype .p-scene > span::before, #ogj-prototype .p-scene > span::after {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+#ogj-prototype .p-scene[data-scene="ticket"] > span::before {
+  content: ""; width: 126px; height: 62px;
+  background:
+    repeating-linear-gradient(#c6a964 0 3px, transparent 3px 7px) 78% center / 2px 42px no-repeat,
+    linear-gradient(#c3a063, #c3a063) 24px 21px / 50px 5px no-repeat,
+    linear-gradient(#d9ba7e, #d9ba7e) 24px 35px / 35px 4px no-repeat,
+    #f1d99f;
+  clip-path: polygon(6% 0, 94% 0, 94% 11%, 100% 11%, 100% 42%, 95% 42%, 95% 58%, 100% 58%, 100% 89%, 94% 89%, 94% 100%, 6% 100%, 6% 89%, 0 89%, 0 58%, 5% 58%, 5% 42%, 0 42%, 0 11%, 6% 11%);
+}
+#ogj-prototype .p-scene[data-scene="record"] { --p-scene-dots: #c9b9df; --p-scene-wash: #f2eaf8; }
+#ogj-prototype .p-scene[data-scene="record"] > span::before,
+#ogj-prototype .p-scene[data-scene="record"] > span::after {
+  content: ""; width: 66px; height: 76px;
+  clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%, 0 7px, 7px 7px);
+}
+#ogj-prototype .p-scene[data-scene="record"] > span::before { transform: translate(-28%, -63%); background: #d3c3ec; }
+#ogj-prototype .p-scene[data-scene="record"] > span::after {
+  transform: translate(-65%, -36%);
+  background:
+    linear-gradient(#a998cd, #a998cd) 15px 23px / 35px 4px no-repeat,
+    linear-gradient(#c0adda, #c0adda) 15px 35px / 30px 4px no-repeat,
+    linear-gradient(#c0adda, #c0adda) 15px 47px / 23px 4px no-repeat,
+    #e8dff4;
+}
+#ogj-prototype .p-scene[data-scene="resources"] { --p-scene-dots: #b9cbc0; --p-scene-wash: #eaf0e6; }
+#ogj-prototype .p-scene[data-scene="resources"] > span::before {
+  content: ""; width: 119px; height: 56px; border-block: 1px dashed #a5baad;
+  background:
+    linear-gradient(#faf6e8, #faf6e8) 16px 21px / 14px 16px no-repeat,
+    linear-gradient(#c4d8c9, #c4d8c9) left center / 43px 43px no-repeat,
+    linear-gradient(#fcf4db, #fcf4db) 85px 20px / 21px 12px no-repeat,
+    linear-gradient(#ebd59a, #ebd59a) right center / 42px 42px no-repeat;
+}
+#ogj-prototype .p-scene[data-scene="resources"] > span::after {
+  content: ""; width: 29px; height: 29px; background: #b9a5df;
+  clip-path: polygon(36% 0,64% 0,64% 36%,100% 36%,100% 64%,64% 64%,64% 100%,36% 100%,36% 64%,0 64%,0 36%,36% 36%);
+}
+
 @media(max-width: 345px) { #ogj-prototype .p-content { padding-inline: 11px; } }
 </style>
 <div id="ogj-prototype">
@@ -496,19 +554,21 @@
     gap: 8px;
   }
 
+  .event-flow .event-intro [data-bind="eventDate"] { white-space: nowrap; }
+
   .event-flow .event-role {
     appearance: none;
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
     align-items: center;
     gap: 9px;
     text-align: start;
     width: 100%;
-    min-height: 69px;
-    background: #fffaf1;
-    border: 1px solid var(--event-rule);
+    min-height: 78px;
+    background: #fff8e5;
+    border: 1px solid #ead8a5;
     border-radius: 9px;
-    padding: 9px;
+    padding: 11px;
     color: var(--event-ink);
     font: inherit;
   }
@@ -517,10 +577,12 @@
     border-color: #8d79cf;
   }
 
+  .event-flow .event-role--audience { background:#f8f3ff; border-color:#e2d6f2; }
+
   .event-flow .event-role-mark {
     border-radius: 7px;
-    width: 34px;
-    height: 34px;
+    width: 42px;
+    height: 42px;
     display: grid;
     place-items: center;
     font-size: 17px;
@@ -589,7 +651,12 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 4px;
-    margin-bottom: 10px;
+    width: fit-content;
+    margin-bottom: 4px;
+    padding: 4px 10px;
+    border: 1px solid #e5c46f;
+    border-radius: 7px;
+    background: #ffecab;
     color: var(--event-gold);
     font-weight: 800;
     font-size: 19px;
@@ -653,7 +720,7 @@
   </div>
 </template>
 
-<template data-screen="signup" data-title="报名">
+<template data-screen="signup" data-title="报名" data-scene="ticket">
   <div class="p-content event-flow">
     <section class="p-hero">
       <h2 class="event-title">选择报名身份</h2>
@@ -674,7 +741,7 @@
   </div>
 </template>
 
-<template data-screen="signup-form" data-title="填写报名">
+<template data-screen="signup-form" data-title="填写报名" data-scene="ticket">
   <div class="p-content event-flow">
     <section class="p-hero">
       <div class="event-kicker"><span class="p-tag" data-bind="roleLabel">选手</span></div>
@@ -698,7 +765,7 @@
   </div>
 </template>
 
-<template data-screen="signup-result" data-title="报名回执">
+<template data-screen="signup-result" data-title="报名回执" data-scene="ticket">
   <div class="p-content event-flow">
     <section class="p-hero">
       <span class="event-result-mark" aria-hidden="true">✓</span>
@@ -719,7 +786,7 @@
   </div>
 </template>
 
-<template data-screen="rating" data-title="组织者星级">
+<template data-screen="rating" data-title="组织者星级" data-scene="paper">
   <div class="p-content event-flow">
     <section class="p-hero">
       <span class="event-rating-number" data-rating-stars aria-label="组织者星级"><span data-bind="eventScore">4</span> 星</span>
@@ -739,6 +806,16 @@
 </template>
 
 <style>
+  #ogj-prototype .org-login .p-hero {
+    position:relative; overflow:hidden; padding:18px 16px 110px; background:#ffe486;
+    background-image:radial-gradient(#a479363f .65px,transparent 1px); background-size:12px 12px;
+    --login-spark:polygon(42% 0,58% 0,58% 30%,70% 30%,70% 42%,100% 42%,100% 58%,70% 58%,70% 70%,58% 70%,58% 100%,42% 100%,42% 70%,30% 70%,30% 58%,0 58%,0 42%,30% 42%,30% 30%,42% 30%);
+  }
+  .org-login .p-hero::before,.org-login .p-hero::after { content:""; position:absolute; clip-path:var(--login-spark); transform:rotate(11deg); }
+  .org-login .p-hero::before { width:82px; height:82px; right:28px; bottom:17px; background:#292434; }
+  .org-login .p-hero::after { width:62px; height:62px; right:38px; bottom:27px; background:#fff8df; }
+  #ogj-prototype .org-login .p-primary { width:100%; }
+  .org-login-notes { display:grid; gap:4px; }
   .org-flow .org-steps { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:11px; font-weight:700; }
   .org-flow .org-steps span { color:#6e6458; }
   .org-flow .org-steps strong { display:inline-block; padding:4px 7px; border-radius:5px; background:#ffdc57; color:#191a1b; font-weight:850; }
@@ -972,7 +1049,7 @@
   </div>
 </template>
 
-<template data-screen="create-result" data-title="活动处理结果">
+<template data-screen="create-result" data-title="活动处理结果" data-scene="record">
   <div class="p-content org-flow">
     <header class="p-hero">
       <span class="p-tag">演示结果</span>
@@ -995,7 +1072,7 @@
   </div>
 </template>
 
-<template data-screen="account" data-title="我的">
+<template data-screen="account" data-title="我的" data-scene="paper">
   <div class="p-content org-flow">
     <header class="p-hero org-account">
       <span class="org-avatar" aria-hidden="true">Jam</span>
@@ -1046,15 +1123,17 @@
   </div>
 </template>
 
-<template data-screen="login" data-title="登录 / 注册">
-  <div class="p-content org-flow">
+<template data-screen="login" data-title="登录 / 注册" data-scene="paper">
+  <div class="p-content org-flow org-login">
     <header class="p-hero">
       <h2>微信登录 / 注册</h2>
       <p>首次登录会创建账号。用同一个账号报名，也可以按需申请多个办赛身份。</p>
     </header>
     <button type="button" class="p-primary" data-account-action="login">微信登录 / 注册</button>
-    <p class="p-muted">OpenGameJams 是 Action&amp;Link 发起的非营利项目。</p>
-    <p class="p-muted">原型体验使用演示账号。</p>
+    <div class="org-login-notes">
+      <p class="p-muted">OpenGameJams 是 Action&amp;Link 发起的非营利项目。</p>
+      <p class="p-muted">原型体验使用演示账号。</p>
+    </div>
   </div>
 </template>
 
@@ -1127,7 +1206,7 @@
   </form>
 </template>
 
-<template data-screen="organizer-status" data-title="发起人审核">
+<template data-screen="organizer-status" data-title="发起人审核" data-scene="record">
   <div class="p-content org-flow">
     <header class="p-hero">
       <span class="p-tag" data-bind="organizerStatusLabel"></span>
@@ -1172,6 +1251,12 @@
     align-items:center; gap:10px; padding:8px 1px; background:transparent; border:0;
     border-bottom:1px solid var(--p-line);
   }
+  #ogj-prototype .directory-flow .resource-list[data-if-category="venue"] { border-top:0; }
+  #ogj-prototype .directory-flow .resource-list[data-if-category="venue"] .resource-row {
+    grid-template-columns:56px minmax(0,1fr) auto; min-height:88px; padding:10px;
+    border:1px solid #eadaab; border-radius:11px; background:#fffae9;
+  }
+  #ogj-prototype .directory-flow .resource-list[data-if-category="venue"] .resource-logo { width:56px; height:56px; }
   #ogj-prototype .directory-flow .resource-logo {
     display:grid; place-items:center; width:44px; height:44px; overflow:hidden;
     border-radius:11px; background:#fff;
@@ -1199,9 +1284,14 @@
   #ogj-prototype .directory-flow .p-summary div { display:grid; grid-template-columns:63px minmax(0,1fr); gap:7px; }
   #ogj-prototype .directory-flow .p-summary dt { color:var(--p-muted); font-size:12px; }
   #ogj-prototype .directory-flow .p-summary dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+  #ogj-prototype .directory-flow .resource-letter { gap:13px; padding:15px; border-color:#e1d6ee; background:#fffdf9; }
+  #ogj-prototype .directory-flow .resource-letter-head { display:grid; grid-template-columns:35px minmax(0,1fr); gap:11px; align-items:center; }
+  #ogj-prototype .directory-flow .resource-letter .p-summary { border-block:1px dashed #d9cce6; padding-block:12px; }
+  #ogj-prototype .directory-flow .resource-envelope { width:35px; height:24px; position:relative; overflow:hidden; border:1px solid #9279bd; border-radius:4px; background:#f1eaff; }
+  #ogj-prototype .directory-flow .resource-envelope::after { content:""; position:absolute; width:25px; height:25px; left:4px; top:-15px; transform:rotate(45deg); border-right:1px solid #9279bd; border-bottom:1px solid #9279bd; }
 </style>
 
-<template data-screen="directory" data-title="办赛资源">
+<template data-screen="directory" data-title="办赛资源" data-scene="resources" data-scene-category="venue">
   <div class="p-content directory-flow">
     <div class="p-hero">
       <h2 data-bind="categoryLabel">赞助方</h2>
@@ -1255,7 +1345,7 @@
   </div>
 </template>
 
-<template data-screen="partner" data-title="合作方详情">
+<template data-screen="partner" data-title="合作方详情" data-scene="paper">
   <div class="p-content directory-flow">
     <div class="p-hero resource-intro">
       <span class="resource-logo" data-partner-logo><img data-image="partner" alt=""></span>
@@ -1310,23 +1400,23 @@
   </div>
 </template>
 
-<template data-screen="inquiry-result" data-title="合作询问预览">
+<template data-screen="inquiry-result" data-title="合作询问预览" data-scene="paper">
   <div class="p-content directory-flow">
-    <div class="p-hero">
-      <h2>合作询问预览</h2>
-      <p class="p-muted">示例流程 · 询问未发送</p>
-    </div>
-    <section class="p-card">
+    <section class="p-card resource-letter">
+      <div class="resource-letter-head">
+        <span class="resource-envelope" aria-hidden="true"></span>
+        <div><h2>合作询问预览</h2><p class="p-muted">示例流程 · 询问未发送</p></div>
+      </div>
       <dl class="p-summary">
         <div><dt>活动</dt><dd data-bind="inquiryName">活动名称</dd></div>
         <div><dt>合作对象</dt><dd data-bind="partnerName">合作方</dd></div>
         <div><dt>合作需求</dt><dd data-bind="inquiryNote">合作需求</dd></div>
       </dl>
+      <div class="resource-actions">
+        <button type="button" class="p-secondary" data-back>修改询问</button>
+        <button type="button" class="p-link" data-go="directory">返回资源目录</button>
+      </div>
     </section>
-    <div class="resource-actions">
-      <button type="button" class="p-secondary" data-back>修改询问</button>
-      <button type="button" class="p-link" data-go="directory">返回资源目录</button>
-    </div>
   </div>
 </template>
 
@@ -1359,7 +1449,7 @@
   .provider-flow .provider-facts dd { margin:0; overflow-wrap:anywhere; }
 </style>
 
-<template data-screen="provider" data-title="我能提供资源">
+<template data-screen="provider" data-title="我能提供资源" data-scene="resources">
   <div class="p-content provider-flow">
     <section class="p-hero provider-hero">
       <h2>我能提供资源</h2>
@@ -1471,7 +1561,7 @@
   </div>
 </template>
 
-<template data-screen="provider-result" data-title="入驻回执">
+<template data-screen="provider-result" data-title="入驻回执" data-scene="record">
   <div class="p-content provider-flow">
     <section class="p-hero provider-hero">
       <span class="provider-success-mark" aria-hidden="true">✓</span>
@@ -1834,6 +1924,15 @@
       }
       screenBody.replaceChildren(template.content.cloneNode(true));
       populate(screenBody, current.params);
+      const { scene, sceneCategory } = template.dataset;
+      if (scene && (!sceneCategory || sceneCategory === current.params.category)) {
+        const artwork = document.createElement('div');
+        artwork.className = 'p-scene';
+        artwork.dataset.scene = scene;
+        artwork.setAttribute('aria-hidden', 'true');
+        artwork.append(document.createElement('span'));
+        screenBody.append(artwork);
+      }
     }
     screenTitle.focus({ preventScroll: true });
     viewport.scrollTop = scrollTop;

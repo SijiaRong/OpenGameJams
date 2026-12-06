@@ -332,6 +332,15 @@
       }
       screenBody.replaceChildren(template.content.cloneNode(true));
       populate(screenBody, current.params);
+      const { scene, sceneCategory } = template.dataset;
+      if (scene && (!sceneCategory || sceneCategory === current.params.category)) {
+        const artwork = document.createElement('div');
+        artwork.className = 'p-scene';
+        artwork.dataset.scene = scene;
+        artwork.setAttribute('aria-hidden', 'true');
+        artwork.append(document.createElement('span'));
+        screenBody.append(artwork);
+      }
     }
     screenTitle.focus({ preventScroll: true });
     viewport.scrollTop = scrollTop;

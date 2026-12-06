@@ -1,4 +1,14 @@
 <style>
+  #ogj-prototype .org-login .p-hero {
+    position:relative; overflow:hidden; padding:18px 16px 110px; background:#ffe486;
+    background-image:radial-gradient(#a479363f .65px,transparent 1px); background-size:12px 12px;
+    --login-spark:polygon(42% 0,58% 0,58% 30%,70% 30%,70% 42%,100% 42%,100% 58%,70% 58%,70% 70%,58% 70%,58% 100%,42% 100%,42% 70%,30% 70%,30% 58%,0 58%,0 42%,30% 42%,30% 30%,42% 30%);
+  }
+  .org-login .p-hero::before,.org-login .p-hero::after { content:""; position:absolute; clip-path:var(--login-spark); transform:rotate(11deg); }
+  .org-login .p-hero::before { width:82px; height:82px; right:28px; bottom:17px; background:#292434; }
+  .org-login .p-hero::after { width:62px; height:62px; right:38px; bottom:27px; background:#fff8df; }
+  #ogj-prototype .org-login .p-primary { width:100%; }
+  .org-login-notes { display:grid; gap:4px; }
   .org-flow .org-steps { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:11px; font-weight:700; }
   .org-flow .org-steps span { color:#6e6458; }
   .org-flow .org-steps strong { display:inline-block; padding:4px 7px; border-radius:5px; background:#ffdc57; color:#191a1b; font-weight:850; }
@@ -232,7 +242,7 @@
   </div>
 </template>
 
-<template data-screen="create-result" data-title="活动处理结果">
+<template data-screen="create-result" data-title="活动处理结果" data-scene="record">
   <div class="p-content org-flow">
     <header class="p-hero">
       <span class="p-tag">演示结果</span>
@@ -255,7 +265,7 @@
   </div>
 </template>
 
-<template data-screen="account" data-title="我的">
+<template data-screen="account" data-title="我的" data-scene="paper">
   <div class="p-content org-flow">
     <header class="p-hero org-account">
       <span class="org-avatar" aria-hidden="true">Jam</span>

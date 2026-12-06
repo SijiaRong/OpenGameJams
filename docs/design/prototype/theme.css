@@ -69,4 +69,62 @@
 #ogj-prototype input[type="checkbox"], #ogj-prototype input[type="radio"] { accent-color: var(--p-purple); }
 #ogj-prototype fieldset { min-width: 0; }
 #ogj-prototype .p-route-focus:focus { outline: none; }
+
+/* Decorative artwork uses only spare space inside the phone. */
+#ogj-prototype .p-screen-body:has(> .p-scene) { min-height: 100%; display: flex; flex-direction: column; }
+#ogj-prototype .p-scene {
+  flex: 1 0 0; min-height: 0; overflow: hidden;
+  display: grid; place-items: center; container: p-scene / size;
+  --p-scene-dots: #d7c99f; --p-scene-wash: #faf0d6;
+}
+#ogj-prototype .p-scene > span {
+  position: relative; display: none; width: min(calc(100% - 24px), 340px); height: min(84%, 280px);
+  background: radial-gradient(circle, var(--p-scene-dots) .65px, transparent 1.2px) center / 12px 12px,
+    radial-gradient(ellipse, var(--p-scene-wash), transparent 70%);
+  mask-image: radial-gradient(ellipse closest-side, #000 42%, transparent 100%);
+}
+@container p-scene (min-height: 150px) {
+  #ogj-prototype .p-scene > span { display: block; }
+}
+#ogj-prototype .p-scene > span::before, #ogj-prototype .p-scene > span::after {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+#ogj-prototype .p-scene[data-scene="ticket"] > span::before {
+  content: ""; width: 126px; height: 62px;
+  background:
+    repeating-linear-gradient(#c6a964 0 3px, transparent 3px 7px) 78% center / 2px 42px no-repeat,
+    linear-gradient(#c3a063, #c3a063) 24px 21px / 50px 5px no-repeat,
+    linear-gradient(#d9ba7e, #d9ba7e) 24px 35px / 35px 4px no-repeat,
+    #f1d99f;
+  clip-path: polygon(6% 0, 94% 0, 94% 11%, 100% 11%, 100% 42%, 95% 42%, 95% 58%, 100% 58%, 100% 89%, 94% 89%, 94% 100%, 6% 100%, 6% 89%, 0 89%, 0 58%, 5% 58%, 5% 42%, 0 42%, 0 11%, 6% 11%);
+}
+#ogj-prototype .p-scene[data-scene="record"] { --p-scene-dots: #c9b9df; --p-scene-wash: #f2eaf8; }
+#ogj-prototype .p-scene[data-scene="record"] > span::before,
+#ogj-prototype .p-scene[data-scene="record"] > span::after {
+  content: ""; width: 66px; height: 76px;
+  clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%, 0 7px, 7px 7px);
+}
+#ogj-prototype .p-scene[data-scene="record"] > span::before { transform: translate(-28%, -63%); background: #d3c3ec; }
+#ogj-prototype .p-scene[data-scene="record"] > span::after {
+  transform: translate(-65%, -36%);
+  background:
+    linear-gradient(#a998cd, #a998cd) 15px 23px / 35px 4px no-repeat,
+    linear-gradient(#c0adda, #c0adda) 15px 35px / 30px 4px no-repeat,
+    linear-gradient(#c0adda, #c0adda) 15px 47px / 23px 4px no-repeat,
+    #e8dff4;
+}
+#ogj-prototype .p-scene[data-scene="resources"] { --p-scene-dots: #b9cbc0; --p-scene-wash: #eaf0e6; }
+#ogj-prototype .p-scene[data-scene="resources"] > span::before {
+  content: ""; width: 119px; height: 56px; border-block: 1px dashed #a5baad;
+  background:
+    linear-gradient(#faf6e8, #faf6e8) 16px 21px / 14px 16px no-repeat,
+    linear-gradient(#c4d8c9, #c4d8c9) left center / 43px 43px no-repeat,
+    linear-gradient(#fcf4db, #fcf4db) 85px 20px / 21px 12px no-repeat,
+    linear-gradient(#ebd59a, #ebd59a) right center / 42px 42px no-repeat;
+}
+#ogj-prototype .p-scene[data-scene="resources"] > span::after {
+  content: ""; width: 29px; height: 29px; background: #b9a5df;
+  clip-path: polygon(36% 0,64% 0,64% 36%,100% 36%,100% 64%,64% 64%,64% 100%,36% 100%,36% 64%,0 64%,0 36%,36% 36%);
+}
+
 @media(max-width: 345px) { #ogj-prototype .p-content { padding-inline: 11px; } }
