@@ -36,7 +36,7 @@
   <div class="p-content provider-flow">
     <section class="p-hero provider-hero">
       <h2>我能提供资源</h2>
-      <p>用同一个账号申请不同的合作身份。提交企业营业执照并通过审核后，活动主办方就可以联系你。</p>
+      <p>用同一个账号申请不同的合作身份。企业和经办人完成实名审核后，活动主办方就可以联系你。</p>
     </section>
   </div>
   <div class="p-screen-actions provider-flow">
@@ -65,13 +65,16 @@
     <section class="p-hero provider-hero">
       <span class="p-tag" data-bind="categoryLabel">场地</span>
       <h2>合作方入驻</h2>
-      <p>完成企业实名认证，再提交合作资料和公开范围。</p>
+      <p>提交企业和经办人的实名材料，再填写合作资料。</p>
     </section>
     <form class="provider-form" data-form-go="provider-result">
-      <section class="p-card provider-fields" aria-label="企业实名认证">
-        <h3>企业实名认证</h3>
+      <section class="p-card provider-fields" aria-label="企业与经办人实名认证">
+        <h3>企业与经办人实名认证</h3>
         <label class="p-field"><span>企业全称（仅审核）</span><input name="providerLegalName" maxlength="80" required placeholder="与营业执照一致"></label>
         <div data-proof="business-license"></div>
+        <p class="p-muted">请由一位账户注册人、管理员或企业联系人作为经办人，提交本人的实名材料。</p>
+        <label class="p-field"><span>经办人姓名（仅审核）</span><input name="providerRepresentativeName" maxlength="40" required placeholder="与经办人本人身份证一致"></label>
+        <div data-proof="representative-id"></div>
         <p class="p-muted">证件仅用于平台审核。体验时请使用示例材料。</p>
       </section>
       <section class="p-card provider-fields" data-if-category="sponsor" aria-label="赞助信息">
@@ -156,7 +159,7 @@
           <input name="providerConsent" type="checkbox" value="同意" required>
           <span>同意审核通过后展示合作方名称和资源资料。公开 Logo 前单独确认授权。</span>
         </label>
-        <p class="p-muted">营业执照仅用于平台审核，联系方式仅用于审核和对接。</p>
+        <p class="p-muted">营业执照和经办人身份证仅用于平台审核，联系方式仅用于审核和对接。</p>
       </section>
       <button type="submit" class="p-primary">提交入驻申请</button>
     </form>
@@ -176,7 +179,7 @@
         <div><dt>资源类型</dt><dd data-bind="categoryLabel">场地</dd></div>
         <div data-field="providerSponsorTypes" hidden><dt>赞助方式</dt><dd data-bind="providerSponsorTypes"></dd></div>
         <div><dt>状态</dt><dd data-bind="providerStatusLabel">待审核</dd></div>
-        <div><dt>实名材料</dt><dd>企业营业执照（示例）</dd></div>
+        <div><dt>实名材料</dt><dd>营业执照、经办人身份证（示例）</dd></div>
       </dl>
       <p class="p-muted">审核通过并确认公开范围后，资料可在资源目录中展示。</p>
     </section>

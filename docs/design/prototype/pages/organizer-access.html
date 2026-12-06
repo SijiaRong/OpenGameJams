@@ -55,18 +55,20 @@
           <label class="org-choice"><input type="radio" name="organizerSubject" value="company" required>企业</label>
         </div>
       </fieldset>
-      <div class="org-fields" data-field="organizerSubject" data-value="personal" hidden>
-        <div data-proof="id-card"></div>
-      </div>
       <div class="org-fields" data-field="organizerSubject" data-value="company" hidden>
         <label class="p-field"><span>企业全称（仅审核）</span><input name="organizerLegalName" maxlength="80" required disabled placeholder="与营业执照一致"></label>
         <div data-proof="business-license"></div>
+        <p class="p-muted">请由一位账户注册人、管理员或企业联系人作为经办人，提交本人的实名材料。</p>
+      </div>
+      <div class="org-fields" data-field="organizerSubject" hidden>
+        <label class="p-field"><span>申请人姓名（仅审核）</span><input name="organizerName" maxlength="40" required disabled placeholder="与本人身份证一致"></label>
+        <div data-proof="id-card" data-field="organizerSubject" data-value="personal" hidden></div>
+        <div data-proof="representative-id" data-field="organizerSubject" data-value="company" hidden></div>
       </div>
       <p class="p-muted">证件仅用于平台审核。体验时请使用示例材料。</p>
     </section>
     <section class="p-card org-fields" aria-label="发起人资料">
       <h3>发起人资料</h3>
-      <label class="p-field"><span>申请人姓名（仅审核）</span><input name="organizerName" maxlength="40" required placeholder="个人填证件姓名，企业填经办人姓名"></label>
       <label class="p-field"><span>公开主办方名称（选填）</span><input name="organizerTeam" maxlength="60" placeholder="用于活动页，例如：像素工坊"></label>
       <label class="p-field"><span>手机号、邮箱或微信号</span><input name="organizerContact" maxlength="100" required placeholder="任选一项，仅用于审核与联系"></label>
     </section>

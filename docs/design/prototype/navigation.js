@@ -51,7 +51,7 @@
   };
   const organizerDirectory = { campus: '高校游戏制作社', meetup: '独立开发者沙龙' };
   const roleStatusLabels = { unverified: '申请', pending: '待审核', approved: '已开通' };
-  const proofLabels = { 'id-card': '身份证', 'business-license': '营业执照' };
+  const proofLabels = { 'id-card': '身份证', 'business-license': '营业执照', 'representative-id': '经办人身份证' };
   const partners = {
     actionlink: ['Action&Link', 'sponsor', 'Action&Link 提供体感游戏工具。'],
     kimi: ['Kimi', 'sponsor', '月之暗面研发的 AI 助手。'],
@@ -102,7 +102,7 @@
       organizerStatusLabel: approved ? '已通过 · 演示' : '待审核 · 演示',
       organizerStatusTitle: approved ? '发起人资格已通过' : '已提交发起人资料',
       organizerSubjectLabel: companyOrganizer ? '企业' : '个人',
-      organizerProofLabel: companyOrganizer ? '企业营业执照（示例）' : '身份证（示例）',
+      organizerProofLabel: companyOrganizer ? '营业执照、经办人身份证（示例）' : '身份证（示例）',
       firstOrganizerContactNote,
       organizerStatusNote: approved ? organizerNotes.approved : experienced
         ? '平台将核实你提供的往届活动资料。'
@@ -330,7 +330,7 @@
       }
     }
     if (!form.reportValidity()) return;
-    const missingProofs = [...form.querySelectorAll('[data-proof]:not([data-proof-ready], [hidden] *)')];
+    const missingProofs = [...form.querySelectorAll('[data-proof]:not([data-proof-ready], [hidden], [hidden] *)')];
     for (const proof of missingProofs) {
       proof.dataset.proofError = '';
       proof.querySelector('[data-proof-status]').textContent = '请添加示例材料后再提交';
