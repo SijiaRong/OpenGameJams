@@ -1,0 +1,12 @@
+<view class="page">
+  <view class="card" wx:if="{{loading}}">正在加载…</view>
+  <view class="card error" wx:elif="{{error}}">{{error}}</view>
+  <view class="card muted" wx:elif="{{!items.length}}">暂无待审核活动。</view>
+  <block wx:else>
+    <navigator class="card stack" wx:for="{{items}}" wx:key="id" url="/pages/jam/index?id={{item.id}}">
+      <view class="status">{{item.status}}</view>
+      <view class="heading">{{item.title}}</view>
+      <view class="muted">{{item.scheduleText}}（北京时间）</view>
+    </navigator>
+  </block>
+</view>

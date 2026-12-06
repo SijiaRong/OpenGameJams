@@ -18,7 +18,7 @@ function fromChina(date, time) {
 function displayJam(jam) {
   return {
     ...jam,
-    schedule: chinaDateTime(jam.startsAt) + ' 至 ' + chinaDateTime(jam.endsAt)
+    scheduleText: chinaDateTime(jam.startsAt) + ' 至 ' + chinaDateTime(jam.endsAt)
   };
 }
 

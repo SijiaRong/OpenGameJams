@@ -1,31 +1,59 @@
 <view class="page">
-  <view class="card" wx:if="{{!user}}">
-    <view class="heading">登录 Game Jam</view>
-    <view class="muted">登录后可发起和报名活动。报名昵称对活动发起人可见。</view>
-    <block wx:if="{{demo}}">
-      <button class="action" bindtap="login" data-preset="host" disabled="{{busy}}">演示发起人登录</button>
-      <button class="secondary" bindtap="login" data-preset="guest" disabled="{{busy}}">演示参与者登录</button>
-    </block>
-    <button wx:else class="action" bindtap="login" disabled="{{busy}}">微信登录</button>
-    <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view wx:if="{{!user}}">
+    <view class="cover landing-cover account-cover">
+      <view class="landing-title">登录 <text>Game Jam</text></view>
+      <view class="landing-note">登录后发起、报名和管理活动。</view>
+    </view>
+    <view class="card">
+      <block wx:if="{{demo}}">
+        <view class="heading">选择演示身份</view>
+        <view class="demo-actions">
+          <button class="action" bindtap="login" data-preset="host" disabled="{{busy}}">发起人</button>
+          <button class="secondary" bindtap="login" data-preset="guest" disabled="{{busy}}">参与者</button>
+          <button class="secondary" bindtap="login" data-preset="reviewer" disabled="{{busy}}">审核员</button>
+          <button class="secondary" bindtap="login" data-preset="sponsor" disabled="{{busy}}">赞助商</button>
+        </view>
+      </block>
+      <button wx:else class="action" bindtap="login" disabled="{{busy}}" loading="{{busy}}">微信登录</button>
+      <view class="account-privacy muted">报名昵称对活动发起人可见。</view>
+      <view class="error" wx:if="{{error}}">{{error}}</view>
+    </view>
   </view>
   <block wx:else>
-    <view class="card">
-      <view class="heading">我的账号</view>
+    <view class="card account-panel">
+      <view class="account-topline">
+        <view class="account-avatar" aria-hidden="{{true}}"><view /></view>
+        <view class="account-profile">
+          <view class="account-name">{{user.nickname}}</view>
+          <view class="event-meta">{{demo ? '演示账号' : '微信账号'}}</view>
+        </view>
+        <button class="header-link" bindtap="logout" disabled="{{busy}}">退出登录</button>
+      </view>
       <view class="label">昵称</view>
       <input value="{{nickname}}" maxlength="30" bindinput="editNickname" disabled="{{busy}}" />
-      <view class="row">
+      <view class="row account-actions">
         <button class="action" bindtap="save" disabled="{{busy}}">保存昵称</button>
-        <button class="secondary" bindtap="logout" disabled="{{busy}}">退出登录</button>
+        <button class="secondary" bindtap="copyAccountId">复制账号编号</button>
       </view>
       <view class="error" wx:if="{{error}}">{{error}}</view>
     </view>
-    <view class="heading">我的活动</view>
-    <view class="card muted" wx:if="{{!jams.length}}">发起或报名的活动会显示在这里。</view>
-    <navigator class="card stack" wx:for="{{jams}}" wx:key="id" url="/pages/jam/index?id={{item.id}}">
-      <view class="status">{{item.isHost ? '我发起的' : '我报名的'}} · {{item.status}}</view>
+
+    <view class="section-title">我的活动</view>
+    <view class="row account-tools">
+      <button class="action" bindtap="createJam">新建活动</button>
+      <button class="secondary" wx:if="{{user.isReviewer}}" bindtap="openReview">审核活动</button>
+    </view>
+    <view class="card state-card" wx:if="{{!jams.length}}">
+      <view class="state-title">暂时没有活动</view>
+      <view>发起或参与活动后可在这里查看进度。</view>
+    </view>
+    <navigator class="card event-card" hover-class="event-card--pressed" wx:for="{{jams}}" wx:key="id" url="/pages/jam/index?id={{item.id}}">
+      <view class="event-topline">
+        <view class="status {{item.isHost ? 'status--open' : ''}}">{{item.isHost ? '我发起的' : '我参与的'}} · {{item.status}}</view>
+        <view class="forward" aria-hidden="{{true}}" />
+      </view>
       <view class="heading">{{item.title}}</view>
-      <view class="muted">{{item.schedule}}（北京时间）</view>
+      <view class="event-meta">{{item.scheduleText}}（北京时间）</view>
     </navigator>
   </block>
 </view>

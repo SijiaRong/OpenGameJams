@@ -1,24 +1,51 @@
 <view class="page">
-  <view class="cover">
-    <view class="title">Game Jam 活动</view>
-    <view class="muted">找一场 Jam，和伙伴一起做游戏。</view>
+  <view class="page-header">
+    <view class="wordmark"><view class="wordmark-dot" aria-hidden="{{true}}" />OpenGameJams</view>
+    <button class="header-link" bindtap="openAccount">我的账号</button>
   </view>
-  <view class="row">
-    <button class="action" bindtap="createJam">发起活动</button>
-    <button class="secondary" bindtap="openAccount">我的</button>
+
+  <view class="cover landing-cover home-cover">
+    <view class="landing-content landing-copy">
+      <view class="landing-title">发现 <text>Game Jam</text></view>
+      <view class="landing-note">报名参赛，和伙伴一起做游戏。</view>
+    </view>
+    <view class="gamepad" aria-hidden="{{true}}">
+      <view class="gamepad-cross" />
+      <view class="gamepad-dots" />
+    </view>
   </view>
-  <view class="card" wx:if="{{loading}}">正在加载活动…</view>
-  <view class="card" wx:elif="{{error}}">
+
+  <view class="role-actions">
+    <button class="role-action role-action--host" bindtap="createJam">
+      <text class="role-icon role-icon--add" aria-hidden="{{true}}" />
+      <text>发起活动</text>
+    </button>
+    <button class="role-action role-action--sponsor" bindtap="openSponsors">
+      <text class="role-icon role-icon--sponsor" aria-hidden="{{true}}" />
+      <text>赞助活动</text>
+    </button>
+  </view>
+
+  <view class="section-title">全部活动</view>
+  <view class="card state-card" wx:if="{{loading}}">正在加载活动…</view>
+  <view class="card state-card" wx:elif="{{error}}">
+    <view class="state-title">活动加载失败</view>
     <view class="error">{{error}}</view>
     <button class="secondary" bindtap="load">重试</button>
   </view>
-  <view class="card muted" wx:elif="{{!jams.length}}">这里还没有活动。发起第一场 Game Jam 吧。</view>
+  <view class="card state-card" wx:elif="{{!jams.length}}">
+    <view class="state-title">暂时没有活动</view>
+    <view>新活动发布后会显示在这里。</view>
+  </view>
   <block wx:else>
-    <navigator class="card stack" wx:for="{{jams}}" wx:key="id" url="/pages/jam/index?id={{item.id}}">
-      <view class="status">{{item.status}}</view>
+    <navigator class="card event-card" hover-class="event-card--pressed" wx:for="{{jams}}" wx:key="id" url="/pages/jam/index?id={{item.id}}">
+      <view class="event-topline">
+        <view class="status {{item.status === '报名中' ? 'status--open' : item.status === '进行中' ? 'status--live' : ''}}">{{item.status}}</view>
+        <view class="forward" aria-hidden="{{true}}" />
+      </view>
       <view class="heading">{{item.title}}</view>
-      <view class="muted">{{item.schedule}}（北京时间）</view>
-      <view class="pre">{{item.venue}}</view>
+      <view class="event-meta">{{item.scheduleText}}（北京时间）</view>
+      <view class="event-venue pre">{{item.venue}}</view>
     </navigator>
   </block>
 </view>

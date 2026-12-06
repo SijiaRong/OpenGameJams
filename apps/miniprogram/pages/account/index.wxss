@@ -1,0 +1,53 @@
+.account-cover {
+  background-image: radial-gradient(circle at 93% 14%, #345b57, transparent 60%),
+    linear-gradient(114deg, #172333 30%, #2b4653 100%);
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13rpx;
+  margin: 21rpx 0;
+}
+
+.demo-actions > button {
+  flex: 1 0 43%;
+  margin: 0;
+}
+
+.account-privacy { margin-top: 20rpx; font-size: 26rpx; }
+.account-topline { display: flex; gap: 16rpx; align-items: center; margin-bottom: 30rpx; }
+.account-profile { flex: 1; min-width: 0; }
+.account-name { font-size: 34rpx; font-weight: 750; line-height: 1.3; overflow-wrap: anywhere; }
+
+.account-avatar {
+  position: relative;
+  width: 80rpx;
+  height: 80rpx;
+  flex: none;
+  border-radius: 22rpx;
+  background: #e1f3e6;
+}
+
+.account-avatar::before,
+.account-avatar > view {
+  position: absolute;
+  left: 28rpx;
+  top: 15rpx;
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  background: #337759;
+  content: "";
+}
+
+.account-avatar > view {
+  left: 19rpx;
+  top: 45rpx;
+  width: 42rpx;
+  height: 22rpx;
+  border-radius: 22rpx 22rpx 8rpx 8rpx;
+}
+
+.account-actions { margin-bottom: 0; }
+.account-tools { margin-top: 0; }

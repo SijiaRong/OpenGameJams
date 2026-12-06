@@ -58,6 +58,12 @@ Page({
     }
   },
 
+  copyAccountId() { wx.setClipboardData({ data: this.data.user.id }); },
+
+  openReview() { wx.navigateTo({ url: '/pages/review/index' }); },
+
+  createJam() { wx.navigateTo({ url: '/pages/edit/index' }); },
+
   editNickname(event) { this.setData({ nickname: event.detail.value }); },
 
   async save() {

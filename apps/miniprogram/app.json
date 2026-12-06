@@ -3,7 +3,9 @@
     "pages/home/index",
     "pages/jam/index",
     "pages/account/index",
-    "pages/edit/index"
+    "pages/edit/index",
+    "pages/review/index",
+    "pages/sponsors/index"
   ],
   "window": {
     "navigationBarTitleText": "Game Jam",

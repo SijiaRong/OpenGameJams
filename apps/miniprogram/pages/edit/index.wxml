@@ -1,25 +1,56 @@
 <view class="page">
   <view class="card" wx:if="{{loading}}">正在加载…</view>
   <view class="card error" wx:elif="{{blocked}}">{{error}}</view>
-  <view class="card" wx:else>
-    <view class="label">活动名称</view>
-    <input data-field="title" value="{{title}}" maxlength="60" bindinput="change" placeholder="如 城市周末 Game Jam" />
-    <view class="label">活动介绍</view>
-    <textarea data-field="description" value="{{description}}" maxlength="2000" bindinput="change" placeholder="填写主题、流程、规则或参赛准备事项" />
-    <view class="label">场地地址或线上入口</view>
-    <input data-field="venue" value="{{venue}}" maxlength="300" bindinput="change" placeholder="填写详细地址或线上入口" />
-    <view class="label">开始时间（北京时间）</view>
-    <view class="row">
-      <picker mode="date" value="{{startDate}}" data-field="startDate" bindchange="change"><view class="picker">{{startDate || '选择日期'}}</view></picker>
-      <picker mode="time" value="{{startTime}}" data-field="startTime" bindchange="change"><view class="picker">{{startTime || '选择时间'}}</view></picker>
+  <block wx:else>
+    <view class="card">
+      <view class="heading">活动信息</view>
+      <view wx:if="{{published}}" class="muted">已发布活动的名称、介绍和赞助需求已锁定。你仍可更新场地、时间和日程，或用动态补充说明。</view>
+      <view class="label">活动名称</view>
+      <input data-field="title" value="{{title}}" maxlength="60" bindinput="change" disabled="{{published}}" placeholder="如 城市周末 Game Jam" />
+      <view class="label">活动介绍</view>
+      <textarea data-field="description" value="{{description}}" maxlength="2000" bindinput="change" disabled="{{published}}" placeholder="填写活动主题、规则及参赛准备事项" />
+      <view class="label">场地地址或线上入口</view>
+      <input data-field="venue" value="{{venue}}" maxlength="300" bindinput="change" placeholder="填写详细地址或线上入口" />
+      <view class="label">开始时间（北京时间）</view>
+      <view class="row">
+        <picker mode="date" value="{{startDate}}" data-field="startDate" bindchange="change"><view class="picker">{{startDate || '选择日期'}}</view></picker>
+        <picker mode="time" value="{{startTime}}" data-field="startTime" bindchange="change"><view class="picker">{{startTime || '选择时间'}}</view></picker>
+      </view>
+      <view class="label">结束时间（北京时间）</view>
+      <view class="row">
+        <picker mode="date" value="{{endDate}}" data-field="endDate" bindchange="change"><view class="picker">{{endDate || '选择日期'}}</view></picker>
+        <picker mode="time" value="{{endTime}}" data-field="endTime" bindchange="change"><view class="picker">{{endTime || '选择时间'}}</view></picker>
+      </view>
+      <view class="label">关键日程</view>
+      <textarea data-field="schedule" value="{{schedule}}" maxlength="2000" bindinput="change" placeholder="签到、揭题、组队、提交和展示时间" />
+      <button class="secondary" wx:if="{{!schedule}}" bindtap="template">填入 Jam 日程模板</button>
+      <view class="label">作品提交入口（可选）</view>
+      <input data-field="submissionUrl" value="{{submissionUrl}}" maxlength="2048" bindinput="change" placeholder="官方 HTTPS 投稿链接" />
     </view>
-    <view class="label">结束时间（北京时间）</view>
-    <view class="row">
-      <picker mode="date" value="{{endDate}}" data-field="endDate" bindchange="change"><view class="picker">{{endDate || '选择日期'}}</view></picker>
-      <picker mode="time" value="{{endTime}}" data-field="endTime" bindchange="change"><view class="picker">{{endTime || '选择时间'}}</view></picker>
+    <view class="card">
+      <view class="heading">参赛者与观众</view>
+      <view class="label">参赛确认方式</view>
+      <picker range="{{signupOptions}}" value="{{signupMode}}" data-field="signupMode" bindchange="select"><view class="picker">{{signupOptions[signupMode]}}</view></picker>
+      <view class="label">参赛名额（0 为不限）</view>
+      <input type="number" data-field="capacity" value="{{capacity}}" bindinput="change" maxlength="4" />
+      <view class="label">参赛报名截止（默认活动开始时）</view>
+      <view class="row">
+        <picker mode="date" value="{{cutoffDate}}" data-field="cutoffDate" bindchange="change"><view class="picker">{{cutoffDate || '选择日期'}}</view></picker>
+        <picker mode="time" value="{{cutoffTime}}" data-field="cutoffTime" bindchange="change"><view class="picker">{{cutoffTime || '选择时间'}}</view></picker>
+      </view>
+      <button class="secondary" wx:if="{{cutoffDate || cutoffTime}}" bindtap="resetCutoff">跟随活动开始时间</button>
+      <view class="label">观众开放方式</view>
+      <picker range="{{audienceOptions}}" value="{{audienceMode}}" data-field="audienceMode" bindchange="select"><view class="picker">{{audienceOptions[audienceMode]}}</view></picker>
+      <block wx:if="{{audienceMode === 2}}">
+        <view class="label">观众名额（0 为不限）</view>
+        <input type="number" data-field="audienceCapacity" value="{{audienceCapacity}}" bindinput="change" maxlength="4" />
+      </block>
     </view>
-    <view class="muted">发布后，访客可以查看活动详情。报名在活动开始时截止。</view>
+    <view class="card">
+      <view class="heading">赞助合作（可选）</view>
+      <textarea data-field="sponsorBrief" value="{{sponsorBrief}}" maxlength="1000" bindinput="change" disabled="{{published}}" placeholder="填写资源需求、可提供的权益及合作时间。留空则关闭赞助入口。" />
+    </view>
     <view class="error" wx:if="{{error}}">{{error}}</view>
-    <button class="action" bindtap="save" disabled="{{saving}}">{{id ? '保存修改' : '发布活动'}}</button>
-  </view>
+    <button class="action" bindtap="save" disabled="{{saving}}">{{published ? '保存活动变更' : '保存草稿'}}</button>
+  </block>
 </view>

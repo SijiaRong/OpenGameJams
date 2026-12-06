@@ -3,7 +3,10 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { getSession, HttpError, startSession, wechatIdentity } from './auth.mjs';
 import { openDatabase } from './db.mjs';
-import { field, getJam, listJams, publishUpdate, saveJam, setRegistration } from './jams.mjs';
+import {
+  changePublication, decideRegistration, decideSponsorship, field, getJam, listJams,
+  publishUpdate, saveJam, setRegistration, setSponsorship
+} from './jams.mjs';
 
 async function readJson(req) {
   if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
@@ -13,7 +16,7 @@ async function readJson(req) {
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > 16 * 1024) {
+    if (size > 32 * 1024) {
       req.resume();
       throw new HttpError(413, '提交的内容过长');
     }
@@ -40,13 +43,22 @@ function json(res, status, value) {
   res.end(JSON.stringify(value));
 }
 
-export function buildServer({ db, appId, appSecret, fetcher, demo = false }) {
+export function buildServer({ db, appId, appSecret, fetcher, demo = false, reviewerIds = new Set() }) {
   return createServer({ requestTimeout: 15000 }, async (req, res) => {
     try {
       const { pathname, searchParams } = new URL(req.url, 'http://localhost');
       const method = req.method;
       const route = `${method} ${pathname}`;
-      const auth = (required = true) => getSession(db, req.headers.authorization, required);
+      const markRole = (user) => ({
+        ...user,
+        isReviewer: reviewerIds.has(user.id) || (demo && db.prepare('SELECT identity FROM users WHERE id = ?')
+          .get(user.id)?.identity === 'demo:reviewer')
+      });
+      const auth = (required = true) => {
+        const session = getSession(db, req.headers.authorization, required);
+        if (!session) return null;
+        return { ...session, user: markRole(session.user) };
+      };
       if (route === 'GET /health') return json(res, 200, { ok: true, demo });
       if (route === 'POST /api/auth/wechat') {
         if (demo) throw new HttpError(503, '当前为本地演示模式');
@@ -57,7 +69,7 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false }) {
       if (demo && route === 'POST /api/auth/demo') {
         const input = await readJson(req);
         const preset = field(input.preset, '演示身份', 20);
-        if (!['host', 'guest'].includes(preset)) throw new HttpError(400, '请选择演示身份');
+        if (!['host', 'guest', 'reviewer', 'sponsor'].includes(preset)) throw new HttpError(400, '请选择演示身份');
         return json(res, 200, startSession(db, `demo:${preset}`));
       }
       if (route === 'POST /api/auth/logout') {
@@ -70,17 +82,18 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false }) {
         const input = await readJson(req);
         const nickname = field(input.nickname, '昵称', 30);
         db.prepare('UPDATE users SET nickname = ? WHERE id = ?').run(nickname, user.id);
-        return json(res, 200, { id: user.id, nickname });
+        return json(res, 200, { ...user, nickname });
       }
       if (route === 'GET /api/jams') {
-        const mine = searchParams.get('mine') === '1';
-        return json(res, 200, listJams(db, auth(mine)?.user, mine));
+        const mode = searchParams.get('mode') || (searchParams.get('mine') === '1' ? 'mine' : 'public');
+        const user = auth(['mine', 'review'].includes(mode))?.user;
+        return json(res, 200, listJams(db, user, mode));
       }
       if (route === 'POST /api/jams') {
         const { user } = auth();
         return json(res, 201, saveJam(db, user, await readJson(req)));
       }
-      const match = /^\/api\/jams\/([a-f0-9-]{36})(?:\/(registration|updates))?$/.exec(pathname);
+      const match = /^\/api\/jams\/([a-f0-9-]{36})(?:\/(registration|audience|registration-review|publication|updates|sponsorship|sponsorship-review))?$/.exec(pathname);
       if (match) {
         const [, id, action] = match;
         if (!action && method === 'GET') return json(res, 200, getJam(db, id, auth(false)?.user));
@@ -88,8 +101,25 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false }) {
           const { user } = auth();
           return json(res, 200, saveJam(db, user, await readJson(req), id));
         }
-        if (action === 'registration' && ['PUT', 'DELETE'].includes(method)) {
-          return json(res, 200, setRegistration(db, id, auth().user, method === 'PUT'));
+        if (['registration', 'audience'].includes(action) && ['PUT', 'DELETE'].includes(method)) {
+          const kind = action === 'audience' ? 'audience' : 'participant';
+          return json(res, 200, setRegistration(db, id, auth().user, kind, method === 'PUT'));
+        }
+        if (action === 'registration-review' && method === 'PUT') {
+          const { user } = auth();
+          return json(res, 200, decideRegistration(db, id, user, await readJson(req)));
+        }
+        if (action === 'publication' && method === 'PUT') {
+          const { user } = auth();
+          return json(res, 200, changePublication(db, id, user, await readJson(req)));
+        }
+        if (action === 'sponsorship' && method === 'PUT') {
+          const { user } = auth();
+          return json(res, 200, setSponsorship(db, id, user, await readJson(req)));
+        }
+        if (action === 'sponsorship-review' && method === 'PUT') {
+          const { user } = auth();
+          return json(res, 200, decideSponsorship(db, id, user, await readJson(req)));
         }
         if (action === 'updates' && method === 'POST') {
           const { user } = auth();
@@ -111,8 +141,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     demo,
     db: openDatabase(demo ? 'data/demo.sqlite' : process.env.DATABASE_PATH || 'data/game-jam.sqlite'),
     appId: process.env.WECHAT_APP_ID,
-    appSecret: process.env.WECHAT_APP_SECRET
+    appSecret: process.env.WECHAT_APP_SECRET,
+    reviewerIds: new Set((process.env.REVIEWER_USER_IDS || '').split(',').map((id) => id.trim()).filter(Boolean))
   };
+  if (!demo && process.env.NODE_ENV === 'production' && (!config.appId || !config.appSecret)) {
+    throw new Error('Production requires WECHAT_APP_ID and WECHAT_APP_SECRET');
+  }
   const host = demo ? '127.0.0.1' : process.env.HOST || '127.0.0.1';
   const port = Number(process.env.PORT || 8787);
   buildServer(config).listen(port, host, () => console.log(`Game Jam API listening on ${host}:${port}`));

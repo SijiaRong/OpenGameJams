@@ -1,0 +1,52 @@
+.sponsor-cover {
+  background-image: radial-gradient(circle at 98% 52%, #58597e, transparent 54%),
+    linear-gradient(114deg, #172333 23%, #373d58 100%);
+}
+
+.sponsor-title-break { display: block; color: #e5dcff; }
+
+.sponsor-link {
+  position: absolute;
+  right: 32rpx;
+  top: 58rpx;
+  width: 151rpx;
+  height: 175rpx;
+  transform: rotate(-22deg);
+}
+
+.sponsor-link > view {
+  position: absolute;
+  right: 10rpx;
+  top: 0;
+  width: 93rpx;
+  height: 66rpx;
+  border-radius: 24rpx;
+  border: 8rpx solid #c2aff7;
+  box-shadow: 0 7rpx 0 #253145;
+}
+
+.sponsor-link > view + view {
+  top: 68rpx;
+  right: 39rpx;
+  border-color: #daff91;
+}
+
+.sponsor-brief {
+  margin-top: 19rpx;
+  color: #293b51;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.sponsor-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20rpx;
+  padding-top: 17rpx;
+  border-top: 1px solid #e1e6ee;
+}
+
+.sponsor-card-footer .event-caption { margin: 0; }

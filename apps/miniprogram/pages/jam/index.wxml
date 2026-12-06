@@ -8,38 +8,128 @@
     <view class="cover">
       <view class="status">{{jam.status}}</view>
       <view class="title">{{jam.title}}</view>
-      <view class="muted">{{jam.schedule}}（北京时间）</view>
+      <view class="muted">{{jam.scheduleText}}（北京时间）</view>
     </view>
-    <view class="row">
-      <button class="action" wx:if="{{jam.isHost}}" bindtap="edit">编辑活动</button>
-      <button class="action" wx:elif="{{jam.status === '报名中'}}" disabled="{{busy}}" bindtap="register">{{jam.registered ? '取消报名' : '报名参加'}}</button>
-      <button class="secondary" open-type="share">分享活动</button>
+    <view class="row" wx:if="{{jam.isHost || jam.shareable}}">
+      <button class="action" wx:if="{{jam.isHost && (jam.publication === 'draft' || jam.publication === 'returned' || jam.publication === 'published')}}" bindtap="edit">编辑活动</button>
+      <button class="secondary" wx:if="{{jam.isHost && (jam.publication === 'published' || jam.publication === 'canceled')}}" bindtap="duplicate">复办</button>
+      <button class="secondary" wx:if="{{jam.shareable}}" open-type="share">分享活动</button>
     </view>
     <view wx:if="{{error}}" class="error">{{error}}</view>
+
+    <view class="card stack" wx:if="{{(jam.isHost && !jam.shareable) || (jam.canReview && (jam.publication === 'pending' || jam.publication === 'taken_down'))}}">
+      <view class="heading">活动审核</view>
+      <view class="muted" wx:if="{{jam.publication === 'draft' || jam.publication === 'returned'}}">平台审核通过后，活动将公开并接受报名。</view>
+      <view class="muted" wx:elif="{{jam.publication === 'pending'}}">活动正在审核，审核完成前详情仅发起人及平台审核员可见。</view>
+      <button class="action" wx:if="{{jam.isHost && (jam.publication === 'draft' || jam.publication === 'returned')}}" bindtap="publication" data-action="submit" disabled="{{busy}}">提交审核</button>
+      <button class="secondary" wx:if="{{jam.isHost && jam.publication === 'pending'}}" bindtap="publication" data-action="withdraw" disabled="{{busy}}">撤回审核</button>
+      <block wx:if="{{jam.canReview && jam.publication === 'pending'}}">
+        <textarea value="{{reason}}" data-field="reason" bindinput="change" maxlength="500" placeholder="退回活动时须填写理由" />
+        <view class="row">
+          <button class="action" bindtap="publication" data-action="approve" disabled="{{busy}}">通过并发布</button>
+          <button class="secondary" bindtap="publication" data-action="return" disabled="{{busy}}">退回修改</button>
+        </view>
+      </block>
+      <view wx:for="{{jam.reviews}}" wx:key="key">
+        <view class="muted">{{item.label}} · {{item.time}}</view>
+        <view class="pre" wx:if="{{item.reason}}">{{item.reason}}</view>
+      </view>
+    </view>
+
     <view class="card stack">
       <view class="heading">参加指南</view>
-      <view class="muted">{{jam.registrationCount}} 人已报名{{jam.registered ? ' · 你已报名' : ''}}</view>
+      <view class="muted" wx:if="{{jam.editedText}}">活动信息更新于 {{jam.editedText}}</view>
       <view class="label">地点或线上入口</view>
       <view class="pre">{{jam.venue}}</view>
-      <button class="secondary" data-value="{{jam.venue}}" bindtap="copy">复制活动地点或入口</button>
+      <button class="secondary" data-value="{{jam.venue}}" bindtap="copy">复制地点或入口</button>
       <view class="label">活动介绍</view>
       <view class="pre">{{jam.description}}</view>
+      <block wx:if="{{jam.schedule}}">
+        <view class="label">关键日程（北京时间）</view>
+        <view class="pre">{{jam.schedule}}</view>
+      </block>
+      <button class="secondary" wx:if="{{jam.submissionUrl && jam.publication === 'published'}}" data-value="{{jam.submissionUrl}}" bindtap="copy">复制作品提交链接</button>
     </view>
-    <view wx:if="{{jam.isHost}}" class="card stack">
-      <view class="heading">报名名单</view>
-      <view class="muted" wx:if="{{!jam.participants.length}}">暂无报名</view>
-      <view wx:for="{{jam.participants}}" wx:key="id">{{item.nickname}}</view>
+
+    <view class="card stack" wx:if="{{jam.shareable}}">
+      <view class="heading">报名参赛</view>
+      <view class="muted">截止 {{jam.deadlineText}} · {{jam.registrationCount}}{{jam.capacity ? ' / ' + jam.capacity : ''}} 人已确认</view>
+      <view class="status" wx:if="{{jam.signupLabel}}">{{jam.signupLabel}}</view>
+      <view class="muted" wx:if="{{jam.signupMode === 'review' && jam.participantOpen && !jam.isHost}}">提交后由活动发起人确认。</view>
+      <block wx:if="{{!jam.isHost && jam.publication === 'published'}}">
+        <button class="secondary" wx:if="{{(jam.signupState === 'pending' || jam.signupState === 'confirmed') && (jam.status === '报名中' || jam.status === '报名结束')}}" bindtap="register" data-action="registration" data-cancel="{{true}}" disabled="{{busy}}">取消参赛报名</button>
+        <button class="action" wx:elif="{{jam.participantOpen && jam.signupState !== 'declined'}}" bindtap="register" data-action="registration" disabled="{{busy || (jam.capacity && jam.registrationCount >= jam.capacity)}}">{{jam.capacity && jam.registrationCount >= jam.capacity ? '参赛名额已满' : '报名参赛'}}</button>
+      </block>
     </view>
-    <view class="heading">活动动态</view>
-    <view class="card muted" wx:if="{{!jam.updates.length}}">暂无动态。</view>
-    <view class="card stack" wx:for="{{jam.updates}}" wx:key="id">
-      <view class="status">{{item.kind === 'recap' ? '赛后回顾' : '通知'}}</view>
-      <view class="muted">{{item.time}}</view>
-      <view class="pre">{{item.body}}</view>
-      <image wx:if="{{item.imageUrl}}" class="photo" src="{{item.imageUrl}}" mode="widthFix" lazy-load="{{true}}" bindtap="preview" data-url="{{item.imageUrl}}" />
-      <button class="secondary" wx:if="{{item.workUrl}}" data-value="{{item.workUrl}}" bindtap="copy">复制作品或相册链接</button>
+
+    <view class="card stack" wx:if="{{jam.shareable && (jam.audience !== 'none' || jam.audienceLabel)}}">
+      <view class="heading">观众与作品展示</view>
+      <view class="muted" wx:if="{{jam.audience === 'public'}}">公开展示无需预约，见上方的关键日程。</view>
+      <view class="muted" wx:elif="{{jam.audience === 'reservation'}}">{{jam.audienceCount}}{{jam.audienceCapacity ? ' / ' + jam.audienceCapacity : ''}} 人已预约。</view>
+      <view class="status" wx:if="{{jam.audienceLabel}}">{{jam.audienceLabel}}</view>
+      <block wx:if="{{!jam.isHost && jam.publication === 'published'}}">
+        <button class="secondary" wx:if="{{jam.audienceState === 'confirmed' && (jam.status === '报名中' || jam.status === '报名结束')}}" bindtap="register" data-action="audience" data-cancel="{{true}}" disabled="{{busy}}">取消观众预约</button>
+        <button class="action" wx:elif="{{jam.audienceOpen}}" bindtap="register" data-action="audience" disabled="{{busy || (jam.audienceCapacity && jam.audienceCount >= jam.audienceCapacity)}}">{{jam.audienceCapacity && jam.audienceCount >= jam.audienceCapacity ? '观众名额已满' : '预约观众席'}}</button>
+      </block>
     </view>
-    <view wx:if="{{jam.isHost}}" class="card">
+
+    <view wx:if="{{jam.isHost && jam.shareable}}" class="card stack">
+      <view class="heading">报名与预约名单</view>
+      <view class="muted" wx:if="{{!jam.registrations.length}}">暂无报名或预约。</view>
+      <view class="record" wx:for="{{jam.registrations}}" wx:key="key">
+        <view>{{item.nickname}} · {{item.kind === 'participant' ? '参赛' : '观众'}}</view>
+        <view class="muted">{{item.label}}</view>
+        <view class="row" wx:if="{{item.state === 'pending' && (jam.status === '报名中' || jam.status === '报名结束')}}">
+          <button class="action" bindtap="decideRegistration" data-user-id="{{item.id}}" data-kind="{{item.kind}}" data-state="confirmed" disabled="{{busy}}">确认</button>
+          <button class="secondary" bindtap="decideRegistration" data-user-id="{{item.id}}" data-kind="{{item.kind}}" data-state="declined" disabled="{{busy}}">不通过</button>
+        </view>
+      </view>
+    </view>
+
+    <view id="sponsorship" class="card stack" wx:if="{{(jam.shareable || jam.canReview) && jam.sponsorBrief}}">
+      <view class="heading">赞助合作</view>
+      <view class="pre">{{jam.sponsorBrief}}</view>
+      <view class="status" wx:if="{{jam.sponsorIntent}}">{{jam.sponsorLabel}}</view>
+      <block wx:if="{{!jam.isHost && jam.sponsorshipOpen && (!jam.sponsorIntent || jam.sponsorIntent.state === 'pending' || jam.sponsorIntent.state === 'withdrawn')}}">
+        <view class="label">机构或团队</view>
+        <input value="{{organization}}" data-field="organization" bindinput="change" maxlength="60" placeholder="机构或团队名称" />
+        <view class="label">联系方式</view>
+        <input value="{{contact}}" data-field="contact" bindinput="change" maxlength="120" placeholder="邮箱或微信号，仅发起人可见" />
+        <view class="label">可提供的资源与时间</view>
+        <textarea value="{{offer}}" data-field="offer" bindinput="change" maxlength="500" placeholder="如奖品、场地、工具或资金，以及预计合作时间" />
+        <button class="action" data-action="submit" bindtap="sponsor" disabled="{{busy}}">{{jam.sponsorIntent.state === 'pending' ? '更新合作意向' : '提交合作意向'}}</button>
+      </block>
+      <button class="secondary" wx:if="{{jam.sponsorIntent.state === 'pending'}}" data-action="withdraw" bindtap="sponsor" disabled="{{busy}}">撤回意向</button>
+      <view class="muted" wx:if="{{!jam.sponsorshipOpen && !jam.sponsorIntent && !jam.isHost}}">当前未接受新意向。</view>
+      <view wx:if="{{jam.isHost && jam.shareable}}">
+        <view class="label">收到的合作意向</view>
+        <view wx:if="{{!jam.sponsorships.length}}" class="muted">暂无合作意向。</view>
+        <view class="record pre" wx:for="{{jam.sponsorships}}" wx:key="userId">
+          <view>{{item.organization}} · {{item.label}}</view>
+          <view class="muted">{{item.contact}}</view>
+          <view>{{item.offer}}</view>
+          <view class="row" wx:if="{{jam.publication === 'published' && item.state === 'pending'}}">
+            <button class="action" bindtap="decideSponsorship" data-user-id="{{item.userId}}" data-state="accepted" disabled="{{busy}}">标记已确认</button>
+            <button class="secondary" bindtap="decideSponsorship" data-user-id="{{item.userId}}" data-state="declined" disabled="{{busy}}">未达成</button>
+          </view>
+          <button class="secondary" wx:if="{{jam.publication === 'published' && item.state === 'accepted'}}" bindtap="decideSponsorship" data-user-id="{{item.userId}}" data-state="delivered" disabled="{{busy}}">标记已交付</button>
+        </view>
+      </view>
+    </view>
+
+    <block wx:if="{{jam.shareable}}">
+      <view class="heading">活动动态</view>
+      <view class="card muted" wx:if="{{!jam.updates.length}}">暂无动态。</view>
+      <view class="card stack" wx:for="{{jam.updates}}" wx:key="id">
+        <view class="status">{{item.kind === 'recap' ? '赛后回顾' : '通知'}}</view>
+        <view class="muted">{{item.time}}</view>
+        <view class="pre">{{item.body}}</view>
+        <button class="secondary" wx:if="{{item.imageUrl}}" bindtap="preview" data-url="{{item.imageUrl}}">查看公开照片</button>
+        <button class="secondary" wx:if="{{item.workUrl}}" data-value="{{item.workUrl}}" bindtap="copy">复制作品或相册链接</button>
+      </view>
+    </block>
+
+    <view wx:if="{{jam.isHost && jam.publication === 'published'}}" class="card">
       <view class="heading">发布动态</view>
       <view wx:if="{{jam.status === '已结束'}}" class="row">
         <button class="{{kind === 'notice' ? 'action' : 'secondary'}}" data-kind="notice" bindtap="chooseKind">活动通知</button>
@@ -51,8 +141,14 @@
       <view class="label">作品或相册（可选）</view>
       <input value="{{workUrl}}" data-field="workUrl" bindinput="change" maxlength="2048" placeholder="HTTPS 链接" />
       <view class="muted">发布前请确认照片和链接允许公开分享。</view>
-      <view wx:if="{{error}}" class="error">{{error}}</view>
       <button class="action" disabled="{{busy}}" bindtap="publish">发布动态</button>
+    </view>
+
+    <view class="card" wx:if="{{(jam.isHost && jam.publication === 'published' && jam.status !== '已结束') || (jam.canReview && jam.shareable)}}">
+      <view class="heading">活动处置</view>
+      <textarea value="{{reason}}" data-field="reason" bindinput="change" maxlength="500" placeholder="填写取消或下架原因" />
+      <button class="secondary" wx:if="{{jam.isHost}}" bindtap="publication" data-action="cancel" disabled="{{busy}}">取消活动</button>
+      <button class="secondary" wx:if="{{jam.canReview}}" bindtap="publication" data-action="take_down" disabled="{{busy}}">下架活动</button>
     </view>
   </block>
 </view>

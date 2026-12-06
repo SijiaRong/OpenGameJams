@@ -1,0 +1,5 @@
+.record {
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid #dce4ea;
+}

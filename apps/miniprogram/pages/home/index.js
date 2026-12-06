@@ -18,6 +18,8 @@ Page({
     }
   },
 
+  openSponsors() { wx.navigateTo({ url: '/pages/sponsors/index' }); },
+
   openAccount() { wx.navigateTo({ url: '/pages/account/index' }); },
 
   createJam() {
