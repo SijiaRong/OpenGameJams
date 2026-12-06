@@ -59,6 +59,7 @@
     pending: '资料待审核。通过后会开放发起活动权限。',
     approved: '发起人资格已通过，可以发起活动。'
   };
+  const firstOrganizerContactNote = '工作人员可能会联系你，了解你的办赛计划和需要的支持。请保持电话畅通，并留意邮件、微信消息和好友申请。';
   let signedIn = false;
   let organizerStatus = 'unverified';
   let creationSequence = 0;
@@ -88,9 +89,10 @@
       accountLabel: signedIn ? '微信演示账号' : '尚未登录 · 演示预览',
       organizerStatusLabel: approved ? '已通过 · 演示' : '待审核 · 演示',
       organizerStatusTitle: approved ? '发起人资格已通过' : '已提交发起人资料',
+      firstOrganizerContactNote,
       organizerStatusNote: approved ? organizerNotes.approved : experienced
         ? '平台将核实你提供的往届活动资料。'
-        : '工作人员会联系你，聊聊你的办赛计划和需要的支持。',
+        : firstOrganizerContactNote,
       organizerReviewMethod: experienced ? '核实往届活动' : '工作人员沟通审核',
       providerRecordName: providerRecord?.name,
       providerSponsorTypes: providerRecord?.sponsorTypes.join('、'),

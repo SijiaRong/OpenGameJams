@@ -50,7 +50,7 @@
       <h3>发起人资料</h3>
       <label class="p-field"><span>姓名</span><input name="organizerName" maxlength="40" required placeholder="请用演示姓名体验"></label>
       <label class="p-field"><span>团队或机构（选填）</span><input name="organizerTeam" maxlength="60" placeholder="个人发起可留空"></label>
-      <label class="p-field"><span>联系邮箱或微信号</span><input name="organizerContact" maxlength="100" required placeholder="仅供平台审核与联系"></label>
+      <label class="p-field"><span>手机号、邮箱或微信号</span><input name="organizerContact" maxlength="100" required placeholder="任选一项，仅用于审核与联系"></label>
     </section>
     <section class="p-card org-fields" aria-label="办赛经历">
       <fieldset class="org-fieldset">
@@ -67,7 +67,7 @@
         <label class="p-field"><span>你在活动中的职责</span><input name="organizerPastRole" maxlength="100" required placeholder="例如：主办，负责招募、场地与赛程" disabled></label>
       </div>
       <div class="org-fields" data-field="organizerExperience" data-value="无" hidden>
-        <p class="p-note">工作人员会联系你，聊聊你的办赛计划和需要的支持。</p>
+        <p class="p-note" data-bind="firstOrganizerContactNote"></p>
         <label class="p-field"><span>简单说说你的首次办赛计划</span><textarea name="organizerFirstPlan" rows="3" maxlength="400" required placeholder="预计在哪办、规模多大、目前准备到哪一步？" disabled></textarea></label>
       </div>
     </section>
