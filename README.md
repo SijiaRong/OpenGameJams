@@ -2,7 +2,7 @@
 
 给高校社团、独立游戏开发者社区和创客空间使用的 Game Jam 微信平台。产品方向是由平台统一维护小程序、备案、版本发布和后端，让组织者用现成模板办活动，参赛者和观众从活动页参与，赞助商可向开放合作的活动提交意向。
 
-[阅读产品方向与三方入口](docs/product-direction.md) · [阅读市场调研报告](docs/market-research.md)
+[产品方向与三方入口](docs/product-direction.md) · [竞品、用户需求与市场机会](docs/product-research/README.md) · [初步市场调研](docs/market-research.md)
 
 ## 已实现
 
