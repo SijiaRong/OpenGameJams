@@ -5,6 +5,7 @@ const labels = require('../../lib/states');
 Page({
   data: {
     jam: null, loading: true, busy: false, error: '',
+    agentOpen: false, agentBusy: false, agentError: '', agentToken: '', agentExpiry: '',
     kind: 'notice', body: '', imageUrl: '', workUrl: '', reason: '',
     organization: '', contact: '', offer: ''
   },
@@ -17,6 +18,10 @@ Page({
 
   onShow() { this.load(); },
 
+  onHide() { this.closeAgentAccess(); },
+
+  onUnload() { this.closeAgentAccess(); },
+
   async onPullDownRefresh() {
     try { await this.load(); }
     finally { wx.stopPullDownRefresh(); }
@@ -24,11 +29,14 @@ Page({
 
   showJam(jam) {
     const shareable = ['published', 'canceled'].includes(jam.publication);
+    const agentEditable = jam.isHost && ['draft', 'returned'].includes(jam.publication);
+    if (!agentEditable) this.closeAgentAccess();
     if (shareable) wx.showShareMenu({ menus: ['shareAppMessage'] });
     else wx.hideShareMenu();
     this.setData({
       jam: {
-        ...displayJam(jam), shareable,
+        ...displayJam(jam), shareable, agentEditable,
+        contentBlocks: (jam.contentBlocks || []).map((block, editorKey) => ({ ...block, editorKey })),
         deadlineText: chinaDateTime(jam.signupDeadline),
         editedText: jam.editedAt ? chinaDateTime(jam.editedAt) : '',
         signupLabel: labels.registration[jam.signupState] || '',
@@ -58,7 +66,10 @@ Page({
         wx.nextTick(() => wx.pageScrollTo({ selector: '#sponsorship', duration: 0 }));
       }
     } catch (error) {
-      if (error.status === 404) this.setData({ jam: null });
+      if (error.status === 404) {
+        this.closeAgentAccess();
+        this.setData({ jam: null });
+      }
       this.setData({ error: error.message });
     } finally {
       this.setData({ loading: false });
@@ -77,6 +88,47 @@ Page({
   edit() { wx.navigateTo({ url: '/pages/edit/index?id=' + this.id }); },
 
   duplicate() { wx.navigateTo({ url: '/pages/edit/index?copy=' + this.id }); },
+
+  closeAgentAccess() {
+    if (this.data.agentOpen) this.setData({ agentOpen: false, agentToken: '', agentExpiry: '', agentError: '' });
+  },
+
+  toggleAgentAccess() {
+    if (!this.data.jam?.agentEditable || this.data.agentBusy) return;
+    if (this.data.agentOpen) {
+      this.closeAgentAccess();
+      return;
+    }
+    this.setData({ agentOpen: true });
+    return this.refreshAgentAccess('GET');
+  },
+
+  manageAgentAccess(event) {
+    return this.refreshAgentAccess(event.currentTarget.dataset.method);
+  },
+
+  async refreshAgentAccess(method) {
+    if (!this.data.jam?.agentEditable || !this.data.agentOpen || this.data.agentBusy || !requireLogin()) return;
+    this.setData({ agentBusy: true, agentError: '' });
+    try {
+      const result = await request('/api/jams/' + this.id + '/editor-token', {
+        method, data: method === 'POST' ? {} : undefined
+      });
+      if (!this.data.agentOpen) return;
+      this.setData({
+        agentExpiry: result.expiresAt ? chinaDateTime(result.expiresAt) : '',
+        agentToken: method === 'POST' ? result.token : ''
+      });
+    } catch (error) {
+      if (this.data.agentOpen) this.setData({ agentError: error.message });
+    } finally {
+      this.setData({ agentBusy: false });
+    }
+  },
+
+  copyAgentToken() {
+    if (this.data.agentToken) wx.setClipboardData({ data: this.data.agentToken });
+  },
 
   async update(action, method, data, success) {
     if (this.data.busy || !requireLogin()) return false;

@@ -48,6 +48,7 @@ export function openDatabase(path) {
   `);
   if (db.prepare('PRAGMA user_version').get().user_version === 0) {
     transaction(db, () => {
+      if (db.prepare('PRAGMA user_version').get().user_version !== 0) return;
       db.exec(`
         ALTER TABLE jams ADD COLUMN publication TEXT NOT NULL DEFAULT 'published';
         ALTER TABLE jams ADD COLUMN schedule TEXT NOT NULL DEFAULT '';
@@ -91,6 +92,22 @@ export function openDatabase(path) {
         ) STRICT;
         CREATE INDEX sponsorships_user ON sponsorships(user_id);
         PRAGMA user_version = 1;
+      `);
+    });
+  }
+  if (db.prepare('PRAGMA user_version').get().user_version === 1) {
+    transaction(db, () => {
+      if (db.prepare('PRAGMA user_version').get().user_version !== 1) return;
+      db.exec(`
+        ALTER TABLE jams ADD COLUMN cover_url TEXT NOT NULL DEFAULT '';
+        ALTER TABLE jams ADD COLUMN content_blocks TEXT NOT NULL DEFAULT '[]';
+        ALTER TABLE jams ADD COLUMN content_revision INTEGER NOT NULL DEFAULT 0;
+        CREATE TABLE jam_editor_tokens (
+          jam_id TEXT PRIMARY KEY REFERENCES jams(id),
+          digest TEXT NOT NULL,
+          expires_at INTEGER NOT NULL
+        ) STRICT;
+        PRAGMA user_version = 2;
       `);
     });
   }

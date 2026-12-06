@@ -1,0 +1,17 @@
+.content-field-label { display: block; }
+.content-empty { margin: 18rpx 0 12rpx; }
+.content-insert {
+  margin-top: 18rpx;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12rpx;
+}
+.content-insert button.secondary { margin: 0; }
+.content-block {
+  border-top: 1px solid #e1e6ee;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+}
+.content-block-name { color: #18604e; font-weight: 700; }
+.content-block-actions { margin-bottom: 0; }
+.content-block-actions button.secondary { flex: 1 1 120rpx; padding-inline: 10rpx; }

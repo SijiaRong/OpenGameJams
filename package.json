@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=24" },
+  "bin": { "ogj": "apps/cli/ogj.mjs" },
   "scripts": {
     "start": "node --env-file-if-exists=.env apps/api/index.mjs",
     "demo": "node apps/api/index.mjs --demo",
-    "test": "node --test apps/api/*.test.mjs"
+    "test": "node --test apps/api/*.test.mjs",
+    "ogj": "node apps/cli/ogj.mjs"
   }
 }

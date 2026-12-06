@@ -36,14 +36,39 @@
       </view>
     </view>
 
+    <view class="card stack" wx:if="{{jam.agentEditable}}">
+      <button class="secondary" aria-expanded="{{agentOpen}}" bindtap="toggleAgentAccess" disabled="{{agentBusy}}">{{agentOpen ? '收起 Agent 编辑权限' : 'Agent 编辑权限'}}</button>
+      <block wx:if="{{agentOpen}}">
+        <view class="muted">令牌只可编辑此活动的封面与正文，提交活动审核时失效。</view>
+        <view class="label">活动 ID</view>
+        <view class="pre"><text selectable="true">{{jam.id}}</text></view>
+        <button class="secondary" data-value="{{jam.id}}" bindtap="copy">复制活动 ID</button>
+        <view class="muted" wx:if="{{agentBusy}}">正在处理令牌…</view>
+        <block wx:elif="{{agentError}}">
+          <view class="error" aria-role="alert">{{agentError}}</view>
+          <button class="secondary" data-method="GET" bindtap="manageAgentAccess">刷新令牌状态</button>
+        </block>
+        <block wx:elif="{{agentExpiry}}">
+          <view>有效至 {{agentExpiry}}（北京时间）</view>
+          <block wx:if="{{agentToken}}">
+            <view class="label">编辑令牌</view>
+            <view class="pre"><text selectable="true">{{agentToken}}</text></view>
+            <view class="muted">关闭后仅显示到期时间。请只提供给你授权的 Agent。</view>
+            <button class="secondary" bindtap="copyAgentToken">复制编辑令牌</button>
+          </block>
+          <button class="secondary" data-method="DELETE" bindtap="manageAgentAccess">撤销编辑令牌</button>
+        </block>
+        <button class="action" wx:else data-method="POST" bindtap="manageAgentAccess">生成编辑令牌</button>
+      </block>
+    </view>
+
     <view class="card stack">
       <view class="heading">参加指南</view>
       <view class="muted" wx:if="{{jam.editedText}}">活动信息更新于 {{jam.editedText}}</view>
       <view class="label">地点或线上入口</view>
       <view class="pre">{{jam.venue}}</view>
       <button class="secondary" data-value="{{jam.venue}}" bindtap="copy">复制地点或入口</button>
-      <view class="label">活动介绍</view>
-      <view class="pre">{{jam.description}}</view>
+      <jam-content description="{{jam.description}}" cover-url="{{jam.coverUrl}}" content-blocks="{{jam.contentBlocks}}" />
       <block wx:if="{{jam.schedule}}">
         <view class="label">关键日程（北京时间）</view>
         <view class="pre">{{jam.schedule}}</view>

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { HttpError } from './auth.mjs';
+import { editorTokenStatus, HttpError, requireEditorToken, revokeEditorToken, startEditorToken } from './auth.mjs';
 import { transaction } from './db.mjs';
 
 const columns = `
@@ -11,6 +11,7 @@ const columns = `
   sponsor_brief AS sponsorBrief, edited_at AS editedAt
 `;
 const publicStates = ['published', 'canceled'];
+const draftStates = ['draft', 'returned'];
 const uuid = () => randomUUID();
 const now = () => new Date().toISOString();
 
@@ -55,9 +56,91 @@ function limit(value) {
 }
 
 function rowFor(db, id) {
-  const row = db.prepare(`SELECT ${columns} FROM jams WHERE id = ?`).get(id);
+  const row = db.prepare(`
+    SELECT ${columns}, cover_url AS coverUrl, content_blocks AS contentBlocks, content_revision AS contentRevision
+    FROM jams WHERE id = ?
+  `).get(id);
   if (!row) throw new HttpError(404, '找不到这个活动');
   return row;
+}
+
+function articleBlocks(input) {
+  if (!Array.isArray(input) || input.length > 16) throw new HttpError(400, '活动详情最多 16 个内容区块');
+  return input.map((block, index) => {
+    const label = `第 ${index + 1} 个区块`;
+    if (block?.type === 'heading') return { type: 'heading', text: field(block.text, label + '标题', 100) };
+    if (block?.type === 'text') return { type: 'text', text: field(block.text, label + '正文', 1500) };
+    if (block?.type === 'image') {
+      const url = httpsLink(field(block.url, label + '图片地址', 2048), label + '图片地址');
+      return { type: 'image', url, caption: field(block.caption, label + '图片说明', 150, false) };
+    }
+    if (block?.type === 'faq') {
+      return {
+        type: 'faq', question: field(block.question, label + '问题', 120),
+        answer: field(block.answer, label + '答案', 800)
+      };
+    }
+    throw new HttpError(400, label + '类型无效');
+  });
+}
+
+function readArticle(row) {
+  return { coverUrl: row.coverUrl, contentBlocks: JSON.parse(row.contentBlocks), contentRevision: row.contentRevision };
+}
+
+function updatedArticle(body, old) {
+  const changesCover = Object.hasOwn(body, 'coverUrl');
+  const changesBlocks = Object.hasOwn(body, 'contentBlocks');
+  if (old && (changesCover || changesBlocks) && body.contentRevision !== old.contentRevision) {
+    throw new HttpError(409, '活动详情已更新，请重新读取后再保存');
+  }
+  if (changesCover && typeof body.coverUrl !== 'string') throw new HttpError(400, '封面图片地址格式无效');
+  const coverUrl = changesCover ? httpsLink(body.coverUrl, '封面图片地址') : old?.coverUrl || '';
+  const contentBlocks = changesBlocks ? JSON.stringify(articleBlocks(body.contentBlocks)) : old?.contentBlocks || '[]';
+  const changed = old && (old.coverUrl !== coverUrl || old.contentBlocks !== contentBlocks);
+  if (changed && old.publication === 'published') throw new HttpError(409, '活动已发布，图文详情已锁定');
+  return { coverUrl, contentBlocks, contentRevision: (old?.contentRevision ?? 0) + Number(Boolean(changed)) };
+}
+
+function jamEditorRow(db, id, user, authorization) {
+  if (!user) requireEditorToken(db, id, authorization);
+  const row = user ? ownJam(db, id, user) : rowFor(db, id);
+  if (!draftStates.includes(row.publication)) throw new HttpError(409, '只有草稿或已退回活动可以编辑图文');
+  return row;
+}
+
+function editorDocument(row) {
+  return { id: row.id, title: row.title, description: row.description, publication: row.publication, ...readArticle(row) };
+}
+
+export function getJamEditor(db, id, user, authorization) {
+  return editorDocument(jamEditorRow(db, id, user, authorization));
+}
+
+export function saveJamEditor(db, id, user, authorization, body) {
+  return transaction(db, () => {
+    const row = jamEditorRow(db, id, user, authorization);
+    if (!Object.keys(body).every((key) => ['coverUrl', 'contentBlocks', 'contentRevision'].includes(key)) ||
+        (!Object.hasOwn(body, 'coverUrl') && !Object.hasOwn(body, 'contentBlocks'))) {
+      throw new HttpError(400, '只可提交封面和图文区块，以及读取时的内容版本');
+    }
+    const article = updatedArticle(body, row);
+    if (article.contentRevision !== row.contentRevision) {
+      db.prepare('UPDATE jams SET cover_url = ?, content_blocks = ?, content_revision = ?, edited_at = ? WHERE id = ?')
+        .run(article.coverUrl, article.contentBlocks, article.contentRevision, now(), id);
+    }
+    return editorDocument({ ...row, ...article });
+  });
+}
+
+export function manageJamEditorToken(db, id, user, method) {
+  return transaction(db, () => {
+    const jam = ownJam(db, id, user);
+    if (method === 'GET') return editorTokenStatus(db, id);
+    if (method === 'DELETE') return revokeEditorToken(db, id);
+    if (!draftStates.includes(jam.publication)) throw new HttpError(409, '只有草稿或已退回活动可以生成编辑令牌');
+    return startEditorToken(db, id);
+  });
 }
 
 function ownJam(db, id, user) {
@@ -158,7 +241,7 @@ export function getJam(db, id, user) {
     SELECT organization, contact, offer, state FROM sponsorships WHERE jam_id = ? AND user_id = ?
   `).get(id, user.id);
   return {
-    ...jam, updates, registrations, reviews, sponsorships, sponsorIntent: sponsorIntent || null,
+    ...jam, ...readArticle(row), updates, registrations, reviews, sponsorships, sponsorIntent: sponsorIntent || null,
     canReview: Boolean(user?.isReviewer && !jam.isHost),
     signupState: registrationState(db, id, user?.id || '', 'participant') || '',
     audienceState: registrationState(db, id, user?.id || '', 'audience') || '',
@@ -168,29 +251,30 @@ export function getJam(db, id, user) {
 }
 
 export function saveJam(db, user, body, id) {
-  const old = id ? ownJam(db, id, user) : null;
-  if (old && !['draft', 'returned', 'published'].includes(old.publication)) {
-    throw new HttpError(409, '当前状态无法编辑');
-  }
-  const title = field(body.title, '活动名称', 60);
-  const description = field(body.description, '活动介绍', 2000);
-  const venue = field(body.venue, '地点或线上入口', 300);
-  const schedule = field(body.schedule, '关键日程', 2000, false);
-  const submissionUrl = httpsLink(body.submissionUrl, '作品提交入口');
-  const sponsorBrief = field(body.sponsorBrief, '合作需求', 1000, false);
-  const startsAt = iso(body.startsAt);
-  const endsAt = iso(body.endsAt);
-  const signupDeadline = body.signupDeadline ? iso(body.signupDeadline) : '';
-  if (endsAt <= startsAt) throw new HttpError(400, '结束时间需晚于开始时间');
-  if (signupDeadline && signupDeadline > startsAt) throw new HttpError(400, '报名截止不能晚于活动开始');
-  if (!old && startsAt <= now()) throw new HttpError(400, '新活动需在未来开始');
-  const signupMode = choice(body.signupMode ?? 'instant', ['instant', 'review'], '报名确认方式');
-  const audience = choice(body.audience ?? 'none', ['none', 'public', 'reservation'], '观众开放方式');
-  const capacity = limit(body.capacity ?? 0);
-  const audienceCapacity = limit(body.audienceCapacity ?? 0);
   const jamId = id || uuid();
-  const editedAt = now();
   transaction(db, () => {
+    const old = id ? ownJam(db, id, user) : null;
+    if (old && ![...draftStates, 'published'].includes(old.publication)) {
+      throw new HttpError(409, '当前状态无法编辑');
+    }
+    const title = field(body.title, '活动名称', 60);
+    const description = field(body.description, '活动介绍', 2000);
+    const venue = field(body.venue, '地点或线上入口', 300);
+    const schedule = field(body.schedule, '关键日程', 2000, false);
+    const submissionUrl = httpsLink(body.submissionUrl, '作品提交入口');
+    const sponsorBrief = field(body.sponsorBrief, '合作需求', 1000, false);
+    const startsAt = iso(body.startsAt);
+    const endsAt = iso(body.endsAt);
+    const signupDeadline = body.signupDeadline ? iso(body.signupDeadline) : '';
+    const editedAt = now();
+    if (endsAt <= startsAt) throw new HttpError(400, '结束时间需晚于开始时间');
+    if (signupDeadline && signupDeadline > startsAt) throw new HttpError(400, '报名截止不能晚于活动开始');
+    if (!old && startsAt <= editedAt) throw new HttpError(400, '新活动需在未来开始');
+    const signupMode = choice(body.signupMode ?? 'instant', ['instant', 'review'], '报名确认方式');
+    const audience = choice(body.audience ?? 'none', ['none', 'public', 'reservation'], '观众开放方式');
+    const capacity = limit(body.capacity ?? 0);
+    const audienceCapacity = limit(body.audienceCapacity ?? 0);
+    const { coverUrl, contentBlocks, contentRevision } = updatedArticle(body, old);
     if (old) {
       if (old.publication === 'published' && (title !== old.title || description !== old.description ||
           sponsorBrief !== old.sponsorBrief)) {
@@ -209,16 +293,18 @@ export function saveJam(db, user, body, id) {
       db.prepare(`
         UPDATE jams SET title = ?, description = ?, venue = ?, schedule = ?, submission_url = ?,
         starts_at = ?, ends_at = ?, signup_deadline = ?, signup_mode = ?, capacity = ?,
-        audience = ?, audience_capacity = ?, sponsor_brief = ?, edited_at = ? WHERE id = ?
+          audience = ?, audience_capacity = ?, sponsor_brief = ?, edited_at = ?,
+          cover_url = ?, content_blocks = ?, content_revision = ? WHERE id = ?
       `).run(title, description, venue, schedule, submissionUrl, startsAt, endsAt, signupDeadline, signupMode,
-        capacity, audience, audienceCapacity, sponsorBrief, editedAt, id);
+        capacity, audience, audienceCapacity, sponsorBrief, editedAt, coverUrl, contentBlocks, contentRevision, id);
     } else {
       db.prepare(`
         INSERT INTO jams (id, host_id, title, description, venue, schedule, submission_url, starts_at,
-          ends_at, signup_deadline, signup_mode, capacity, audience, audience_capacity, sponsor_brief, edited_at, publication)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')
+          ends_at, signup_deadline, signup_mode, capacity, audience, audience_capacity, sponsor_brief, edited_at,
+          cover_url, content_blocks, content_revision, publication)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')
       `).run(jamId, user.id, title, description, venue, schedule, submissionUrl, startsAt, endsAt, signupDeadline,
-        signupMode, capacity, audience, audienceCapacity, sponsorBrief, editedAt);
+        signupMode, capacity, audience, audienceCapacity, sponsorBrief, editedAt, coverUrl, contentBlocks, contentRevision);
     }
   });
   return getJam(db, jamId, user);
@@ -248,6 +334,7 @@ export function changePublication(db, id, user, input) {
     }
     const time = now();
     db.prepare('UPDATE jams SET publication = ?, edited_at = ? WHERE id = ?').run(rule.to, time, id);
+    if (action === 'submit') revokeEditorToken(db, id);
     db.prepare('INSERT INTO reviews VALUES (?, ?, ?, ?, ?)').run(id, user.id, action, reason, time);
     if (action === 'cancel') {
       db.prepare("INSERT INTO updates VALUES (?, ?, 'notice', ?, '', '', ?)").run(uuid(), id, '活动取消。' + reason, time);

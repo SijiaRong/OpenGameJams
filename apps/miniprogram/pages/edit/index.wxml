@@ -28,6 +28,49 @@
       <input data-field="submissionUrl" value="{{submissionUrl}}" maxlength="2048" bindinput="change" placeholder="官方 HTTPS 投稿链接" />
     </view>
     <view class="card">
+      <view class="heading">活动详情内容</view>
+      <view class="muted" wx:if="{{published}}">活动详情已通过审核。可通过活动动态补充说明。</view>
+      <block wx:else>
+        <label class="label content-field-label" for="jam-cover-url">封面图片地址（选填）</label>
+        <input id="jam-cover-url" aria-label="封面图片地址" data-field="coverUrl" value="{{coverUrl}}" maxlength="2048" bindinput="change" placeholder="输入公开的 HTTPS 图片地址" />
+        <view class="muted content-empty" wx:if="{{!contentBlocks.length}}">可以添加标题、正文、图片或问答。</view>
+        <view class="content-block" wx:for="{{contentBlocks}}" wx:key="editorKey">
+          <view class="content-block-name">{{index + 1}}. {{contentBlockLabels[item.type]}}</view>
+          <block wx:if="{{item.type === 'heading'}}">
+            <label class="label content-field-label" for="{{'content-text-' + item.editorKey}}">标题文字</label>
+            <input id="{{'content-text-' + item.editorKey}}" aria-label="标题文字" data-index="{{index}}" data-field="text" value="{{item.text}}" maxlength="100" bindinput="editBlock" />
+          </block>
+          <block wx:elif="{{item.type === 'text'}}">
+            <label class="label content-field-label" for="{{'content-text-' + item.editorKey}}">正文文字</label>
+            <textarea id="{{'content-text-' + item.editorKey}}" aria-label="正文文字" data-index="{{index}}" data-field="text" value="{{item.text}}" maxlength="1500" bindinput="editBlock" />
+          </block>
+          <block wx:elif="{{item.type === 'image'}}">
+            <label class="label content-field-label" for="{{'content-url-' + item.editorKey}}">正文图片地址</label>
+            <input id="{{'content-url-' + item.editorKey}}" aria-label="正文图片地址" data-index="{{index}}" data-field="url" value="{{item.url}}" maxlength="2048" placeholder="输入公开的 HTTPS 图片地址" bindinput="editBlock" />
+            <label class="label content-field-label" for="{{'content-caption-' + item.editorKey}}">图片说明（选填）</label>
+            <input id="{{'content-caption-' + item.editorKey}}" aria-label="图片说明" data-index="{{index}}" data-field="caption" value="{{item.caption}}" maxlength="150" bindinput="editBlock" />
+          </block>
+          <block wx:elif="{{item.type === 'faq'}}">
+            <label class="label content-field-label" for="{{'content-question-' + item.editorKey}}">问题</label>
+            <input id="{{'content-question-' + item.editorKey}}" aria-label="问题" data-index="{{index}}" data-field="question" value="{{item.question}}" maxlength="120" bindinput="editBlock" />
+            <label class="label content-field-label" for="{{'content-answer-' + item.editorKey}}">回答</label>
+            <textarea id="{{'content-answer-' + item.editorKey}}" aria-label="回答" data-index="{{index}}" data-field="answer" value="{{item.answer}}" maxlength="800" bindinput="editBlock" />
+          </block>
+          <view class="row content-block-actions">
+            <button class="secondary" aria-label="{{'上移第 ' + (index + 1) + ' 块'}}" data-index="{{index}}" data-step="{{-1}}" bindtap="moveBlock" disabled="{{index === 0}}">上移</button>
+            <button class="secondary" aria-label="{{'下移第 ' + (index + 1) + ' 块'}}" data-index="{{index}}" data-step="{{1}}" bindtap="moveBlock" disabled="{{index === contentBlocks.length - 1}}">下移</button>
+            <button class="secondary" aria-label="{{'移除第 ' + (index + 1) + ' 块'}}" data-index="{{index}}" bindtap="removeBlock">移除</button>
+          </view>
+        </view>
+        <view wx:if="{{contentBlocks.length < 16}}" class="content-insert">
+          <button class="secondary" wx:for="{{contentOptions}}" wx:key="*this" data-type="{{item}}" bindtap="addBlock">添加{{contentBlockLabels[item]}}</button>
+        </view>
+        <view class="muted" wx:else>已添加 16 个内容块。</view>
+      </block>
+      <button class="secondary" aria-expanded="{{showPreview}}" bindtap="togglePreview">{{showPreview ? '收起预览' : '预览详情'}}</button>
+      <jam-content wx:if="{{showPreview}}" description="{{description}}" cover-url="{{coverUrl}}" content-blocks="{{contentBlocks}}" />
+    </view>
+    <view class="card">
       <view class="heading">参赛者与观众</view>
       <view class="label">参赛确认方式</view>
       <picker range="{{signupOptions}}" value="{{signupMode}}" data-field="signupMode" bindchange="select"><view class="picker">{{signupOptions[signupMode]}}</view></picker>
@@ -51,6 +94,7 @@
       <textarea data-field="sponsorBrief" value="{{sponsorBrief}}" maxlength="1000" bindinput="change" disabled="{{published}}" placeholder="填写资源需求、可提供的权益及合作时间。留空则关闭赞助入口。" />
     </view>
     <view class="error" wx:if="{{error}}">{{error}}</view>
+    <button class="secondary" wx:if="{{reloadAvailable}}" bindtap="reloadDraft" disabled="{{saving}}">重新加载最新草稿</button>
     <button class="action" bindtap="save" disabled="{{saving}}">{{published ? '保存活动变更' : '保存草稿'}}</button>
   </block>
 </view>

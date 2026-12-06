@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
+const EDITOR_TOKEN_MS = 24 * 60 * 60 * 1000;
 const digest = (token) => createHash('sha256').update(token).digest('hex');
 
 export class HttpError extends Error {
@@ -61,4 +62,32 @@ export function getSession(db, authorization, required = false) {
     if (user) return { user, key };
   }
   throw new HttpError(401, '请重新登录');
+}
+
+export function startEditorToken(db, jamId) {
+  const token = 'ogj_' + randomBytes(32).toString('base64url');
+  const expiresAt = Date.now() + EDITOR_TOKEN_MS;
+  db.prepare(`
+    INSERT INTO jam_editor_tokens VALUES (?, ?, ?)
+    ON CONFLICT (jam_id) DO UPDATE SET digest = excluded.digest, expires_at = excluded.expires_at
+  `).run(jamId, digest(token), expiresAt);
+  return { token, expiresAt: new Date(expiresAt).toISOString() };
+}
+
+export function editorTokenStatus(db, jamId) {
+  const row = db.prepare('SELECT expires_at FROM jam_editor_tokens WHERE jam_id = ? AND expires_at > ?')
+    .get(jamId, Date.now());
+  return { expiresAt: row ? new Date(row.expires_at).toISOString() : null };
+}
+
+export function requireEditorToken(db, jamId, authorization) {
+  const token = /^Bearer (ogj_[a-zA-Z0-9_-]{43})$/.exec(authorization || '')?.[1];
+  if (token && db.prepare('SELECT 1 FROM jam_editor_tokens WHERE jam_id = ? AND digest = ? AND expires_at > ?')
+    .get(jamId, digest(token), Date.now())) return;
+  throw new HttpError(401, '活动编辑令牌无效或已过期');
+}
+
+export function revokeEditorToken(db, jamId) {
+  db.prepare('DELETE FROM jam_editor_tokens WHERE jam_id = ?').run(jamId);
+  return { ok: true };
 }

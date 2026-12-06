@@ -1,0 +1,23 @@
+<wxs module="media">
+function isHttps(value) {
+  return typeof value === 'string' && value.toLowerCase().indexOf('https://') === 0;
+}
+module.exports = { isHttps: isHttps };
+</wxs>
+<view class="article">
+  <view class="article__label">活动介绍</view>
+  <image wx:if="{{media.isHttps(coverUrl)}}" class="article__image" mode="widthFix" src="{{coverUrl}}" aria-label="活动封面" data-url="{{coverUrl}}" bindtap="previewImage" />
+  <view class="article__text">{{description}}</view>
+  <view class="article__block" wx:for="{{contentBlocks}}" wx:key="editorKey">
+    <view class="article__heading" wx:if="{{item.type === 'heading'}}">{{item.text}}</view>
+    <view class="article__text" wx:elif="{{item.type === 'text'}}">{{item.text}}</view>
+    <block wx:elif="{{item.type === 'image' && media.isHttps(item.url)}}">
+      <image class="article__image" mode="widthFix" lazy-load src="{{item.url}}" aria-label="{{item.caption || '活动图片'}}" data-url="{{item.url}}" bindtap="previewImage" />
+      <view wx:if="{{item.caption}}" class="article__caption">{{item.caption}}</view>
+    </block>
+    <view class="article__faq" wx:elif="{{item.type === 'faq'}}">
+      <view class="article__question">{{item.question}}</view>
+      <view class="article__text">{{item.answer}}</view>
+    </view>
+  </view>
+</view>

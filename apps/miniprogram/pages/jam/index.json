@@ -1,1 +1,5 @@
-{ "navigationBarTitleText": "活动详情", "enablePullDownRefresh": true }
+{
+  "navigationBarTitleText": "活动详情",
+  "enablePullDownRefresh": true,
+  "usingComponents": { "jam-content": "../../components/jam-content/index" }
+}

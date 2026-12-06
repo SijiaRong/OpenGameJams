@@ -1,1 +1,4 @@
-{ "navigationBarTitleText": "发起活动" }
+{
+  "navigationBarTitleText": "发起活动",
+  "usingComponents": { "jam-content": "../../components/jam-content/index" }
+}

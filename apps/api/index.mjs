@@ -4,11 +4,13 @@ import { pathToFileURL } from 'node:url';
 import { getSession, HttpError, startSession, wechatIdentity } from './auth.mjs';
 import { openDatabase } from './db.mjs';
 import {
-  changePublication, decideRegistration, decideSponsorship, field, getJam, listJams,
-  publishUpdate, saveJam, setRegistration, setSponsorship
+  changePublication, decideRegistration, decideSponsorship, field, getJam, getJamEditor, listJams,
+  manageJamEditorToken, publishUpdate, saveJam, saveJamEditor, setRegistration, setSponsorship
 } from './jams.mjs';
 
-async function readJson(req) {
+const JAM_BODY_BYTES = 128 * 1024;
+
+async function readJson(req, maxBytes = 32 * 1024) {
   if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
     throw new HttpError(415, '请求需要 JSON 格式');
   }
@@ -16,7 +18,7 @@ async function readJson(req) {
   let size = 0;
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > 32 * 1024) {
+    if (size > maxBytes) {
       req.resume();
       throw new HttpError(413, '提交的内容过长');
     }
@@ -91,15 +93,28 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false, revie
       }
       if (route === 'POST /api/jams') {
         const { user } = auth();
-        return json(res, 201, saveJam(db, user, await readJson(req)));
+        return json(res, 201, saveJam(db, user, await readJson(req, JAM_BODY_BYTES)));
       }
-      const match = /^\/api\/jams\/([a-f0-9-]{36})(?:\/(registration|audience|registration-review|publication|updates|sponsorship|sponsorship-review))?$/.exec(pathname);
+      const match = /^\/api\/jams\/([a-f0-9-]{36})(?:\/(registration|audience|registration-review|publication|updates|sponsorship|sponsorship-review|editor|editor-token))?$/.exec(pathname);
       if (match) {
         const [, id, action] = match;
         if (!action && method === 'GET') return json(res, 200, getJam(db, id, auth(false)?.user));
         if (!action && method === 'PUT') {
           const { user } = auth();
-          return json(res, 200, saveJam(db, user, await readJson(req), id));
+          return json(res, 200, saveJam(db, user, await readJson(req, JAM_BODY_BYTES), id));
+        }
+        if (action === 'editor' && ['GET', 'PUT'].includes(method)) {
+          const authorization = req.headers.authorization;
+          const user = authorization?.startsWith('Bearer ogj_') ? null : auth(false)?.user;
+          const result = method === 'GET'
+            ? getJamEditor(db, id, user, authorization)
+            : saveJamEditor(db, id, user, authorization, await readJson(req, JAM_BODY_BYTES));
+          return json(res, 200, result);
+        }
+        if (action === 'editor-token' && ['GET', 'POST', 'DELETE'].includes(method)) {
+          const { user } = auth();
+          if (method === 'POST') req.resume();
+          return json(res, 200, manageJamEditorToken(db, id, user, method));
         }
         if (['registration', 'audience'].includes(action) && ['PUT', 'DELETE'].includes(method)) {
           const kind = action === 'audience' ? 'audience' : 'participant';

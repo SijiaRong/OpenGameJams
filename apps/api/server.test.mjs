@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { once } from 'node:events';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { openDatabase } from './db.mjs';
 import { buildServer } from './index.mjs';
 
@@ -29,7 +32,7 @@ async function start(t, config) {
     assert.equal(res.status, status, `${method} ${path}: ${JSON.stringify(data)}`);
     return data;
   }
-  return { db, request };
+  return { db, base, request };
 }
 
 test('WeChat exchange creates a stable account and logout revokes only its session', async (t) => {
@@ -227,8 +230,94 @@ test('legacy event and confirmed registration survive migration and reopening th
   old.close();
   for (let opening = 0; opening < 2; opening++) {
     const db = openDatabase(path);
-    assert.equal(db.prepare('SELECT publication FROM jams').get().publication, 'published');
+    const jam = db.prepare('SELECT publication, cover_url, content_blocks, content_revision FROM jams').get();
+    assert.deepEqual({ ...jam }, { publication: 'published', cover_url: '', content_blocks: '[]', content_revision: 0 });
     assert.equal(db.prepare("SELECT state FROM registrations WHERE kind = 'participant'").get().state, 'confirmed');
     db.close();
   }
+});
+
+test('agent and mini-program edit the same private versioned article, with event-scoped token and review', async (t) => {
+  const { db, base, request } = await start(t, { demo: true });
+  const { token: host } = await demoUser(request, 'host');
+  const { token: guest } = await demoUser(request, 'guest');
+  const { token: reviewer } = await demoUser(request, 'reviewer');
+  const jam = await draft(request, host);
+  const other = await draft(request, host);
+  const detail = '/api/jams/' + jam.id;
+  const editor = detail + '/editor';
+  const credentials = detail + '/editor-token';
+  const issue = (token, status) => request(credentials, status, { token, method: 'POST' });
+  await issue(guest, 403);
+  assert.deepEqual(await request(credentials, 200, { token: host }), { expiresAt: null });
+  const first = await issue(host, 200);
+  assert.deepEqual(await request(credentials, 200, { token: host }), { expiresAt: first.expiresAt });
+  assert.notEqual(db.prepare('SELECT digest FROM jam_editor_tokens').get().digest, first.token);
+  const second = await issue(host, 200);
+  await request(editor, 401, { token: first.token });
+  await request('/api/jams/' + other.id + '/editor', 401, { token: second.token });
+  await request(detail, 401, { token: second.token });
+  await publication(request, jam, second.token, 'submit', 401);
+  await issue(second.token, 401);
+  await request(editor, 403, { token: guest });
+  const unset = await request(editor, 200, { token: host });
+  assert.deepEqual(unset.contentBlocks, []);
+  assert.equal(unset.contentRevision, 0);
+
+  const location = mkdtempSync(join(tmpdir(), 'open-game-jams-cli-'));
+  t.after(() => rmSync(location, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL('../cli/ogj.mjs', import.meta.url));
+  const runCli = (command, ...args) => promisify(execFile)(process.execPath, [cli, command, jam.id, ...args], {
+    env: { ...process.env, OGJ_API_URL: base, OGJ_EDITOR_TOKEN: second.token }
+  });
+  const exported = JSON.parse((await runCli('show')).stdout);
+  assert.deepEqual(exported, unset);
+  const file = join(location, 'page.json');
+  const coverUrl = 'https://example.test/jam.png';
+  const contentBlocks = [
+    { type: 'heading', text: '赛程与场地' },
+    { type: 'text', text: '<script>仅作文字显示</script>\n周末一起做游戏。' },
+    { type: 'image', url: 'https://example.test/map.png', caption: '场地图' },
+    { type: 'faq', question: '可以独立报名吗？', answer: '可以。' }
+  ];
+  writeFileSync(file, JSON.stringify({ ...exported, coverUrl, contentBlocks }));
+  for (const blocks of [[{ type: 'script', text: 'script' }], [{ type: 'image', url: 'javascript:void(0)' }]]) {
+    await request(editor, 400, {
+      token: second.token, method: 'PUT', body: { contentRevision: 0, contentBlocks: blocks }
+    });
+  }
+  await request(editor, 400, { token: second.token, method: 'PUT', body: { title: '修改活动名' } });
+  const saved = JSON.parse((await runCli('save', file)).stdout);
+  assert.equal(saved.contentRevision, 1);
+  assert.deepEqual(saved.contentBlocks, contentBlocks);
+  const preview = (await runCli('preview')).stdout;
+  assert.match(preview, /&lt;script&gt;仅作文字显示&lt;\/script&gt;/);
+  assert.doesNotMatch(preview, /<script>/);
+  assert.equal((await request(detail, 200, { token: host })).coverUrl, coverUrl);
+  await request(detail, 404);
+
+  const edited = await request(detail, 200, {
+    method: 'PUT', token: host, body: createBody({ contentRevision: 1, coverUrl: '' })
+  });
+  assert.equal(edited.contentRevision, 2);
+  assert.deepEqual(edited.contentBlocks, contentBlocks);
+  await assert.rejects(runCli('save', file), (error) => error.code === 1 && /HTTP 409/.test(error.stderr));
+  const legacySave = await request(detail, 200, { method: 'PUT', token: host, body: createBody() });
+  assert.equal(legacySave.contentRevision, edited.contentRevision);
+  assert.deepEqual(legacySave.contentBlocks, contentBlocks);
+
+  await request(credentials, 200, { token: host, method: 'DELETE' });
+  await request(editor, 401, { token: second.token });
+  const expired = await issue(host, 200);
+  db.prepare('UPDATE jam_editor_tokens SET expires_at = 0 WHERE jam_id = ?').run(jam.id);
+  await request(editor, 401, { token: expired.token });
+  const final = await issue(host, 200);
+  await publication(request, jam, host, 'submit');
+  await request(editor, 401, { token: final.token });
+  assert.deepEqual((await request(detail, 200, { token: reviewer })).contentBlocks, contentBlocks);
+  await publication(request, jam, reviewer, 'approve');
+  const approved = await request(detail, 200);
+  assert.deepEqual(approved.contentBlocks, contentBlocks);
+  await issue(host, 409);
+  await request(detail, 409, { method: 'PUT', token: host, body: createBody({ contentRevision: 2, contentBlocks: [] }) });
 });
