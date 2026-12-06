@@ -7,6 +7,7 @@
   const mainTabs = new Map([...mainTabBar.querySelectorAll('[data-main-tab]')].map((button) => [button.dataset.mainTab, button]));
   const screenTitle = root.querySelector('.p-navigation h1');
   const screenBody = root.querySelector('.p-screen-body');
+  const proofControl = root.querySelector('#ogj-proof-control');
   const screens = new Map([...root.querySelectorAll('template[data-screen]')]
     .map((template) => [template.dataset.screen, template]));
   const entries = [...home.querySelectorAll('.event-entry')];
@@ -50,6 +51,7 @@
   };
   const organizerDirectory = { campus: '高校游戏制作社', meetup: '独立开发者沙龙' };
   const roleStatusLabels = { unverified: '申请', pending: '待审核', approved: '已开通' };
+  const proofLabels = { 'id-card': '身份证', 'business-license': '营业执照' };
   const partners = {
     actionlink: ['Action&Link', 'sponsor', 'Action&Link 提供体感游戏工具。'],
     kimi: ['Kimi', 'sponsor', '月之暗面研发的 AI 助手。'],
@@ -85,6 +87,7 @@
     const submitted = params.mode === 'submit';
     const experienced = values.organizerExperience === '有';
     const approved = organizerStatus === 'approved';
+    const companyOrganizer = values.organizerSubject === 'company';
     return {
       ...values,
       eventName: event.name, eventIntro: event.intro, eventCity: event.city, eventDate: event.date,
@@ -98,6 +101,8 @@
       accountLabel: signedIn ? '微信演示账号' : '尚未登录 · 演示预览',
       organizerStatusLabel: approved ? '已通过 · 演示' : '待审核 · 演示',
       organizerStatusTitle: approved ? '发起人资格已通过' : '已提交发起人资料',
+      organizerSubjectLabel: companyOrganizer ? '企业' : '个人',
+      organizerProofLabel: companyOrganizer ? '企业营业执照（示例）' : '身份证（示例）',
       firstOrganizerContactNote,
       organizerStatusNote: approved ? organizerNotes.approved : experienced
         ? '平台将核实你提供的往届活动资料。'
@@ -240,6 +245,12 @@
     populateAssignments(view, data.eventAssignments, data.eventSponsorTypes);
     populateRoleOptions(view);
     populateCohostOptions(view);
+    for (const proof of view.querySelectorAll('[data-proof]')) {
+      const name = proofLabels[proof.dataset.proof];
+      proof.append(proofControl.content.cloneNode(true));
+      proof.querySelector('[data-proof-label]').textContent = '上传' + name + '（必填）';
+      proof.querySelector('[data-proof-toggle]').setAttribute('aria-label', '添加' + name + '示例');
+    }
     for (const template of view.querySelectorAll('template[data-record-list]')) {
       for (const record of [...records[template.dataset.recordList].values()].reverse()) {
         const row = template.content.cloneNode(true);
@@ -319,6 +330,15 @@
       }
     }
     if (!form.reportValidity()) return;
+    const missingProofs = [...form.querySelectorAll('[data-proof]:not([data-proof-ready], [hidden] *)')];
+    for (const proof of missingProofs) {
+      proof.dataset.proofError = '';
+      proof.querySelector('[data-proof-status]').textContent = '请添加示例材料后再提交';
+    }
+    if (missingProofs.length) {
+      missingProofs[0].querySelector('[data-proof-toggle]').focus();
+      return;
+    }
     if (submittedProvider) {
       const category = current.params.category;
       const data = new FormData(form);
@@ -353,7 +373,7 @@
         const recordId = current.params.record;
         const fields = current.name === 'create-result' ? records.creation.get(recordId)?.fields : workingCreations.get(recordId);
         for (const field of Object.keys(values)) if (field.startsWith('create')) delete values[field];
-        values.createHost = values.organizerTeam || values.organizerName;
+        values.createHost = values.organizerTeam || (values.organizerSubject === 'company' ? '企业发起人' : '个人发起人');
         Object.assign(values, fields);
       }
       screenBody.replaceChildren(template.content.cloneNode(true));
@@ -477,6 +497,16 @@
     eventCount.textContent = cityFilter.value + '，共 ' + matching.length + ' 场活动';
   });
   root.addEventListener('click', (event) => {
+    const proofButton = event.target.closest('[data-proof-toggle]');
+    if (proofButton) {
+      const proof = proofButton.closest('[data-proof]');
+      const ready = proof.toggleAttribute('data-proof-ready');
+      proof.removeAttribute('data-proof-error');
+      proof.querySelector('[data-proof-status]').textContent = ready ? '已添加示例材料' : '待添加';
+      proofButton.textContent = ready ? '移除示例' : '添加示例';
+      proofButton.setAttribute('aria-label', (ready ? '移除' : '添加') + proofLabels[proof.dataset.proof] + '示例');
+      return;
+    }
     const form = event.target.closest('button[type="submit"]')?.form;
     if (form?.hasAttribute('data-form-go')) {
       // The inline preview allows scripts but blocks native form submission.

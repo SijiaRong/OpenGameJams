@@ -2,7 +2,7 @@
   <div class="p-content org-flow org-login">
     <header class="p-hero">
       <h2>微信登录 / 注册</h2>
-      <p>首次登录会创建账号。用同一个账号报名，也可以按需申请多个办赛身份。</p>
+      <p>首次登录会创建账号，可直接报名做观众或选手。申请办赛或合作身份时再提交实名材料。</p>
     </header>
     <div class="org-login-notes">
       <p class="p-muted">OpenGameJams 是 Action&amp;Link 发起的非营利项目。</p>
@@ -18,11 +18,11 @@
   <div class="p-content org-flow">
     <header class="p-hero">
       <h2>我的身份</h2>
-      <p>同一个账号可申请多个身份。每种身份单独审核，开通后可同时使用。</p>
+      <p>同一个账号可申请多个身份。申请办赛身份需提交实名材料，各身份单独审核。</p>
     </header>
     <section class="p-card">
       <h3>参加活动 <span class="p-tag">普通用户</span></h3>
-      <p class="p-muted">报名时选择当场是观众还是选手。</p>
+      <p class="p-muted">登录即可报名。按场选择观众或选手，免交实名材料。</p>
       <button type="button" class="p-link" data-go="home">浏览活动</button>
     </section>
     <section class="p-card">
@@ -44,12 +44,30 @@
   <form class="p-content org-flow" data-organizer-form data-form-go="organizer-status">
     <header class="p-hero">
       <h2>申请发起人资格</h2>
-      <p>资格通过后，你就可以发起 Game Jam 和申请办赛资源。</p>
+      <p>提交实名材料和办赛资料，审核通过后即可发起 Game Jam。</p>
     </header>
+    <section class="p-card org-fields" aria-label="主体实名认证">
+      <h3>主体实名认证</h3>
+      <fieldset class="org-fieldset">
+        <legend><strong>以什么身份发起？</strong></legend>
+        <div class="org-choices">
+          <label class="org-choice"><input type="radio" name="organizerSubject" value="personal" required>个人</label>
+          <label class="org-choice"><input type="radio" name="organizerSubject" value="company" required>企业</label>
+        </div>
+      </fieldset>
+      <div class="org-fields" data-field="organizerSubject" data-value="personal" hidden>
+        <div data-proof="id-card"></div>
+      </div>
+      <div class="org-fields" data-field="organizerSubject" data-value="company" hidden>
+        <label class="p-field"><span>企业全称（仅审核）</span><input name="organizerLegalName" maxlength="80" required disabled placeholder="与营业执照一致"></label>
+        <div data-proof="business-license"></div>
+      </div>
+      <p class="p-muted">证件仅用于平台审核。体验时请使用示例材料。</p>
+    </section>
     <section class="p-card org-fields" aria-label="发起人资料">
       <h3>发起人资料</h3>
-      <label class="p-field"><span>姓名</span><input name="organizerName" maxlength="40" required placeholder="请用演示姓名体验"></label>
-      <label class="p-field"><span>团队或机构（选填）</span><input name="organizerTeam" maxlength="60" placeholder="个人发起可留空"></label>
+      <label class="p-field"><span>申请人姓名（仅审核）</span><input name="organizerName" maxlength="40" required placeholder="个人填证件姓名，企业填经办人姓名"></label>
+      <label class="p-field"><span>公开主办方名称（选填）</span><input name="organizerTeam" maxlength="60" placeholder="用于活动页，例如：像素工坊"></label>
       <label class="p-field"><span>手机号、邮箱或微信号</span><input name="organizerContact" maxlength="100" required placeholder="任选一项，仅用于审核与联系"></label>
     </section>
     <section class="p-card org-fields" aria-label="办赛经历">
@@ -94,6 +112,8 @@
       <h3>申请记录</h3>
       <dl class="org-info">
         <div><dt>申请人</dt><dd data-bind="organizerName"></dd></div>
+        <div><dt>认证主体</dt><dd data-bind="organizerSubjectLabel"></dd></div>
+        <div><dt>实名材料</dt><dd data-bind="organizerProofLabel"></dd></div>
         <div><dt>审核方式</dt><dd data-bind="organizerReviewMethod"></dd></div>
       </dl>
     </section>
@@ -107,4 +127,12 @@
     <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <i class="p-icon p-icon--small" data-lucide="arrow-right" aria-hidden="true"></i></button>
     <button type="button" class="p-link" data-go="roles">管理我的身份</button>
   </div>
+</template>
+
+<template id="ogj-proof-control">
+  <div>
+    <strong data-proof-label></strong>
+    <p class="p-muted" data-proof-status aria-live="polite">待添加</p>
+  </div>
+  <button type="button" class="p-secondary" data-proof-toggle>添加示例</button>
 </template>

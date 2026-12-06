@@ -77,6 +77,14 @@
 #ogj-prototype .p-secondary { background: #fff8df; border-color: #d6ca9e; }
 #ogj-prototype .p-link { background: none; border: 0; padding-inline: 1px; color: #4a327f; text-decoration: underline; text-underline-offset: 3px; }
 #ogj-prototype .p-field { display: grid; gap: 4px; min-width: 0; color: var(--p-ink); font-size: 12px; font-weight: 760; }
+#ogj-prototype [data-proof] {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px;
+  padding: 8px 9px; border: 1px dashed #ccbce5; border-radius: 8px; background: #f7f1ff;
+}
+#ogj-prototype [data-proof] strong { font-size: 13px; }
+#ogj-prototype [data-proof] .p-secondary { min-height: 44px; }
+#ogj-prototype [data-proof][data-proof-error] { border-color: #a54736; }
+#ogj-prototype [data-proof][data-proof-error] [data-proof-status] { color: #9a3323; }
 #ogj-prototype .p-sponsor-types { padding: 0; border: 0; margin: 0; }
 #ogj-prototype .p-sponsor-options { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
 #ogj-prototype .p-sponsor-options label { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 5px 8px; border: 1px solid #ded2ad; border-radius: 7px; background: #fffdf5; font-size: 12px; font-weight: 740; }
@@ -1250,7 +1258,7 @@
   <div class="p-content org-flow org-login">
     <header class="p-hero">
       <h2>微信登录 / 注册</h2>
-      <p>首次登录会创建账号。用同一个账号报名，也可以按需申请多个办赛身份。</p>
+      <p>首次登录会创建账号，可直接报名做观众或选手。申请办赛或合作身份时再提交实名材料。</p>
     </header>
     <div class="org-login-notes">
       <p class="p-muted">OpenGameJams 是 Action&amp;Link 发起的非营利项目。</p>
@@ -1266,11 +1274,11 @@
   <div class="p-content org-flow">
     <header class="p-hero">
       <h2>我的身份</h2>
-      <p>同一个账号可申请多个身份。每种身份单独审核，开通后可同时使用。</p>
+      <p>同一个账号可申请多个身份。申请办赛身份需提交实名材料，各身份单独审核。</p>
     </header>
     <section class="p-card">
       <h3>参加活动 <span class="p-tag">普通用户</span></h3>
-      <p class="p-muted">报名时选择当场是观众还是选手。</p>
+      <p class="p-muted">登录即可报名。按场选择观众或选手，免交实名材料。</p>
       <button type="button" class="p-link" data-go="home">浏览活动</button>
     </section>
     <section class="p-card">
@@ -1292,12 +1300,30 @@
   <form class="p-content org-flow" data-organizer-form data-form-go="organizer-status">
     <header class="p-hero">
       <h2>申请发起人资格</h2>
-      <p>资格通过后，你就可以发起 Game Jam 和申请办赛资源。</p>
+      <p>提交实名材料和办赛资料，审核通过后即可发起 Game Jam。</p>
     </header>
+    <section class="p-card org-fields" aria-label="主体实名认证">
+      <h3>主体实名认证</h3>
+      <fieldset class="org-fieldset">
+        <legend><strong>以什么身份发起？</strong></legend>
+        <div class="org-choices">
+          <label class="org-choice"><input type="radio" name="organizerSubject" value="personal" required>个人</label>
+          <label class="org-choice"><input type="radio" name="organizerSubject" value="company" required>企业</label>
+        </div>
+      </fieldset>
+      <div class="org-fields" data-field="organizerSubject" data-value="personal" hidden>
+        <div data-proof="id-card"></div>
+      </div>
+      <div class="org-fields" data-field="organizerSubject" data-value="company" hidden>
+        <label class="p-field"><span>企业全称（仅审核）</span><input name="organizerLegalName" maxlength="80" required disabled placeholder="与营业执照一致"></label>
+        <div data-proof="business-license"></div>
+      </div>
+      <p class="p-muted">证件仅用于平台审核。体验时请使用示例材料。</p>
+    </section>
     <section class="p-card org-fields" aria-label="发起人资料">
       <h3>发起人资料</h3>
-      <label class="p-field"><span>姓名</span><input name="organizerName" maxlength="40" required placeholder="请用演示姓名体验"></label>
-      <label class="p-field"><span>团队或机构（选填）</span><input name="organizerTeam" maxlength="60" placeholder="个人发起可留空"></label>
+      <label class="p-field"><span>申请人姓名（仅审核）</span><input name="organizerName" maxlength="40" required placeholder="个人填证件姓名，企业填经办人姓名"></label>
+      <label class="p-field"><span>公开主办方名称（选填）</span><input name="organizerTeam" maxlength="60" placeholder="用于活动页，例如：像素工坊"></label>
       <label class="p-field"><span>手机号、邮箱或微信号</span><input name="organizerContact" maxlength="100" required placeholder="任选一项，仅用于审核与联系"></label>
     </section>
     <section class="p-card org-fields" aria-label="办赛经历">
@@ -1342,6 +1368,8 @@
       <h3>申请记录</h3>
       <dl class="org-info">
         <div><dt>申请人</dt><dd data-bind="organizerName"></dd></div>
+        <div><dt>认证主体</dt><dd data-bind="organizerSubjectLabel"></dd></div>
+        <div><dt>实名材料</dt><dd data-bind="organizerProofLabel"></dd></div>
         <div><dt>审核方式</dt><dd data-bind="organizerReviewMethod"></dd></div>
       </dl>
     </section>
@@ -1355,6 +1383,14 @@
     <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <i class="p-icon p-icon--small" data-lucide="arrow-right" aria-hidden="true"></i></button>
     <button type="button" class="p-link" data-go="roles">管理我的身份</button>
   </div>
+</template>
+
+<template id="ogj-proof-control">
+  <div>
+    <strong data-proof-label></strong>
+    <p class="p-muted" data-proof-status aria-live="polite">待添加</p>
+  </div>
+  <button type="button" class="p-secondary" data-proof-toggle>添加示例</button>
 </template>
 
 <style>
@@ -1599,7 +1635,7 @@
   <div class="p-content provider-flow">
     <section class="p-hero provider-hero">
       <h2>我能提供资源</h2>
-      <p>用同一个账号申请你能提供的资源。每类通过审核后，活动主办方都可以联系你。</p>
+      <p>用同一个账号申请不同的合作身份。提交企业营业执照并通过审核后，活动主办方就可以联系你。</p>
     </section>
   </div>
   <div class="p-screen-actions provider-flow">
@@ -1628,9 +1664,15 @@
     <section class="p-hero provider-hero">
       <span class="p-tag" data-bind="categoryLabel">场地</span>
       <h2>合作方入驻</h2>
-      <p>填写一份合作资料，确认公开范围后提交审核。</p>
+      <p>完成企业实名认证，再提交合作资料和公开范围。</p>
     </section>
     <form class="provider-form" data-form-go="provider-result">
+      <section class="p-card provider-fields" aria-label="企业实名认证">
+        <h3>企业实名认证</h3>
+        <label class="p-field"><span>企业全称（仅审核）</span><input name="providerLegalName" maxlength="80" required placeholder="与营业执照一致"></label>
+        <div data-proof="business-license"></div>
+        <p class="p-muted">证件仅用于平台审核。体验时请使用示例材料。</p>
+      </section>
       <section class="p-card provider-fields" data-if-category="sponsor" aria-label="赞助信息">
         <h3>赞助信息</h3>
         <fieldset class="provider-support-types" data-required-choice>
@@ -1666,7 +1708,7 @@
       <section class="p-card provider-fields" aria-label="基本信息">
         <h3>基本信息</h3>
         <label class="p-field">
-          <span>合作方名称</span>
+          <span>公开合作方名称</span>
           <input name="providerName" required maxlength="60" placeholder="品牌、机构或空间名称">
         </label>
         <label class="p-field">
@@ -1713,7 +1755,7 @@
           <input name="providerConsent" type="checkbox" value="同意" required>
           <span>同意审核通过后展示合作方名称和资源资料。公开 Logo 前单独确认授权。</span>
         </label>
-        <p class="p-muted">联系方式仅供平台审核和对接时使用。</p>
+        <p class="p-muted">营业执照仅用于平台审核，联系方式仅用于审核和对接。</p>
       </section>
       <button type="submit" class="p-primary">提交入驻申请</button>
     </form>
@@ -1733,6 +1775,7 @@
         <div><dt>资源类型</dt><dd data-bind="categoryLabel">场地</dd></div>
         <div data-field="providerSponsorTypes" hidden><dt>赞助方式</dt><dd data-bind="providerSponsorTypes"></dd></div>
         <div><dt>状态</dt><dd data-bind="providerStatusLabel">待审核</dd></div>
+        <div><dt>实名材料</dt><dd>企业营业执照（示例）</dd></div>
       </dl>
       <p class="p-muted">审核通过并确认公开范围后，资料可在资源目录中展示。</p>
     </section>
@@ -1758,6 +1801,7 @@
   const mainTabs = new Map([...mainTabBar.querySelectorAll('[data-main-tab]')].map((button) => [button.dataset.mainTab, button]));
   const screenTitle = root.querySelector('.p-navigation h1');
   const screenBody = root.querySelector('.p-screen-body');
+  const proofControl = root.querySelector('#ogj-proof-control');
   const screens = new Map([...root.querySelectorAll('template[data-screen]')]
     .map((template) => [template.dataset.screen, template]));
   const entries = [...home.querySelectorAll('.event-entry')];
@@ -1801,6 +1845,7 @@
   };
   const organizerDirectory = { campus: '高校游戏制作社', meetup: '独立开发者沙龙' };
   const roleStatusLabels = { unverified: '申请', pending: '待审核', approved: '已开通' };
+  const proofLabels = { 'id-card': '身份证', 'business-license': '营业执照' };
   const partners = {
     actionlink: ['Action&Link', 'sponsor', 'Action&Link 提供体感游戏工具。'],
     kimi: ['Kimi', 'sponsor', '月之暗面研发的 AI 助手。'],
@@ -1836,6 +1881,7 @@
     const submitted = params.mode === 'submit';
     const experienced = values.organizerExperience === '有';
     const approved = organizerStatus === 'approved';
+    const companyOrganizer = values.organizerSubject === 'company';
     return {
       ...values,
       eventName: event.name, eventIntro: event.intro, eventCity: event.city, eventDate: event.date,
@@ -1849,6 +1895,8 @@
       accountLabel: signedIn ? '微信演示账号' : '尚未登录 · 演示预览',
       organizerStatusLabel: approved ? '已通过 · 演示' : '待审核 · 演示',
       organizerStatusTitle: approved ? '发起人资格已通过' : '已提交发起人资料',
+      organizerSubjectLabel: companyOrganizer ? '企业' : '个人',
+      organizerProofLabel: companyOrganizer ? '企业营业执照（示例）' : '身份证（示例）',
       firstOrganizerContactNote,
       organizerStatusNote: approved ? organizerNotes.approved : experienced
         ? '平台将核实你提供的往届活动资料。'
@@ -1991,6 +2039,12 @@
     populateAssignments(view, data.eventAssignments, data.eventSponsorTypes);
     populateRoleOptions(view);
     populateCohostOptions(view);
+    for (const proof of view.querySelectorAll('[data-proof]')) {
+      const name = proofLabels[proof.dataset.proof];
+      proof.append(proofControl.content.cloneNode(true));
+      proof.querySelector('[data-proof-label]').textContent = '上传' + name + '（必填）';
+      proof.querySelector('[data-proof-toggle]').setAttribute('aria-label', '添加' + name + '示例');
+    }
     for (const template of view.querySelectorAll('template[data-record-list]')) {
       for (const record of [...records[template.dataset.recordList].values()].reverse()) {
         const row = template.content.cloneNode(true);
@@ -2070,6 +2124,15 @@
       }
     }
     if (!form.reportValidity()) return;
+    const missingProofs = [...form.querySelectorAll('[data-proof]:not([data-proof-ready], [hidden] *)')];
+    for (const proof of missingProofs) {
+      proof.dataset.proofError = '';
+      proof.querySelector('[data-proof-status]').textContent = '请添加示例材料后再提交';
+    }
+    if (missingProofs.length) {
+      missingProofs[0].querySelector('[data-proof-toggle]').focus();
+      return;
+    }
     if (submittedProvider) {
       const category = current.params.category;
       const data = new FormData(form);
@@ -2104,7 +2167,7 @@
         const recordId = current.params.record;
         const fields = current.name === 'create-result' ? records.creation.get(recordId)?.fields : workingCreations.get(recordId);
         for (const field of Object.keys(values)) if (field.startsWith('create')) delete values[field];
-        values.createHost = values.organizerTeam || values.organizerName;
+        values.createHost = values.organizerTeam || (values.organizerSubject === 'company' ? '企业发起人' : '个人发起人');
         Object.assign(values, fields);
       }
       screenBody.replaceChildren(template.content.cloneNode(true));
@@ -2228,6 +2291,16 @@
     eventCount.textContent = cityFilter.value + '，共 ' + matching.length + ' 场活动';
   });
   root.addEventListener('click', (event) => {
+    const proofButton = event.target.closest('[data-proof-toggle]');
+    if (proofButton) {
+      const proof = proofButton.closest('[data-proof]');
+      const ready = proof.toggleAttribute('data-proof-ready');
+      proof.removeAttribute('data-proof-error');
+      proof.querySelector('[data-proof-status]').textContent = ready ? '已添加示例材料' : '待添加';
+      proofButton.textContent = ready ? '移除示例' : '添加示例';
+      proofButton.setAttribute('aria-label', (ready ? '移除' : '添加') + proofLabels[proof.dataset.proof] + '示例');
+      return;
+    }
     const form = event.target.closest('button[type="submit"]')?.form;
     if (form?.hasAttribute('data-form-go')) {
       // The inline preview allows scripts but blocks native form submission.
