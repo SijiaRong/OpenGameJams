@@ -30,6 +30,9 @@
 #ogj-prototype .p-tag { width: fit-content; font-size: 10px; font-weight: 770; line-height: 1.35; padding: 4px 7px; border-radius: 12px; color: #5e430b; background: #fff0b7; }
 #ogj-prototype .p-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
 #ogj-prototype .p-list { display: grid; gap: 8px; min-width: 0; }
+#ogj-prototype .p-credit { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 7px; font-weight: 750; overflow-wrap: anywhere; }
+#ogj-prototype .p-credit-logo { display: grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; overflow: hidden; border-radius: 7px; background: #fff; color: var(--p-purple); font-size: 14px; font-weight: 800; line-height: 1; }
+#ogj-prototype .p-credit-logo img { display: block; width: 84%; height: 84%; object-fit: contain; }
 #ogj-prototype .p-steps { margin: 0; padding-left: 19px; display: grid; gap: 7px; }
 #ogj-prototype button, #ogj-prototype input, #ogj-prototype select, #ogj-prototype textarea { font: inherit; color: inherit; }
 #ogj-prototype button { cursor: inherit; }

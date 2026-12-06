@@ -34,6 +34,9 @@
 #ogj-prototype .p-tag { width: fit-content; font-size: 10px; font-weight: 770; line-height: 1.35; padding: 4px 7px; border-radius: 12px; color: #5e430b; background: #fff0b7; }
 #ogj-prototype .p-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
 #ogj-prototype .p-list { display: grid; gap: 8px; min-width: 0; }
+#ogj-prototype .p-credit { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 7px; font-weight: 750; overflow-wrap: anywhere; }
+#ogj-prototype .p-credit-logo { display: grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; overflow: hidden; border-radius: 7px; background: #fff; color: var(--p-purple); font-size: 14px; font-weight: 800; line-height: 1; }
+#ogj-prototype .p-credit-logo img { display: block; width: 84%; height: 84%; object-fit: contain; }
 #ogj-prototype .p-steps { margin: 0; padding-left: 19px; display: grid; gap: 7px; }
 #ogj-prototype button, #ogj-prototype input, #ogj-prototype select, #ogj-prototype textarea { font: inherit; color: inherit; }
 #ogj-prototype button { cursor: inherit; }
@@ -248,13 +251,13 @@
               <p>用 48 小时组队做一款小游戏，周日现场试玩。</p>
               <dl class="event-credits">
                 <div>
-                  <dt>主办方</dt><dd class="host-credit"><span>上海独立游戏社</span>
+                  <dt>主办方</dt><dd class="host-credit"><span class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventHost" hidden></span><span>上海独立游戏社</span></span>
                     <button type="button" class="organizer-rating" aria-label="上海独立游戏社，组织者示例评级 4 星" data-go="rating" data-params="event=shanghai">
                       <span class="rating-chip" aria-hidden="true"><span class="rating-laurel"><i></i><i></i><i></i><i></i></span><span class="rating-stars"><span class="rating-star"></span><span class="rating-star"></span><span class="rating-star"></span><span class="rating-star"></span></span><span class="rating-laurel rating-laurel--end"><i></i><i></i><i></i><i></i></span></span>
                     </button>
                   </dd>
                 </div>
-                <div><dt>赞助方</dt><dd>Action&amp;Link</dd></div>
+                <div><dt>赞助方</dt><dd><span class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventSponsor" hidden></span><span>Action&amp;Link</span></span></dd></div>
               </dl>
               <div class="event-actions">
                 <button type="button" data-go="signup" data-params="event=shanghai">报名 <span aria-hidden="true">→</span></button>
@@ -272,13 +275,13 @@
               <p>围绕同一个主题做可试玩的原型，新手也可以组队。</p>
               <dl class="event-credits">
                 <div>
-                  <dt>主办方</dt><dd class="host-credit"><span>深圳开发者社区</span>
+                  <dt>主办方</dt><dd class="host-credit"><span class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventHost" hidden></span><span>深圳开发者社区</span></span>
                     <button type="button" class="organizer-rating" aria-label="深圳开发者社区，组织者示例评级 0 星" data-go="rating" data-params="event=shenzhen">
                       <span class="rating-chip rating-chip--new" aria-hidden="true">0 星</span>
                     </button>
                   </dd>
                 </div>
-                <div><dt>赞助方</dt><dd>招募中</dd></div>
+                <div><dt>赞助方</dt><dd><span class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventSponsor" hidden></span><span>招募中</span></span></dd></div>
               </dl>
               <div class="event-actions">
                 <button type="button" data-go="signup" data-params="event=shenzhen">报名 <span aria-hidden="true">→</span></button>
@@ -296,13 +299,13 @@
               <p>用一个周末做出有冬日主题的游戏，最后一起试玩。</p>
               <dl class="event-credits">
                 <div>
-                  <dt>主办方</dt><dd class="host-credit"><span>北京高校游戏社</span>
+                  <dt>主办方</dt><dd class="host-credit"><span class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventHost" hidden></span><span>北京高校游戏社</span></span>
                     <button type="button" class="organizer-rating" aria-label="北京高校游戏社，组织者示例评级 5 星" data-go="rating" data-params="event=beijing">
                       <span class="rating-chip" aria-hidden="true"><span class="rating-laurel"><i></i><i></i><i></i><i></i></span><span class="rating-stars"><span class="rating-star"></span><span class="rating-star"></span><span class="rating-star"></span><span class="rating-star"></span><span class="rating-star"></span></span><span class="rating-laurel rating-laurel--end"><i></i><i></i><i></i><i></i></span></span>
                     </button>
                   </dd>
                 </div>
-                <div><dt>赞助方</dt><dd>招募中</dd></div>
+                <div><dt>赞助方</dt><dd><span class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventSponsor" hidden></span><span>招募中</span></span></dd></div>
               </dl>
               <div class="event-actions">
                 <button type="button" data-go="signup" data-params="event=beijing">报名 <span aria-hidden="true">→</span></button>
@@ -628,8 +631,8 @@
     <section class="p-card">
       <h3 class="event-section-title">主办与合作</h3>
       <dl class="event-people">
-        <div><dt>主办方</dt><dd data-bind="eventHost">上海独立游戏社</dd></div>
-        <div><dt>赞助方</dt><dd data-bind="eventSponsor">Action&amp;Link</dd></div>
+        <div><dt>主办方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventHost" hidden></span><span data-bind="eventHost">上海独立游戏社</span></dd></div>
+        <div><dt>赞助方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventSponsor" hidden></span><span data-bind="eventSponsor" data-fallback="招募中">Action&amp;Link</span></dd></div>
       </dl>
       <button class="p-link event-rating-link" type="button" data-go="rating">查看组织者星级 <span aria-hidden="true">›</span></button>
     </section>
@@ -706,7 +709,7 @@
   <div class="p-content event-flow">
     <section class="p-hero">
       <span class="event-rating-number" data-rating-stars aria-label="组织者星级"><span data-bind="eventScore">4</span> 星</span>
-      <h2 class="event-title" data-bind="eventHost">上海独立游戏社</h2>
+      <h2 class="event-title p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventHost" hidden></span><span data-bind="eventHost">上海独立游戏社</span></h2>
       <p class="event-intro"><span data-bind="eventCity">上海</span> · 组织者星级预览</p>
     </section>
     <section class="p-card">
@@ -866,7 +869,7 @@
       <p data-bind="createIntro"></p>
       <p class="org-multiline" data-bind="createDescription"></p>
       <dl class="org-info">
-        <div><dt>主办方</dt><dd data-bind="createHost"></dd></div>
+        <div><dt>主办方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="createHost" hidden></span><span data-bind="createHost"></span></dd></div>
         <div><dt>活动形式</dt><dd data-bind="createFormat"></dd></div>
         <div data-field="createFormat" data-value="线下|线上与线下" hidden><dt>城市与场地</dt><dd><span data-bind="createCity"></span> · <span data-bind="createVenue" data-fallback="场地待确认"></span></dd></div>
         <div data-field="createFormat" data-value="线上|线上与线下" hidden><dt>线上参与</dt><dd data-bind="createOnline" data-fallback="方式待确认"></dd></div>
@@ -1427,17 +1430,17 @@
   const events = {
     shanghai: {
       name: '周末 Game Jam', intro: '用 48 小时组队做一款小游戏，周日现场试玩。', city: '上海',
-      date: '12 月 19 日–20 日', host: '上海独立游戏社', sponsor: 'Action&Link', score: '4',
+      date: '12 月 19 日–20 日', host: '上海独立游戏社', sponsor: 'Action&Link', sponsorLogo: 'actionlink', score: '4',
       schedule: '12 月 19 日 09:30 签到与揭题\n12 月 19 日 11:00 组队创作\n12 月 20 日 15:00 作品展示与试玩'
     },
     shenzhen: {
       name: '深圳独立游戏 Jam', intro: '围绕同一个主题做可试玩的原型，新手也可以组队。', city: '深圳',
-      date: '12 月 20 日', host: '深圳开发者社区', sponsor: '招募中', score: '0',
+      date: '12 月 20 日', host: '深圳开发者社区', score: '0',
       schedule: '09:30 签到与揭题\n10:30 自由组队\n16:00 原型试玩'
     },
     beijing: {
       name: '冬日创作 Jam', intro: '用一个周末做出有冬日主题的游戏，最后一起试玩。', city: '北京',
-      date: '12 月 26 日–27 日', host: '北京高校游戏社', sponsor: '招募中', score: '5',
+      date: '12 月 26 日–27 日', host: '北京高校游戏社', score: '5',
       schedule: '12 月 26 日 10:00 开场与组队\n12 月 26 日 12:00 开发\n12 月 27 日 15:00 作品演示'
     }
   };
@@ -1475,7 +1478,8 @@
     return {
       ...values,
       eventName: event.name, eventIntro: event.intro, eventCity: event.city, eventDate: event.date,
-      eventHost: event.host, eventSponsor: event.sponsor, eventScore: event.score, eventSchedule: event.schedule,
+      eventHost: event.host, eventSponsor: event.sponsor, eventSponsorLogo: event.sponsorLogo,
+      eventScore: event.score, eventSchedule: event.schedule,
       partnerName: partner[0], partnerCategory: categories[partner[1]], partnerDescription: partner[2],
       categoryLabel: categories[category],
       roleLabel: params.role === 'audience' ? '观众' : '选手',
@@ -1509,6 +1513,24 @@
     }
   }
 
+  function populateCreditLogos(view, data) {
+    for (const tile of view.querySelectorAll('[data-credit-logo]')) {
+      const label = tile.dataset.creditLogo;
+      const name = data[label];
+      if (!name) continue;
+      const source = logos.get(data[label + 'Logo']);
+      if (source) {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.src = source;
+        tile.append(image);
+      } else {
+        tile.textContent = [...name][0].toUpperCase();
+      }
+      tile.hidden = false;
+    }
+  }
+
   function populate(view, params) {
     const data = bindings(params);
     for (const element of view.querySelectorAll('[data-if-category], [data-if-role], [data-if-mode]')) {
@@ -1522,6 +1544,7 @@
     for (const element of view.querySelectorAll('[data-bind]')) {
       element.textContent = data[element.dataset.bind] || element.dataset.fallback || '—';
     }
+    populateCreditLogos(view, data);
     for (const template of view.querySelectorAll('template[data-record-list]')) {
       for (const record of [...records[template.dataset.recordList].values()].reverse()) {
         const row = template.content.cloneNode(true);
@@ -1682,6 +1705,11 @@
       entry.querySelector('[data-event-toggle]').setAttribute('aria-expanded', String(selected));
       entry.querySelector('.event-detail').hidden = !selected;
     }
+  }
+
+  for (const entry of entries) {
+    const event = new URLSearchParams(entry.querySelector('[data-go="event"]').dataset.params).get('event');
+    populateCreditLogos(entry, bindings({ event }));
   }
 
   cityFilter.addEventListener('change', () => {

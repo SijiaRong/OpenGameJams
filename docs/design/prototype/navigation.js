@@ -16,17 +16,17 @@
   const events = {
     shanghai: {
       name: '周末 Game Jam', intro: '用 48 小时组队做一款小游戏，周日现场试玩。', city: '上海',
-      date: '12 月 19 日–20 日', host: '上海独立游戏社', sponsor: 'Action&Link', score: '4',
+      date: '12 月 19 日–20 日', host: '上海独立游戏社', sponsor: 'Action&Link', sponsorLogo: 'actionlink', score: '4',
       schedule: '12 月 19 日 09:30 签到与揭题\n12 月 19 日 11:00 组队创作\n12 月 20 日 15:00 作品展示与试玩'
     },
     shenzhen: {
       name: '深圳独立游戏 Jam', intro: '围绕同一个主题做可试玩的原型，新手也可以组队。', city: '深圳',
-      date: '12 月 20 日', host: '深圳开发者社区', sponsor: '招募中', score: '0',
+      date: '12 月 20 日', host: '深圳开发者社区', score: '0',
       schedule: '09:30 签到与揭题\n10:30 自由组队\n16:00 原型试玩'
     },
     beijing: {
       name: '冬日创作 Jam', intro: '用一个周末做出有冬日主题的游戏，最后一起试玩。', city: '北京',
-      date: '12 月 26 日–27 日', host: '北京高校游戏社', sponsor: '招募中', score: '5',
+      date: '12 月 26 日–27 日', host: '北京高校游戏社', score: '5',
       schedule: '12 月 26 日 10:00 开场与组队\n12 月 26 日 12:00 开发\n12 月 27 日 15:00 作品演示'
     }
   };
@@ -64,7 +64,8 @@
     return {
       ...values,
       eventName: event.name, eventIntro: event.intro, eventCity: event.city, eventDate: event.date,
-      eventHost: event.host, eventSponsor: event.sponsor, eventScore: event.score, eventSchedule: event.schedule,
+      eventHost: event.host, eventSponsor: event.sponsor, eventSponsorLogo: event.sponsorLogo,
+      eventScore: event.score, eventSchedule: event.schedule,
       partnerName: partner[0], partnerCategory: categories[partner[1]], partnerDescription: partner[2],
       categoryLabel: categories[category],
       roleLabel: params.role === 'audience' ? '观众' : '选手',
@@ -98,6 +99,24 @@
     }
   }
 
+  function populateCreditLogos(view, data) {
+    for (const tile of view.querySelectorAll('[data-credit-logo]')) {
+      const label = tile.dataset.creditLogo;
+      const name = data[label];
+      if (!name) continue;
+      const source = logos.get(data[label + 'Logo']);
+      if (source) {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.src = source;
+        tile.append(image);
+      } else {
+        tile.textContent = [...name][0].toUpperCase();
+      }
+      tile.hidden = false;
+    }
+  }
+
   function populate(view, params) {
     const data = bindings(params);
     for (const element of view.querySelectorAll('[data-if-category], [data-if-role], [data-if-mode]')) {
@@ -111,6 +130,7 @@
     for (const element of view.querySelectorAll('[data-bind]')) {
       element.textContent = data[element.dataset.bind] || element.dataset.fallback || '—';
     }
+    populateCreditLogos(view, data);
     for (const template of view.querySelectorAll('template[data-record-list]')) {
       for (const record of [...records[template.dataset.recordList].values()].reverse()) {
         const row = template.content.cloneNode(true);
@@ -271,6 +291,11 @@
       entry.querySelector('[data-event-toggle]').setAttribute('aria-expanded', String(selected));
       entry.querySelector('.event-detail').hidden = !selected;
     }
+  }
+
+  for (const entry of entries) {
+    const event = new URLSearchParams(entry.querySelector('[data-go="event"]').dataset.params).get('event');
+    populateCreditLogos(entry, bindings({ event }));
   }
 
   cityFilter.addEventListener('change', () => {

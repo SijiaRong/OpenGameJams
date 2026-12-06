@@ -270,8 +270,8 @@
     <section class="p-card">
       <h3 class="event-section-title">主办与合作</h3>
       <dl class="event-people">
-        <div><dt>主办方</dt><dd data-bind="eventHost">上海独立游戏社</dd></div>
-        <div><dt>赞助方</dt><dd data-bind="eventSponsor">Action&amp;Link</dd></div>
+        <div><dt>主办方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventHost" hidden></span><span data-bind="eventHost">上海独立游戏社</span></dd></div>
+        <div><dt>赞助方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventSponsor" hidden></span><span data-bind="eventSponsor" data-fallback="招募中">Action&amp;Link</span></dd></div>
       </dl>
       <button class="p-link event-rating-link" type="button" data-go="rating">查看组织者星级 <span aria-hidden="true">›</span></button>
     </section>
@@ -348,7 +348,7 @@
   <div class="p-content event-flow">
     <section class="p-hero">
       <span class="event-rating-number" data-rating-stars aria-label="组织者星级"><span data-bind="eventScore">4</span> 星</span>
-      <h2 class="event-title" data-bind="eventHost">上海独立游戏社</h2>
+      <h2 class="event-title p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventHost" hidden></span><span data-bind="eventHost">上海独立游戏社</span></h2>
       <p class="event-intro"><span data-bind="eventCity">上海</span> · 组织者星级预览</p>
     </section>
     <section class="p-card">

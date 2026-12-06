@@ -53,6 +53,15 @@ def homepage():
         snippet = to_route(snippet, 'aria-controls="ogj-' + code + '-signup"', "signup", "event=" + code)
         snippet = to_route(snippet, 'aria-controls="ogj-' + code + '-info"', "event", "event=" + code)
         snippet = to_route(snippet, 'aria-controls="ogj-' + code + '-rating"', "rating", "event=" + code)
+        for label, pattern in [
+            ("eventHost", r'(<dd class="host-credit">)<span>([^<]+)</span>'),
+            ("eventSponsor", r'(<dt>赞助方</dt><dd>)([^<]+)'),
+        ]:
+            replacement = (r'\1<span class="p-credit"><span class="p-credit-logo" aria-hidden="true" '
+                           f'data-credit-logo="{label}" hidden></span><span>' r'\2</span></span>')
+            snippet, count = re.subn(pattern, replacement, snippet)
+            if count != 1:
+                raise ValueError(f"Expected one {label} for {city}, found {count}")
         markup = markup[:start] + snippet + markup[end:]
     return markup
 

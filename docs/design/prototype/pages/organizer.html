@@ -143,7 +143,7 @@
       <p data-bind="createIntro"></p>
       <p class="org-multiline" data-bind="createDescription"></p>
       <dl class="org-info">
-        <div><dt>主办方</dt><dd data-bind="createHost"></dd></div>
+        <div><dt>主办方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="createHost" hidden></span><span data-bind="createHost"></span></dd></div>
         <div><dt>活动形式</dt><dd data-bind="createFormat"></dd></div>
         <div data-field="createFormat" data-value="线下|线上与线下" hidden><dt>城市与场地</dt><dd><span data-bind="createCity"></span> · <span data-bind="createVenue" data-fallback="场地待确认"></span></dd></div>
         <div data-field="createFormat" data-value="线上|线上与线下" hidden><dt>线上参与</dt><dd data-bind="createOnline" data-fallback="方式待确认"></dd></div>
