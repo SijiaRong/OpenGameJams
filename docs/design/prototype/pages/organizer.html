@@ -268,19 +268,14 @@
   <div class="p-content org-flow">
     <header class="p-hero org-account">
       <span class="p-icon-tile p-icon-tile--large p-icon-tile--amber" aria-hidden="true"><i class="p-icon" data-lucide="user-round"></i></span>
-      <div><h2>我的</h2><p data-bind="accountLabel"></p></div>
+      <div><h2>我的</h2><p>微信演示账号</p></div>
     </header>
-    <section class="p-card" data-field="accountState" data-value="signed-out" hidden>
-      <h3>微信账号</h3>
-      <p class="p-muted">登录后可查看报名和发起活动的记录，也可以申请办赛身份。</p>
-      <button type="button" class="p-primary" data-go="login" data-params="next=account">微信登录 / 注册</button>
-    </section>
-    <section class="p-card" data-field="accountState" data-value="signed-in" hidden>
+    <section class="p-card">
       <h3>我的身份</h3>
       <p class="p-muted">同一账号可申请活动组织者、赞助方及合作身份。</p>
       <button type="button" class="p-secondary" data-go="roles">管理我的身份</button>
     </section>
-    <section class="p-card" data-field="accountState" data-value="signed-in" hidden>
+    <section class="p-card">
       <h3>我发起的</h3>
       <div class="org-account-list">
         <template data-record-list="creation">
@@ -289,7 +284,7 @@
         <button type="button" data-go="create"><strong>发起新活动</strong><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i></button>
       </div>
     </section>
-    <section class="p-card" data-field="accountState" data-value="signed-in" hidden>
+    <section class="p-card">
       <h3>我的报名</h3>
       <div class="org-account-list">
         <template data-record-list="signup">
@@ -300,7 +295,7 @@
         </button>
       </div>
     </section>
-    <section class="p-card" data-field="accountState" data-value="signed-in" hidden>
+    <section class="p-card">
       <h3>我的办赛资源</h3>
       <div class="org-account-list">
         <template data-record-list="provider">

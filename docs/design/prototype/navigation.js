@@ -105,9 +105,7 @@
       partnerName: partner[0], partnerCategory: categories[category], partnerDescription: partner[2],
       categoryLabel: categories[category],
       roleLabel: params.role === 'audience' ? '观众' : '选手',
-      accountState: signedIn ? 'signed-in' : 'signed-out',
       organizerStatus,
-      accountLabel: signedIn ? '微信演示账号' : '尚未登录 · 演示预览',
       organizerStatusLabel: approved ? '已通过 · 演示' : '待审核 · 演示',
       organizerStatusTitle: approved ? '发起人资格已通过' : '已提交发起人资料',
       organizerSubjectLabel: companyOrganizer ? '企业' : '个人',
@@ -377,7 +375,7 @@
       if (name === current.name) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
-    const template = screens.get(current.name);
+    const template = screens.get(current.name === 'account' && !signedIn ? 'login' : current.name);
     screenTitle.textContent = isHome ? 'OpenGameJams' : template.dataset.title;
     if (!isHome) {
       if (current.name.startsWith('create')) {
@@ -541,7 +539,8 @@
       render(current.scrollTop);
     } else if (element.dataset.accountAction === 'login') {
       signedIn = true;
-      navigate(current.params.next || 'roles', '', true);
+      if (current.name === 'account') render();
+      else navigate(current.params.next || 'roles', '', true);
     } else if (element.dataset.accountAction === 'approve-provider') {
       records.provider.get(current.params.category).status = 'approved';
       render();
