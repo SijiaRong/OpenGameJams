@@ -87,6 +87,7 @@ def assemble():
 {homepage()}
         <div class="p-screen-body" hidden></div>
       </div>
+      <div class="p-safe-area" aria-hidden="true"></div>
     </article>
   </div>"""
     fragment = f'<style>{theme}</style>\n<div id="ogj-prototype">\n{shell}\n{pages}\n</div>\n<script>{nav}</script>\n'
