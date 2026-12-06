@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="card" wx:if="{{loading}}">正在加载…</view>
+  <view class="card error" wx:elif="{{blocked}}">{{error}}</view>
+  <view class="card" wx:else>
+    <view class="label">活动名称</view>
+    <input data-field="title" value="{{title}}" maxlength="60" bindinput="change" placeholder="如 城市周末 Game Jam" />
+    <view class="label">活动介绍</view>
+    <textarea data-field="description" value="{{description}}" maxlength="2000" bindinput="change" placeholder="填写主题、流程、规则或参赛准备事项" />
+    <view class="label">场地地址或线上入口</view>
+    <input data-field="venue" value="{{venue}}" maxlength="300" bindinput="change" placeholder="填写详细地址或线上入口" />
+    <view class="label">开始时间（北京时间）</view>
+    <view class="row">
+      <picker mode="date" value="{{startDate}}" data-field="startDate" bindchange="change"><view class="picker">{{startDate || '选择日期'}}</view></picker>
+      <picker mode="time" value="{{startTime}}" data-field="startTime" bindchange="change"><view class="picker">{{startTime || '选择时间'}}</view></picker>
+    </view>
+    <view class="label">结束时间（北京时间）</view>
+    <view class="row">
+      <picker mode="date" value="{{endDate}}" data-field="endDate" bindchange="change"><view class="picker">{{endDate || '选择日期'}}</view></picker>
+      <picker mode="time" value="{{endTime}}" data-field="endTime" bindchange="change"><view class="picker">{{endTime || '选择时间'}}</view></picker>
+    </view>
+    <view class="muted">发布后，访客可以查看活动详情。报名在活动开始时截止。</view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <button class="action" bindtap="save" disabled="{{saving}}">{{id ? '保存修改' : '发布活动'}}</button>
+  </view>
+</view>

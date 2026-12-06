@@ -1,0 +1,11 @@
+{
+  "name": "open-game-jams",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env apps/api/index.mjs",
+    "demo": "node apps/api/index.mjs --demo",
+    "test": "node --test apps/api/*.test.mjs"
+  }
+}

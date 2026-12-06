@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/jam/index",
+    "pages/account/index",
+    "pages/edit/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "Game Jam",
+    "navigationBarBackgroundColor": "#172333",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f4f6fa"
+  }
+}

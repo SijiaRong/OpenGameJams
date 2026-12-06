@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="cover">
+    <view class="title">Game Jam 活动</view>
+    <view class="muted">找一场 Jam，和伙伴一起做游戏。</view>
+  </view>
+  <view class="row">
+    <button class="action" bindtap="createJam">发起活动</button>
+    <button class="secondary" bindtap="openAccount">我的</button>
+  </view>
+  <view class="card" wx:if="{{loading}}">正在加载活动…</view>
+  <view class="card" wx:elif="{{error}}">
+    <view class="error">{{error}}</view>
+    <button class="secondary" bindtap="load">重试</button>
+  </view>
+  <view class="card muted" wx:elif="{{!jams.length}}">这里还没有活动。发起第一场 Game Jam 吧。</view>
+  <block wx:else>
+    <navigator class="card stack" wx:for="{{jams}}" wx:key="id" url="/pages/jam/index?id={{item.id}}">
+      <view class="status">{{item.status}}</view>
+      <view class="heading">{{item.title}}</view>
+      <view class="muted">{{item.schedule}}（北京时间）</view>
+      <view class="pre">{{item.venue}}</view>
+    </navigator>
+  </block>
+</view>

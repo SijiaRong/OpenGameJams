@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="card" wx:if="{{!user}}">
+    <view class="heading">登录 Game Jam</view>
+    <view class="muted">登录后可发起和报名活动。报名昵称对活动发起人可见。</view>
+    <block wx:if="{{demo}}">
+      <button class="action" bindtap="login" data-preset="host" disabled="{{busy}}">演示发起人登录</button>
+      <button class="secondary" bindtap="login" data-preset="guest" disabled="{{busy}}">演示参与者登录</button>
+    </block>
+    <button wx:else class="action" bindtap="login" disabled="{{busy}}">微信登录</button>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+  </view>
+  <block wx:else>
+    <view class="card">
+      <view class="heading">我的账号</view>
+      <view class="label">昵称</view>
+      <input value="{{nickname}}" maxlength="30" bindinput="editNickname" disabled="{{busy}}" />
+      <view class="row">
+        <button class="action" bindtap="save" disabled="{{busy}}">保存昵称</button>
+        <button class="secondary" bindtap="logout" disabled="{{busy}}">退出登录</button>
+      </view>
+      <view class="error" wx:if="{{error}}">{{error}}</view>
+    </view>
+    <view class="heading">我的活动</view>
+    <view class="card muted" wx:if="{{!jams.length}}">发起或报名的活动会显示在这里。</view>
+    <navigator class="card stack" wx:for="{{jams}}" wx:key="id" url="/pages/jam/index?id={{item.id}}">
+      <view class="status">{{item.isHost ? '我发起的' : '我报名的'}} · {{item.status}}</view>
+      <view class="heading">{{item.title}}</view>
+      <view class="muted">{{item.schedule}}（北京时间）</view>
+    </navigator>
+  </block>
+</view>

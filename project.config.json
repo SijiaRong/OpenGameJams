@@ -1,0 +1,7 @@
+{
+  "appid": "touristappid",
+  "projectname": "OpenGameJams",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "apps/miniprogram/",
+  "setting": { "es6": true }
+}

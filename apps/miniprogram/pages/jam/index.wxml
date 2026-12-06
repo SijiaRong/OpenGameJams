@@ -1,0 +1,58 @@
+<view class="page">
+  <view class="card" wx:if="{{loading && !jam}}">正在加载活动…</view>
+  <view class="card" wx:elif="{{!jam}}">
+    <view class="error">{{error}}</view>
+    <button class="secondary" bindtap="load">重试</button>
+  </view>
+  <block wx:else>
+    <view class="cover">
+      <view class="status">{{jam.status}}</view>
+      <view class="title">{{jam.title}}</view>
+      <view class="muted">{{jam.schedule}}（北京时间）</view>
+    </view>
+    <view class="row">
+      <button class="action" wx:if="{{jam.isHost}}" bindtap="edit">编辑活动</button>
+      <button class="action" wx:elif="{{jam.status === '报名中'}}" disabled="{{busy}}" bindtap="register">{{jam.registered ? '取消报名' : '报名参加'}}</button>
+      <button class="secondary" open-type="share">分享活动</button>
+    </view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <view class="card stack">
+      <view class="heading">参加指南</view>
+      <view class="muted">{{jam.registrationCount}} 人已报名{{jam.registered ? ' · 你已报名' : ''}}</view>
+      <view class="label">地点或线上入口</view>
+      <view class="pre">{{jam.venue}}</view>
+      <button class="secondary" data-value="{{jam.venue}}" bindtap="copy">复制活动地点或入口</button>
+      <view class="label">活动介绍</view>
+      <view class="pre">{{jam.description}}</view>
+    </view>
+    <view wx:if="{{jam.isHost}}" class="card stack">
+      <view class="heading">报名名单</view>
+      <view class="muted" wx:if="{{!jam.participants.length}}">暂无报名</view>
+      <view wx:for="{{jam.participants}}" wx:key="id">{{item.nickname}}</view>
+    </view>
+    <view class="heading">活动动态</view>
+    <view class="card muted" wx:if="{{!jam.updates.length}}">暂无动态。</view>
+    <view class="card stack" wx:for="{{jam.updates}}" wx:key="id">
+      <view class="status">{{item.kind === 'recap' ? '赛后回顾' : '通知'}}</view>
+      <view class="muted">{{item.time}}</view>
+      <view class="pre">{{item.body}}</view>
+      <image wx:if="{{item.imageUrl}}" class="photo" src="{{item.imageUrl}}" mode="widthFix" lazy-load="{{true}}" bindtap="preview" data-url="{{item.imageUrl}}" />
+      <button class="secondary" wx:if="{{item.workUrl}}" data-value="{{item.workUrl}}" bindtap="copy">复制作品或相册链接</button>
+    </view>
+    <view wx:if="{{jam.isHost}}" class="card">
+      <view class="heading">发布动态</view>
+      <view wx:if="{{jam.status === '已结束'}}" class="row">
+        <button class="{{kind === 'notice' ? 'action' : 'secondary'}}" data-kind="notice" bindtap="chooseKind">活动通知</button>
+        <button class="{{kind === 'recap' ? 'action' : 'secondary'}}" data-kind="recap" bindtap="chooseKind">赛后回顾</button>
+      </view>
+      <textarea value="{{body}}" data-field="body" bindinput="change" maxlength="2000" placeholder="填写活动通知或赛后回顾" />
+      <view class="label">照片（可选）</view>
+      <input value="{{imageUrl}}" data-field="imageUrl" bindinput="change" maxlength="2048" placeholder="公开可访问的 HTTPS 图片地址" />
+      <view class="label">作品或相册（可选）</view>
+      <input value="{{workUrl}}" data-field="workUrl" bindinput="change" maxlength="2048" placeholder="HTTPS 链接" />
+      <view class="muted">发布前请确认照片和链接允许公开分享。</view>
+      <view wx:if="{{error}}" class="error">{{error}}</view>
+      <button class="action" disabled="{{busy}}" bindtap="publish">发布动态</button>
+    </view>
+  </block>
+</view>
