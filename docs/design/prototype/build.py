@@ -37,9 +37,11 @@ def homepage():
     markup = markup.replace('<div id="ogj-roles" class="viz-dotted-background">', '<div id="ogj-roles">', 1)
     markup = markup.replace('<article class="device"', '<article', 1)
     markup = re.sub(r'\n    <header class="native">[^\n]+</header>', "", markup, count=1)
+    markup, count = re.subn(r'\n[ \t]*<button\b[^>]*\bdata-role="account"[^>]*>我的</button>', "", markup)
+    if count != 1:
+        raise ValueError("Expected one inline account button on the frozen homepage")
     for role, route, params in [
         ("organizer", "create", ""),
-        ("account", "account", ""),
         ("partner", "provider", ""),
         ("browse-sponsor", "directory", "category=sponsor"),
         ("browse-media", "directory", "category=media"),
@@ -87,6 +89,17 @@ def assemble():
 {homepage()}
         <div class="p-screen-body" hidden></div>
       </div>
+      <nav class="p-main-tabs" aria-label="底部导航">
+        <button type="button" data-main-tab="home" aria-current="page">
+          <span class="p-tab-icon p-tab-icon--activity" aria-hidden="true"></span>活动
+        </button>
+        <button type="button" data-main-tab="directory">
+          <span class="p-tab-icon p-tab-icon--resources" aria-hidden="true"></span>资源
+        </button>
+        <button type="button" data-main-tab="account">
+          <span class="p-tab-icon p-tab-icon--account" aria-hidden="true"></span>我的
+        </button>
+      </nav>
       <div class="p-safe-area" aria-hidden="true"></div>
     </article>
   </div>"""
@@ -94,7 +107,7 @@ def assemble():
     routes = re.findall(r'data-screen="([^"]+)"', pages)
     if len(routes) != len(set(routes)):
         raise ValueError("Duplicate prototype page name")
-    references = set(re.findall(r'data-(?:go|form-go)="([^"]+)"', fragment))
+    references = set(re.findall(r'data-(?:go|form-go|main-tab)="([^"]+)"', fragment))
     missing = references - set(routes) - {"home"}
     if missing:
         raise ValueError(f"Missing prototype page definitions: {sorted(missing)}")

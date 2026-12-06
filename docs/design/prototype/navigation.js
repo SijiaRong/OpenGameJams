@@ -3,6 +3,8 @@
   const home = root.querySelector('#ogj-roles');
   const viewport = root.querySelector('.p-viewport');
   const backButton = root.querySelector('.p-back');
+  const mainTabBar = root.querySelector('.p-main-tabs');
+  const mainTabs = new Map([...mainTabBar.querySelectorAll('[data-main-tab]')].map((button) => [button.dataset.mainTab, button]));
   const screenTitle = root.querySelector('.p-navigation h1');
   const screenBody = root.querySelector('.p-screen-body');
   const screens = new Map([...root.querySelectorAll('template[data-screen]')]
@@ -64,6 +66,7 @@
   let organizerStatus = 'unverified';
   let creationSequence = 0;
   const trail = [];
+  const mainTabStates = new Map();
   let current = { name: 'home', params: {} };
 
   function bindings(params) {
@@ -319,9 +322,15 @@
 
   function render(scrollTop = 0) {
     const isHome = current.name === 'home';
+    const isMainTab = mainTabs.has(current.name);
     home.hidden = !isHome;
     screenBody.hidden = isHome;
-    backButton.hidden = isHome;
+    backButton.hidden = isMainTab;
+    mainTabBar.hidden = !isMainTab;
+    for (const [name, button] of mainTabs) {
+      if (name === current.name) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
     const template = screens.get(current.name);
     screenTitle.textContent = isHome ? 'OpenGameJams' : template.dataset.title;
     if (!isHome) {
@@ -361,45 +370,59 @@
     return name;
   }
 
+  function rememberMainTab() {
+    if (mainTabs.has(current.name)) mainTabStates.set(current.name, { ...current, scrollTop: viewport.scrollTop });
+  }
+
+  function openMainTab(name, category) {
+    rememberMainTab();
+    const saved = mainTabStates.get(name);
+    const params = name === 'directory' ? { category: category || saved?.params.category || 'sponsor' } : {};
+    if (current.name === name && current.params.category === params.category) return;
+    trail.length = 0;
+    current = { name, params };
+    render(saved?.params.category === params.category ? saved?.scrollTop : 0);
+  }
+
   function navigate(target, params = '', replace = false) {
     const requested = Object.fromEntries(new URLSearchParams(params));
     const combined = { ...current.params, ...requested };
     const name = accessibleRoute(target, combined);
-    if (name !== 'home' && !screens.has(name)) throw new Error('Unknown prototype screen: ' + name);
-    if (name === 'home') {
-      trail.length = 0;
-      current = { name: 'home', params: {} };
-    } else {
-      if (!replace && current.name !== name) trail.push({ ...current, scrollTop: viewport.scrollTop });
-      if (name === 'login') combined.next = target === 'login' ? 'roles' : target;
-      if (name === 'create') {
-        combined.record = requested.record || 'draft-' + ++creationSequence;
-      }
-      if (combined.partner && partners[combined.partner] && name === 'partner') {
-        combined.category = requested.category || partners[combined.partner][1];
-      }
-      if (name === 'create-result' && !requested.record) {
-        const record = combined.record;
-        const submitted = combined.mode === 'submit';
-        records.creation.set(record, {
-          name: values.createName, status: submitted ? '待审核' : '草稿',
-          route: submitted ? 'create-result' : 'create',
-          params: new URLSearchParams({ record, mode: combined.mode }).toString(),
-          fields: workingCreations.get(record)
-        });
-        if (submitted) {
-          while (trail.at(-1)?.name.startsWith('create') && trail.at(-1).params.record === record) trail.pop();
-        }
-      }
-      if (name === 'signup-result') {
-        records.signup.set(combined.event + ':' + combined.role, {
-          name: (events[combined.event] || events.shanghai).name,
-          role: combined.role === 'audience' ? '观众报名' : '选手报名',
-          params: new URLSearchParams({ event: combined.event || 'shanghai' }).toString()
-        });
-      }
-      current = { name, params: combined };
+    if (mainTabs.has(name)) {
+      openMainTab(name, combined.category);
+      return;
     }
+    if (!screens.has(name)) throw new Error('Unknown prototype screen: ' + name);
+    rememberMainTab();
+    if (!replace && current.name !== name) trail.push({ ...current, scrollTop: viewport.scrollTop });
+    if (name === 'login') combined.next = target === 'login' ? requested.next || 'roles' : target;
+    if (name === 'create') {
+      combined.record = requested.record || 'draft-' + ++creationSequence;
+    }
+    if (combined.partner && partners[combined.partner] && name === 'partner') {
+      combined.category = requested.category || partners[combined.partner][1];
+    }
+    if (name === 'create-result' && !requested.record) {
+      const record = combined.record;
+      const submitted = combined.mode === 'submit';
+      records.creation.set(record, {
+        name: values.createName, status: submitted ? '待审核' : '草稿',
+        route: submitted ? 'create-result' : 'create',
+        params: new URLSearchParams({ record, mode: combined.mode }).toString(),
+        fields: workingCreations.get(record)
+      });
+      if (submitted) {
+        while (trail.at(-1)?.name.startsWith('create') && trail.at(-1).params.record === record) trail.pop();
+      }
+    }
+    if (name === 'signup-result') {
+      records.signup.set(combined.event + ':' + combined.role, {
+        name: (events[combined.event] || events.shanghai).name,
+        role: combined.role === 'audience' ? '观众报名' : '选手报名',
+        params: new URLSearchParams({ event: combined.event || 'shanghai' }).toString()
+      });
+    }
+    current = { name, params: combined };
     render();
   }
 
@@ -430,10 +453,12 @@
       completeForm(form);
       return;
     }
-    const element = event.target.closest('[data-go], [data-back], [data-event-toggle], [data-organizer-action], [data-account-action]');
+    const element = event.target.closest('[data-main-tab], [data-go], [data-back], [data-event-toggle], [data-organizer-action], [data-account-action]');
     if (!element || !root.contains(element)) return;
     event.preventDefault();
-    if (element.hasAttribute('data-event-toggle')) {
+    if (element.dataset.mainTab) {
+      openMainTab(element.dataset.mainTab);
+    } else if (element.hasAttribute('data-event-toggle')) {
       expandEvent(element.getAttribute('aria-expanded') === 'true' ? null : element.closest('.event-entry'));
     } else if (element.hasAttribute('data-back')) {
       const form = screenBody.querySelector('form[data-organizer-form]');

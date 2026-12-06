@@ -17,12 +17,39 @@
 #ogj-prototype .p-wrap { display: grid; justify-items: center; padding: 14px 3px; }
 #ogj-prototype .p-device {
   width: min(100%, 393px); min-width: 0; min-height: 0; aspect-ratio: 393 / 852;
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto;
   container-type: inline-size; background: var(--p-paper); color: var(--p-ink);
   border: 1px solid #292629; border-radius: 24px; overflow: hidden; box-shadow: 0 13px 34px #18212a24;
 }
 #ogj-prototype .p-viewport { min-height: 0; overflow-y: auto; scrollbar-width: none; }
 #ogj-prototype .p-viewport::-webkit-scrollbar { display: none; }
+#ogj-prototype .p-main-tabs {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+  padding: 6px 11px 0; border-top: 1px solid var(--p-line);
+}
+#ogj-prototype .p-main-tabs button {
+  display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 48px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--p-muted);
+  font-size: 12px; font-weight: 680; line-height: 1.2;
+}
+#ogj-prototype .p-main-tabs [aria-current="page"] { color: #4834ad; background: #f0eaff; font-weight: 820; }
+#ogj-prototype .p-tab-icon { position: relative; display: block; width: 18px; height: 18px; }
+#ogj-prototype .p-tab-icon--activity {
+  height: 15px; margin-block: 1px 2px; border: 1.5px solid currentColor; border-radius: 3px;
+  background: linear-gradient(currentColor, currentColor) top 3px center / 100% 1.5px no-repeat;
+}
+#ogj-prototype .p-tab-icon--activity::after { content: ""; position: absolute; width: 3px; height: 3px; left: 4px; bottom: 2px; background: currentColor; box-shadow: 5px 0 currentColor; }
+#ogj-prototype .p-tab-icon--resources {
+  background:
+    linear-gradient(currentColor, currentColor) 1px 1px / 7px 7px no-repeat,
+    linear-gradient(currentColor, currentColor) 10px 1px / 7px 7px no-repeat,
+    linear-gradient(currentColor, currentColor) 1px 10px / 7px 7px no-repeat,
+    linear-gradient(currentColor, currentColor) 10px 10px / 7px 7px no-repeat;
+}
+#ogj-prototype .p-tab-icon--resources::after { content: ""; position: absolute; inset: 2.5px; background: linear-gradient(var(--p-paper), var(--p-paper)) 0 0 / 4px 4px no-repeat, linear-gradient(var(--p-paper), var(--p-paper)) right top / 4px 4px no-repeat, linear-gradient(var(--p-paper), var(--p-paper)) 0 bottom / 4px 4px no-repeat, linear-gradient(var(--p-paper), var(--p-paper)) right bottom / 4px 4px no-repeat; }
+#ogj-prototype .p-main-tabs [aria-current="page"] .p-tab-icon--resources::after { display: none; }
+#ogj-prototype .p-tab-icon--account::before { content: ""; position: absolute; width: 7px; height: 7px; left: 5.5px; top: 1px; border: 1.5px solid currentColor; border-radius: 50%; }
+#ogj-prototype .p-tab-icon--account::after { content: ""; position: absolute; left: 1px; right: 1px; bottom: 1px; height: 7px; border: 1.5px solid currentColor; border-radius: 8px 8px 3px 3px; }
 #ogj-prototype .p-safe-area {
   min-height: 28px; height: clamp(28px, 8.7cqi, 34px);
   display: grid; place-items: end center; padding-bottom: 8px;
@@ -335,7 +362,6 @@
               </select>
             </span>
           </div>
-          <button type="button" class="minor" data-go="account">我的</button>
         </div>
         <p class="sr-only" aria-live="polite" data-city-count>全国，共 3 场活动</p>
         <div class="event-list">
@@ -448,6 +474,17 @@
 
         <div class="p-screen-body" hidden></div>
       </div>
+      <nav class="p-main-tabs" aria-label="底部导航">
+        <button type="button" data-main-tab="home" aria-current="page">
+          <span class="p-tab-icon p-tab-icon--activity" aria-hidden="true"></span>活动
+        </button>
+        <button type="button" data-main-tab="directory">
+          <span class="p-tab-icon p-tab-icon--resources" aria-hidden="true"></span>资源
+        </button>
+        <button type="button" data-main-tab="account">
+          <span class="p-tab-icon p-tab-icon--account" aria-hidden="true"></span>我的
+        </button>
+      </nav>
       <div class="p-safe-area" aria-hidden="true"></div>
     </article>
   </div>
@@ -1102,15 +1139,17 @@
       <span class="org-avatar" aria-hidden="true">Jam</span>
       <div><h2>我的</h2><p data-bind="accountLabel"></p></div>
     </header>
-    <section class="p-card">
+    <section class="p-card" data-field="accountState" data-value="signed-out" hidden>
+      <h3>微信账号</h3>
+      <p class="p-muted">登录后可查看报名和发起活动的记录，也可以申请办赛身份。</p>
+      <button type="button" class="p-primary" data-go="login" data-params="next=account">微信登录 / 注册</button>
+    </section>
+    <section class="p-card" data-field="accountState" data-value="signed-in" hidden>
       <h3>我的身份</h3>
       <p class="p-muted">同一账号可申请活动组织者、赞助方及合作身份。</p>
-      <div class="org-actions">
-        <button type="button" class="p-primary" data-go="roles" data-field="accountState" data-value="signed-out" hidden>微信登录 / 注册</button>
-        <button type="button" class="p-secondary" data-go="roles" data-field="accountState" data-value="signed-in" hidden>管理我的身份</button>
-      </div>
+      <button type="button" class="p-secondary" data-go="roles">管理我的身份</button>
     </section>
-    <section class="p-card">
+    <section class="p-card" data-field="accountState" data-value="signed-in" hidden>
       <h3>我发起的</h3>
       <div class="org-account-list">
         <template data-record-list="creation">
@@ -1119,7 +1158,7 @@
         <button type="button" data-go="create"><span><strong>发起新活动</strong></span><span aria-hidden="true">›</span></button>
       </div>
     </section>
-    <section class="p-card">
+    <section class="p-card" data-field="accountState" data-value="signed-in" hidden>
       <h3>我的报名</h3>
       <div class="org-account-list">
         <template data-record-list="signup">
@@ -1130,7 +1169,7 @@
         </button>
       </div>
     </section>
-    <section class="p-card">
+    <section class="p-card" data-field="accountState" data-value="signed-in" hidden>
       <h3>我的办赛资源</h3>
       <div class="org-account-list">
         <template data-record-list="provider">
@@ -1622,6 +1661,8 @@
   const home = root.querySelector('#ogj-roles');
   const viewport = root.querySelector('.p-viewport');
   const backButton = root.querySelector('.p-back');
+  const mainTabBar = root.querySelector('.p-main-tabs');
+  const mainTabs = new Map([...mainTabBar.querySelectorAll('[data-main-tab]')].map((button) => [button.dataset.mainTab, button]));
   const screenTitle = root.querySelector('.p-navigation h1');
   const screenBody = root.querySelector('.p-screen-body');
   const screens = new Map([...root.querySelectorAll('template[data-screen]')]
@@ -1683,6 +1724,7 @@
   let organizerStatus = 'unverified';
   let creationSequence = 0;
   const trail = [];
+  const mainTabStates = new Map();
   let current = { name: 'home', params: {} };
 
   function bindings(params) {
@@ -1938,9 +1980,15 @@
 
   function render(scrollTop = 0) {
     const isHome = current.name === 'home';
+    const isMainTab = mainTabs.has(current.name);
     home.hidden = !isHome;
     screenBody.hidden = isHome;
-    backButton.hidden = isHome;
+    backButton.hidden = isMainTab;
+    mainTabBar.hidden = !isMainTab;
+    for (const [name, button] of mainTabs) {
+      if (name === current.name) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
     const template = screens.get(current.name);
     screenTitle.textContent = isHome ? 'OpenGameJams' : template.dataset.title;
     if (!isHome) {
@@ -1980,45 +2028,59 @@
     return name;
   }
 
+  function rememberMainTab() {
+    if (mainTabs.has(current.name)) mainTabStates.set(current.name, { ...current, scrollTop: viewport.scrollTop });
+  }
+
+  function openMainTab(name, category) {
+    rememberMainTab();
+    const saved = mainTabStates.get(name);
+    const params = name === 'directory' ? { category: category || saved?.params.category || 'sponsor' } : {};
+    if (current.name === name && current.params.category === params.category) return;
+    trail.length = 0;
+    current = { name, params };
+    render(saved?.params.category === params.category ? saved?.scrollTop : 0);
+  }
+
   function navigate(target, params = '', replace = false) {
     const requested = Object.fromEntries(new URLSearchParams(params));
     const combined = { ...current.params, ...requested };
     const name = accessibleRoute(target, combined);
-    if (name !== 'home' && !screens.has(name)) throw new Error('Unknown prototype screen: ' + name);
-    if (name === 'home') {
-      trail.length = 0;
-      current = { name: 'home', params: {} };
-    } else {
-      if (!replace && current.name !== name) trail.push({ ...current, scrollTop: viewport.scrollTop });
-      if (name === 'login') combined.next = target === 'login' ? 'roles' : target;
-      if (name === 'create') {
-        combined.record = requested.record || 'draft-' + ++creationSequence;
-      }
-      if (combined.partner && partners[combined.partner] && name === 'partner') {
-        combined.category = requested.category || partners[combined.partner][1];
-      }
-      if (name === 'create-result' && !requested.record) {
-        const record = combined.record;
-        const submitted = combined.mode === 'submit';
-        records.creation.set(record, {
-          name: values.createName, status: submitted ? '待审核' : '草稿',
-          route: submitted ? 'create-result' : 'create',
-          params: new URLSearchParams({ record, mode: combined.mode }).toString(),
-          fields: workingCreations.get(record)
-        });
-        if (submitted) {
-          while (trail.at(-1)?.name.startsWith('create') && trail.at(-1).params.record === record) trail.pop();
-        }
-      }
-      if (name === 'signup-result') {
-        records.signup.set(combined.event + ':' + combined.role, {
-          name: (events[combined.event] || events.shanghai).name,
-          role: combined.role === 'audience' ? '观众报名' : '选手报名',
-          params: new URLSearchParams({ event: combined.event || 'shanghai' }).toString()
-        });
-      }
-      current = { name, params: combined };
+    if (mainTabs.has(name)) {
+      openMainTab(name, combined.category);
+      return;
     }
+    if (!screens.has(name)) throw new Error('Unknown prototype screen: ' + name);
+    rememberMainTab();
+    if (!replace && current.name !== name) trail.push({ ...current, scrollTop: viewport.scrollTop });
+    if (name === 'login') combined.next = target === 'login' ? requested.next || 'roles' : target;
+    if (name === 'create') {
+      combined.record = requested.record || 'draft-' + ++creationSequence;
+    }
+    if (combined.partner && partners[combined.partner] && name === 'partner') {
+      combined.category = requested.category || partners[combined.partner][1];
+    }
+    if (name === 'create-result' && !requested.record) {
+      const record = combined.record;
+      const submitted = combined.mode === 'submit';
+      records.creation.set(record, {
+        name: values.createName, status: submitted ? '待审核' : '草稿',
+        route: submitted ? 'create-result' : 'create',
+        params: new URLSearchParams({ record, mode: combined.mode }).toString(),
+        fields: workingCreations.get(record)
+      });
+      if (submitted) {
+        while (trail.at(-1)?.name.startsWith('create') && trail.at(-1).params.record === record) trail.pop();
+      }
+    }
+    if (name === 'signup-result') {
+      records.signup.set(combined.event + ':' + combined.role, {
+        name: (events[combined.event] || events.shanghai).name,
+        role: combined.role === 'audience' ? '观众报名' : '选手报名',
+        params: new URLSearchParams({ event: combined.event || 'shanghai' }).toString()
+      });
+    }
+    current = { name, params: combined };
     render();
   }
 
@@ -2049,10 +2111,12 @@
       completeForm(form);
       return;
     }
-    const element = event.target.closest('[data-go], [data-back], [data-event-toggle], [data-organizer-action], [data-account-action]');
+    const element = event.target.closest('[data-main-tab], [data-go], [data-back], [data-event-toggle], [data-organizer-action], [data-account-action]');
     if (!element || !root.contains(element)) return;
     event.preventDefault();
-    if (element.hasAttribute('data-event-toggle')) {
+    if (element.dataset.mainTab) {
+      openMainTab(element.dataset.mainTab);
+    } else if (element.hasAttribute('data-event-toggle')) {
       expandEvent(element.getAttribute('aria-expanded') === 'true' ? null : element.closest('.event-entry'));
     } else if (element.hasAttribute('data-back')) {
       const form = screenBody.querySelector('form[data-organizer-form]');
