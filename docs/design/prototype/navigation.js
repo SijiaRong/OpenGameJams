@@ -38,7 +38,7 @@
   const categories = { sponsor: '赞助方', media: '媒体合作方', venue: '场地合作方' };
   const roleSummaries = {
     organizer: '发起活动或受邀协办',
-    sponsor: '提供资金、产品授权或实物支持',
+    sponsor: '提供资金、虚拟产品或实物支持',
     media: '提供活动报道、拍摄或传播',
     venue: '提供空间、设备和可用档期'
   };
@@ -343,6 +343,9 @@
       }
       screenBody.replaceChildren(template.content.cloneNode(true));
       populate(screenBody, current.params);
+      if (current.name === 'provider-form' && current.params.category === 'sponsor') {
+        globalThis.lucide?.createIcons?.({ attrs: { width: 20, height: 20 } });
+      }
       const { scene, sceneCategory } = template.dataset;
       if (scene && (!sceneCategory || sceneCategory === current.params.category)) {
         const artwork = document.createElement('div');

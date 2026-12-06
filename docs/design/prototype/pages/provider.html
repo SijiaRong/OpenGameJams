@@ -18,6 +18,47 @@
   .provider-flow .provider-fields[hidden] { display:none; }
   .provider-flow .provider-fields h3 { font-size:14px; }
   .provider-flow .provider-fields .p-field { min-width:0; }
+  .provider-flow .provider-support-types { min-inline-size:0; margin:0; padding:0; border:0; }
+  .provider-flow .provider-support-types legend { padding:0; }
+  .provider-flow .provider-support-options { display:grid; gap:7px; margin-top:7px; }
+  .provider-flow .provider-support-option {
+    display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:9px; align-items:center;
+    min-height:54px; padding:7px 9px; border:1px solid #ded2ad; border-radius:8px; background:#fffdf5;
+  }
+  .provider-flow .provider-support-option:has(input:checked) { border-color:#7359cf; background:#f2edff; }
+  .provider-flow .provider-support-option:has(input:focus-visible) { outline:2px solid #5144dc; outline-offset:2px; }
+  .provider-flow .provider-support-option input { appearance:auto; accent-color:#5144dc; width:16px; height:16px; margin:0; }
+  .provider-flow .provider-support-copy { display:grid; gap:1px; }
+  .provider-flow .provider-support-copy strong { font-size:13px; }
+  .provider-flow .provider-support-copy small { font-size:11px; }
+  .provider-flow .provider-support-symbol {
+    display:grid; place-items:center; width:34px; height:34px; border-radius:7px;
+    color:#422b86; background:#eee9ff;
+  }
+  .provider-flow .provider-support-symbol :is(i,svg) { display:block; width:20px; height:20px; }
+  .provider-flow .provider-support-symbol i { background:currentColor; mask:var(--provider-support-icon) center / contain no-repeat; }
+
+  /* Offline Lucide icons (banknote, key-round, package), v0.468.0, ISC License.
+   * Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
+   * All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+   * Permission to use, copy, modify, and/or distribute this software for any purpose with or without
+   * fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+   * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS
+   * SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE
+   * AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+   * NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   */
+  .provider-flow .provider-support-symbol [data-lucide="banknote"] {
+    --provider-support-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect width='20' height='12' x='2' y='6' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/svg%3E");
+  }
+  .provider-flow .provider-support-symbol [data-lucide="key-round"] {
+    --provider-support-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z'/%3E%3Ccircle cx='16.5' cy='7.5' r='.5' fill='black'/%3E%3C/svg%3E");
+  }
+  .provider-flow .provider-support-symbol [data-lucide="package"] {
+    --provider-support-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z'/%3E%3Cpath d='M12 22V12M3.3 7l7.703 4.734a2 2 0 0 0 1.994 0L20.7 7M7.5 4.27l9 5.15'/%3E%3C/svg%3E");
+  }
+
   .provider-flow .provider-consent { display:flex; align-items:flex-start; gap:8px; font-size:12px; }
   .provider-flow .provider-consent input { appearance:auto; accent-color:#5144dc; flex:0 0 15px; width:15px; height:15px; margin:2px 0 0; }
   .provider-flow .provider-success-mark { width:39px; height:39px; border-radius:10px; display:grid; place-items:center; color:#4b318f; background:#fff; font-size:21px; font-weight:900; }
@@ -43,7 +84,7 @@
       </button>
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=sponsor">
         <span class="provider-marker" aria-hidden="true">赞</span>
-        <span class="provider-option-copy"><strong>提供赞助</strong><small class="p-muted">资金、产品授权或实物支持</small></span>
+        <span class="provider-option-copy"><strong>提供赞助</strong><small class="p-muted">资金、虚拟产品或实物支持</small></span>
         <span class="provider-chevron" aria-hidden="true"></span>
       </button>
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=media">
@@ -63,6 +104,38 @@
       <p>填写一份合作资料，确认公开范围后提交审核。</p>
     </section>
     <form class="provider-form" data-form-go="provider-result">
+      <section class="p-card provider-fields" data-if-category="sponsor" aria-label="赞助信息">
+        <h3>赞助信息</h3>
+        <fieldset class="provider-support-types" data-required-choice>
+          <legend><strong>赞助方式（可多选）</strong></legend>
+          <div class="provider-support-options">
+            <label class="provider-support-option">
+              <span class="provider-support-symbol" aria-hidden="true"><i data-lucide="banknote"></i></span>
+              <span class="provider-support-copy"><strong id="ogj-support-funds">资金</strong><small class="p-muted" id="ogj-support-funds-tip">办赛经费或奖金</small></span>
+              <input type="checkbox" name="providerSupport" value="资金" aria-labelledby="ogj-support-funds" aria-describedby="ogj-support-funds-tip">
+            </label>
+            <label class="provider-support-option">
+              <span class="provider-support-symbol" aria-hidden="true"><i data-lucide="key-round"></i></span>
+              <span class="provider-support-copy"><strong id="ogj-support-digital">虚拟产品</strong><small class="p-muted" id="ogj-support-digital-tip">软件授权、兑换码或服务额度</small></span>
+              <input type="checkbox" name="providerSupport" value="虚拟产品" aria-labelledby="ogj-support-digital" aria-describedby="ogj-support-digital-tip">
+            </label>
+            <label class="provider-support-option">
+              <span class="provider-support-symbol" aria-hidden="true"><i data-lucide="package"></i></span>
+              <span class="provider-support-copy"><strong id="ogj-support-goods">实物支持</strong><small class="p-muted" id="ogj-support-goods-tip">设备、奖品或活动物料</small></span>
+              <input type="checkbox" name="providerSupport" value="实物支持" aria-labelledby="ogj-support-goods" aria-describedby="ogj-support-goods-tip">
+            </label>
+          </div>
+        </fieldset>
+        <label class="p-field" data-field="providerSupport" data-value="虚拟产品" hidden>
+          <span>虚拟产品名称</span>
+          <input name="providerProduct" maxlength="80" required placeholder="例如：音效工具授权" disabled>
+        </label>
+        <label class="p-field">
+          <span>可提供的资源或希望支持的活动</span>
+          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：5000 元经费、30 份工具授权、10 套开发设备"></textarea>
+        </label>
+      </section>
+
       <section class="p-card provider-fields" aria-label="基本信息">
         <h3>基本信息</h3>
         <label class="p-field">
@@ -92,27 +165,6 @@
         <label class="p-field">
           <span>可用档期与设备</span>
           <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：周末可用，提供桌椅、网络和投影"></textarea>
-        </label>
-      </section>
-
-      <section class="p-card provider-fields" data-if-category="sponsor" aria-label="赞助信息">
-        <h3>赞助信息</h3>
-        <fieldset class="p-sponsor-types" data-required-choice>
-          <legend><strong>赞助方式（可多选）</strong></legend>
-          <div class="p-sponsor-options">
-            <label><input type="checkbox" name="providerSupport" value="资金赞助">资金赞助</label>
-            <label><input type="checkbox" name="providerSupport" value="产品赞助">产品赞助</label>
-            <label><input type="checkbox" name="providerSupport" value="实物赞助">实物赞助</label>
-            <label><input type="checkbox" name="providerSupport" value="其他支持">其他支持</label>
-          </div>
-        </fieldset>
-        <label class="p-field" data-field="providerSupport" data-value="产品赞助" hidden>
-          <span>产品或服务名称</span>
-          <input name="providerProduct" maxlength="80" required placeholder="例如：游戏音效工具" disabled>
-        </label>
-        <label class="p-field">
-          <span>可提供的资源或希望支持的活动</span>
-          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：5000 元经费、30 份工具授权，可提供教程和答疑"></textarea>
         </label>
       </section>
 
