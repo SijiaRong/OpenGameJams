@@ -188,14 +188,12 @@
     color: var(--event-violet);
   }
 
-  .event-flow .event-form-actions,
   .event-flow > .event-page-actions {
     display: grid;
     gap: 8px;
     margin-top: 9px;
   }
 
-  .event-flow .event-form-actions .p-primary,
   .event-flow > .event-page-actions .p-primary,
   .event-flow > .event-page-actions .p-secondary {
     width: 100%;
@@ -298,6 +296,8 @@
       <h2 class="event-title">选择报名身份</h2>
       <p class="event-intro"><span data-bind="eventName">周末 Game Jam</span> · <span data-bind="eventCity">上海</span> · <span data-bind="eventDate">12 月 19 日</span></p>
     </section>
+  </div>
+  <div class="p-screen-actions event-flow">
     <div class="event-role-list">
       <button type="button" class="event-role" data-go="signup-form" data-params="role=player">
         <span class="event-role-mark" aria-hidden="true">✦</span>
@@ -320,7 +320,7 @@
       <h2 class="event-title" data-bind="eventName">周末 Game Jam</h2>
       <p class="event-intro"><span data-bind="eventCity">上海</span> · <span data-bind="eventDate">12 月 19 日</span></p>
     </section>
-    <form class="p-card" data-form-go="signup-result">
+    <form class="p-card" id="ogj-signup-fields" data-form-go="signup-result">
       <label class="p-field">昵称<input name="name" maxlength="32" placeholder="报名名单显示的称呼" required></label>
       <div class="event-role-fields" data-if-role="player">
         <label class="p-field">组队状态<select name="team" aria-label="组队状态"><option value="looking">现场找队友</option><option value="ready">已有队伍</option><option value="solo">独立参赛</option></select></label>
@@ -329,11 +329,11 @@
       <div class="event-role-fields" data-if-role="audience" hidden>
         <label class="p-field">到场安排<select name="audienceSlot" aria-label="到场安排"><option value="showcase">作品展示及现场试玩</option><option value="showcase-only">仅观看作品展示</option></select></label>
       </div>
-      <div class="event-form-actions">
-        <button class="p-primary" type="submit">确认报名</button>
-      </div>
       <p class="p-note">演示数据仅在本次预览中使用。</p>
     </form>
+  </div>
+  <div class="p-screen-actions">
+    <button class="p-primary" type="submit" form="ogj-signup-fields">确认报名</button>
   </div>
 </template>
 
@@ -351,10 +351,10 @@
         <div><dt>日期</dt><dd data-bind="eventDate">12 月 19 日</dd></div>
       </dl>
     </section>
-    <div class="event-page-actions">
-      <button class="p-primary" type="button" data-go="event">看活动详情</button>
-      <button class="p-secondary" type="button" data-go="account">去我的活动</button>
-    </div>
+  </div>
+  <div class="p-screen-actions">
+    <button class="p-primary" type="button" data-go="event">看活动详情</button>
+    <button class="p-secondary" type="button" data-go="account">去我的活动</button>
   </div>
 </template>
 

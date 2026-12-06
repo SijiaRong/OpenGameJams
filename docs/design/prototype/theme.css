@@ -71,7 +71,10 @@
 #ogj-prototype .p-route-focus:focus { outline: none; }
 
 /* Decorative artwork uses only spare space inside the phone. */
-#ogj-prototype .p-screen-body:has(> .p-scene) { min-height: 100%; display: flex; flex-direction: column; }
+#ogj-prototype .p-screen-body:has(> :is(.p-scene, .p-screen-actions)) { min-height: 100%; display: flex; flex-direction: column; }
+#ogj-prototype .p-screen-actions { display: grid; gap: 7px; margin-top: auto; padding: 8px 14px 16px; }
+#ogj-prototype .p-screen-actions :is(.p-primary, .p-secondary) { width: 100%; min-height: 44px; }
+#ogj-prototype .p-screen-actions .p-link { justify-self: center; }
 #ogj-prototype .p-scene {
   flex: 1 0 0; min-height: 0; overflow: hidden;
   display: grid; place-items: center; container: p-scene / size;
@@ -127,4 +130,4 @@
   clip-path: polygon(36% 0,64% 0,64% 36%,100% 36%,100% 64%,64% 64%,64% 100%,36% 100%,36% 64%,0 64%,0 36%,36% 36%);
 }
 
-@media(max-width: 345px) { #ogj-prototype .p-content { padding-inline: 11px; } }
+@media(max-width: 345px) { #ogj-prototype :is(.p-content, .p-screen-actions) { padding-inline: 11px; } }

@@ -42,8 +42,6 @@
   }
   #ogj-prototype .directory-flow .resource-intro .resource-logo { width:55px; height:55px; }
   #ogj-prototype .directory-flow .resource-intro h2 { overflow-wrap:anywhere; }
-  #ogj-prototype .directory-flow .resource-actions { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }
-  #ogj-prototype .directory-flow .resource-actions > * { min-height:42px; }
   #ogj-prototype .directory-flow form { display:grid; gap:10px; }
   #ogj-prototype .directory-flow .inquiry-extra { min-height:76px; resize:vertical; }
   #ogj-prototype .directory-flow .p-summary { margin:0; display:grid; gap:8px; }
@@ -52,7 +50,7 @@
   #ogj-prototype .directory-flow .p-summary dd { margin:0; min-width:0; overflow-wrap:anywhere; }
   #ogj-prototype .directory-flow .resource-letter { gap:13px; padding:15px; border-color:#e1d6ee; background:#fffdf9; }
   #ogj-prototype .directory-flow .resource-letter-head { display:grid; grid-template-columns:35px minmax(0,1fr); gap:11px; align-items:center; }
-  #ogj-prototype .directory-flow .resource-letter .p-summary { border-block:1px dashed #d9cce6; padding-block:12px; }
+  #ogj-prototype .directory-flow .resource-letter .p-summary { border-top:1px dashed #d9cce6; padding-top:12px; }
   #ogj-prototype .directory-flow .resource-envelope { width:35px; height:24px; position:relative; overflow:hidden; border:1px solid #9279bd; border-radius:4px; background:#f1eaff; }
   #ogj-prototype .directory-flow .resource-envelope::after { content:""; position:absolute; width:25px; height:25px; left:4px; top:-15px; transform:rotate(45deg); border-right:1px solid #9279bd; border-bottom:1px solid #9279bd; }
 </style>
@@ -136,11 +134,11 @@
       <h3>场地询问</h3>
       <p>提供活动日期、预计人数、城市和设备需求，方便核对可用场地、场租和支持条件。</p>
     </section>
-    <div class="resource-actions">
-      <button type="button" class="p-primary" data-go="inquiry">发起合作询问</button>
-      <button type="button" class="p-link" data-go="directory">返回资源目录</button>
-    </div>
     <p class="p-muted">拟合作展示 · 设计预览</p>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-go="inquiry">发起合作询问</button>
+    <button type="button" class="p-link" data-go="directory">返回资源目录</button>
   </div>
 </template>
 
@@ -150,7 +148,7 @@
       <h2>发起合作询问</h2>
       <p class="p-muted">合作对象 <strong data-bind="partnerName">合作方</strong></p>
     </div>
-    <form class="p-card" data-form-go="inquiry-result">
+    <form class="p-card" id="ogj-inquiry-fields" data-form-go="inquiry-result">
       <label class="p-field">活动名称
         <input name="inquiryName" type="text" maxlength="60" required placeholder="例如：周末 Game Jam">
       </label>
@@ -161,8 +159,10 @@
         <input name="inquiryContact" type="text" maxlength="80" autocomplete="off" placeholder="如团队邮箱">
       </label>
       <p class="p-note">概念预览。请使用示例信息，提交后仅在本次预览中展示。</p>
-      <button type="submit" class="p-primary">预览询问</button>
     </form>
+  </div>
+  <div class="p-screen-actions">
+    <button type="submit" class="p-primary" form="ogj-inquiry-fields">预览询问</button>
   </div>
 </template>
 
@@ -178,10 +178,10 @@
         <div><dt>合作对象</dt><dd data-bind="partnerName">合作方</dd></div>
         <div><dt>合作需求</dt><dd data-bind="inquiryNote">合作需求</dd></div>
       </dl>
-      <div class="resource-actions">
-        <button type="button" class="p-secondary" data-back>修改询问</button>
-        <button type="button" class="p-link" data-go="directory">返回资源目录</button>
-      </div>
     </section>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-back>修改询问</button>
+    <button type="button" class="p-link" data-go="directory">返回资源目录</button>
   </div>
 </template>

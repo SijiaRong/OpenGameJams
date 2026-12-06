@@ -33,6 +33,8 @@
       <h2>我能提供资源</h2>
       <p>用同一个账号申请你能提供的资源。每类通过审核后，活动主办方都可以联系你。</p>
     </section>
+  </div>
+  <div class="p-screen-actions provider-flow">
     <section class="p-list provider-options" aria-label="资源类型">
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=venue">
         <span class="provider-marker provider-marker--venue" aria-hidden="true">场</span>
@@ -155,14 +157,14 @@
       </dl>
       <p class="p-muted">审核通过并确认公开范围后，资料可在资源目录中展示。</p>
     </section>
-    <div class="p-list">
-      <button type="button" class="p-primary" data-go="roles">管理我的身份</button>
-      <button type="button" class="p-link" data-go="directory">查看办赛资源</button>
-      <button type="button" class="p-link" data-go="home">返回首页</button>
-    </div>
     <details class="p-card" data-field="providerStatus" data-value="pending" hidden>
       <summary>原型演示</summary>
       <button type="button" class="p-secondary" data-account-action="approve-provider">模拟该身份审核通过</button>
     </details>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-go="roles">管理我的身份</button>
+    <button type="button" class="p-link" data-go="directory">查看办赛资源</button>
+    <button type="button" class="p-link" data-go="home">返回首页</button>
   </div>
 </template>

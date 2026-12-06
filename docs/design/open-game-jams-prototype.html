@@ -75,7 +75,10 @@
 #ogj-prototype .p-route-focus:focus { outline: none; }
 
 /* Decorative artwork uses only spare space inside the phone. */
-#ogj-prototype .p-screen-body:has(> .p-scene) { min-height: 100%; display: flex; flex-direction: column; }
+#ogj-prototype .p-screen-body:has(> :is(.p-scene, .p-screen-actions)) { min-height: 100%; display: flex; flex-direction: column; }
+#ogj-prototype .p-screen-actions { display: grid; gap: 7px; margin-top: auto; padding: 8px 14px 16px; }
+#ogj-prototype .p-screen-actions :is(.p-primary, .p-secondary) { width: 100%; min-height: 44px; }
+#ogj-prototype .p-screen-actions .p-link { justify-self: center; }
 #ogj-prototype .p-scene {
   flex: 1 0 0; min-height: 0; overflow: hidden;
   display: grid; place-items: center; container: p-scene / size;
@@ -131,7 +134,7 @@
   clip-path: polygon(36% 0,64% 0,64% 36%,100% 36%,100% 64%,64% 64%,64% 100%,36% 100%,36% 64%,0 64%,0 36%,36% 36%);
 }
 
-@media(max-width: 345px) { #ogj-prototype .p-content { padding-inline: 11px; } }
+@media(max-width: 345px) { #ogj-prototype :is(.p-content, .p-screen-actions) { padding-inline: 11px; } }
 </style>
 <div id="ogj-prototype">
 
@@ -616,14 +619,12 @@
     color: var(--event-violet);
   }
 
-  .event-flow .event-form-actions,
   .event-flow > .event-page-actions {
     display: grid;
     gap: 8px;
     margin-top: 9px;
   }
 
-  .event-flow .event-form-actions .p-primary,
   .event-flow > .event-page-actions .p-primary,
   .event-flow > .event-page-actions .p-secondary {
     width: 100%;
@@ -726,6 +727,8 @@
       <h2 class="event-title">选择报名身份</h2>
       <p class="event-intro"><span data-bind="eventName">周末 Game Jam</span> · <span data-bind="eventCity">上海</span> · <span data-bind="eventDate">12 月 19 日</span></p>
     </section>
+  </div>
+  <div class="p-screen-actions event-flow">
     <div class="event-role-list">
       <button type="button" class="event-role" data-go="signup-form" data-params="role=player">
         <span class="event-role-mark" aria-hidden="true">✦</span>
@@ -748,7 +751,7 @@
       <h2 class="event-title" data-bind="eventName">周末 Game Jam</h2>
       <p class="event-intro"><span data-bind="eventCity">上海</span> · <span data-bind="eventDate">12 月 19 日</span></p>
     </section>
-    <form class="p-card" data-form-go="signup-result">
+    <form class="p-card" id="ogj-signup-fields" data-form-go="signup-result">
       <label class="p-field">昵称<input name="name" maxlength="32" placeholder="报名名单显示的称呼" required></label>
       <div class="event-role-fields" data-if-role="player">
         <label class="p-field">组队状态<select name="team" aria-label="组队状态"><option value="looking">现场找队友</option><option value="ready">已有队伍</option><option value="solo">独立参赛</option></select></label>
@@ -757,11 +760,11 @@
       <div class="event-role-fields" data-if-role="audience" hidden>
         <label class="p-field">到场安排<select name="audienceSlot" aria-label="到场安排"><option value="showcase">作品展示及现场试玩</option><option value="showcase-only">仅观看作品展示</option></select></label>
       </div>
-      <div class="event-form-actions">
-        <button class="p-primary" type="submit">确认报名</button>
-      </div>
       <p class="p-note">演示数据仅在本次预览中使用。</p>
     </form>
+  </div>
+  <div class="p-screen-actions">
+    <button class="p-primary" type="submit" form="ogj-signup-fields">确认报名</button>
   </div>
 </template>
 
@@ -779,10 +782,10 @@
         <div><dt>日期</dt><dd data-bind="eventDate">12 月 19 日</dd></div>
       </dl>
     </section>
-    <div class="event-page-actions">
-      <button class="p-primary" type="button" data-go="event">看活动详情</button>
-      <button class="p-secondary" type="button" data-go="account">去我的活动</button>
-    </div>
+  </div>
+  <div class="p-screen-actions">
+    <button class="p-primary" type="button" data-go="event">看活动详情</button>
+    <button class="p-secondary" type="button" data-go="account">去我的活动</button>
   </div>
 </template>
 
@@ -814,7 +817,6 @@
   .org-login .p-hero::before,.org-login .p-hero::after { content:""; position:absolute; clip-path:var(--login-spark); transform:rotate(11deg); }
   .org-login .p-hero::before { width:82px; height:82px; right:28px; bottom:17px; background:#292434; }
   .org-login .p-hero::after { width:62px; height:62px; right:38px; bottom:27px; background:#fff8df; }
-  #ogj-prototype .org-login .p-primary { width:100%; }
   .org-login-notes { display:grid; gap:4px; }
   .org-flow .org-steps { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:11px; font-weight:700; }
   .org-flow .org-steps span { color:#6e6458; }
@@ -919,7 +921,7 @@
 </template>
 
 <template data-screen="create-resources" data-title="办赛资源">
-  <form class="p-content org-flow" data-organizer-form data-form-go="create-preview">
+  <form class="p-content org-flow" id="ogj-create-resources-fields" data-organizer-form data-form-go="create-preview">
     <header class="p-hero">
       <h2>需要哪些办赛资源？</h2>
       <p>按需选择。平台会用这些信息匹配合作方。</p>
@@ -967,11 +969,11 @@
       <label class="p-field"><span>希望媒体提供哪些支持？</span><textarea name="createMediaNeeds" maxlength="400" rows="3" placeholder="例如：活动预热、现场摄影、作品试玩报道或赛后专访" required disabled></textarea></label>
       <label class="p-field"><span>传播目标与可配合事项</span><textarea name="createMediaPlan" maxlength="400" rows="3" placeholder="例如：面向本地开发者，可提供现场采访和经授权的活动照片" required disabled></textarea></label>
     </section>
-    <div class="org-actions">
-      <button type="submit" class="p-primary">预览活动 <span aria-hidden="true">→</span></button>
-      <button type="button" class="p-link" data-back>返回修改</button>
-    </div>
   </form>
+  <div class="p-screen-actions">
+    <button type="submit" class="p-primary" form="ogj-create-resources-fields">预览活动 <span aria-hidden="true">→</span></button>
+    <button type="button" class="p-link" data-back>返回修改</button>
+  </div>
 </template>
 
 <template data-screen="create-preview" data-title="预览活动">
@@ -1065,10 +1067,10 @@
         <div data-field="createCohostNames" hidden><dt>协办邀请</dt><dd><span data-bind="createCohostNames"></span> · <span data-bind="createCohostStatus"></span></dd></div>
       </dl>
     </section>
-    <div class="org-actions">
-      <button type="button" class="p-primary" data-go="account">我的活动 <span aria-hidden="true">→</span></button>
-      <button type="button" class="p-link" data-go="home">返回首页</button>
-    </div>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-go="account">我的活动 <span aria-hidden="true">→</span></button>
+    <button type="button" class="p-link" data-go="home">返回首页</button>
   </div>
 </template>
 
@@ -1129,11 +1131,13 @@
       <h2>微信登录 / 注册</h2>
       <p>首次登录会创建账号。用同一个账号报名，也可以按需申请多个办赛身份。</p>
     </header>
-    <button type="button" class="p-primary" data-account-action="login">微信登录 / 注册</button>
     <div class="org-login-notes">
       <p class="p-muted">OpenGameJams 是 Action&amp;Link 发起的非营利项目。</p>
       <p class="p-muted">原型体验使用演示账号。</p>
     </div>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-account-action="login">微信登录 / 注册</button>
   </div>
 </template>
 
@@ -1220,15 +1224,15 @@
         <div><dt>审核方式</dt><dd data-bind="organizerReviewMethod"></dd></div>
       </dl>
     </section>
-    <div class="org-actions">
-      <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <span aria-hidden="true">→</span></button>
-      <button type="button" class="p-link" data-go="roles">管理我的身份</button>
-    </div>
     <details class="p-card org-demo" data-field="organizerStatus" data-value="pending" hidden>
       <summary>原型演示</summary>
       <p class="p-muted">用模拟审核结果体验后续流程。</p>
       <button type="button" class="p-secondary" data-organizer-action="approve">模拟平台审核通过</button>
     </details>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <span aria-hidden="true">→</span></button>
+    <button type="button" class="p-link" data-go="roles">管理我的身份</button>
   </div>
 </template>
 
@@ -1276,8 +1280,6 @@
   }
   #ogj-prototype .directory-flow .resource-intro .resource-logo { width:55px; height:55px; }
   #ogj-prototype .directory-flow .resource-intro h2 { overflow-wrap:anywhere; }
-  #ogj-prototype .directory-flow .resource-actions { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }
-  #ogj-prototype .directory-flow .resource-actions > * { min-height:42px; }
   #ogj-prototype .directory-flow form { display:grid; gap:10px; }
   #ogj-prototype .directory-flow .inquiry-extra { min-height:76px; resize:vertical; }
   #ogj-prototype .directory-flow .p-summary { margin:0; display:grid; gap:8px; }
@@ -1286,7 +1288,7 @@
   #ogj-prototype .directory-flow .p-summary dd { margin:0; min-width:0; overflow-wrap:anywhere; }
   #ogj-prototype .directory-flow .resource-letter { gap:13px; padding:15px; border-color:#e1d6ee; background:#fffdf9; }
   #ogj-prototype .directory-flow .resource-letter-head { display:grid; grid-template-columns:35px minmax(0,1fr); gap:11px; align-items:center; }
-  #ogj-prototype .directory-flow .resource-letter .p-summary { border-block:1px dashed #d9cce6; padding-block:12px; }
+  #ogj-prototype .directory-flow .resource-letter .p-summary { border-top:1px dashed #d9cce6; padding-top:12px; }
   #ogj-prototype .directory-flow .resource-envelope { width:35px; height:24px; position:relative; overflow:hidden; border:1px solid #9279bd; border-radius:4px; background:#f1eaff; }
   #ogj-prototype .directory-flow .resource-envelope::after { content:""; position:absolute; width:25px; height:25px; left:4px; top:-15px; transform:rotate(45deg); border-right:1px solid #9279bd; border-bottom:1px solid #9279bd; }
 </style>
@@ -1370,11 +1372,11 @@
       <h3>场地询问</h3>
       <p>提供活动日期、预计人数、城市和设备需求，方便核对可用场地、场租和支持条件。</p>
     </section>
-    <div class="resource-actions">
-      <button type="button" class="p-primary" data-go="inquiry">发起合作询问</button>
-      <button type="button" class="p-link" data-go="directory">返回资源目录</button>
-    </div>
     <p class="p-muted">拟合作展示 · 设计预览</p>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-go="inquiry">发起合作询问</button>
+    <button type="button" class="p-link" data-go="directory">返回资源目录</button>
   </div>
 </template>
 
@@ -1384,7 +1386,7 @@
       <h2>发起合作询问</h2>
       <p class="p-muted">合作对象 <strong data-bind="partnerName">合作方</strong></p>
     </div>
-    <form class="p-card" data-form-go="inquiry-result">
+    <form class="p-card" id="ogj-inquiry-fields" data-form-go="inquiry-result">
       <label class="p-field">活动名称
         <input name="inquiryName" type="text" maxlength="60" required placeholder="例如：周末 Game Jam">
       </label>
@@ -1395,8 +1397,10 @@
         <input name="inquiryContact" type="text" maxlength="80" autocomplete="off" placeholder="如团队邮箱">
       </label>
       <p class="p-note">概念预览。请使用示例信息，提交后仅在本次预览中展示。</p>
-      <button type="submit" class="p-primary">预览询问</button>
     </form>
+  </div>
+  <div class="p-screen-actions">
+    <button type="submit" class="p-primary" form="ogj-inquiry-fields">预览询问</button>
   </div>
 </template>
 
@@ -1412,11 +1416,11 @@
         <div><dt>合作对象</dt><dd data-bind="partnerName">合作方</dd></div>
         <div><dt>合作需求</dt><dd data-bind="inquiryNote">合作需求</dd></div>
       </dl>
-      <div class="resource-actions">
-        <button type="button" class="p-secondary" data-back>修改询问</button>
-        <button type="button" class="p-link" data-go="directory">返回资源目录</button>
-      </div>
     </section>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-back>修改询问</button>
+    <button type="button" class="p-link" data-go="directory">返回资源目录</button>
   </div>
 </template>
 
@@ -1455,6 +1459,8 @@
       <h2>我能提供资源</h2>
       <p>用同一个账号申请你能提供的资源。每类通过审核后，活动主办方都可以联系你。</p>
     </section>
+  </div>
+  <div class="p-screen-actions provider-flow">
     <section class="p-list provider-options" aria-label="资源类型">
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=venue">
         <span class="provider-marker provider-marker--venue" aria-hidden="true">场</span>
@@ -1577,15 +1583,15 @@
       </dl>
       <p class="p-muted">审核通过并确认公开范围后，资料可在资源目录中展示。</p>
     </section>
-    <div class="p-list">
-      <button type="button" class="p-primary" data-go="roles">管理我的身份</button>
-      <button type="button" class="p-link" data-go="directory">查看办赛资源</button>
-      <button type="button" class="p-link" data-go="home">返回首页</button>
-    </div>
     <details class="p-card" data-field="providerStatus" data-value="pending" hidden>
       <summary>原型演示</summary>
       <button type="button" class="p-secondary" data-account-action="approve-provider">模拟该身份审核通过</button>
     </details>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-go="roles">管理我的身份</button>
+    <button type="button" class="p-link" data-go="directory">查看办赛资源</button>
+    <button type="button" class="p-link" data-go="home">返回首页</button>
   </div>
 </template>
 
@@ -1931,7 +1937,7 @@
         artwork.dataset.scene = scene;
         artwork.setAttribute('aria-hidden', 'true');
         artwork.append(document.createElement('span'));
-        screenBody.append(artwork);
+        screenBody.insertBefore(artwork, screenBody.querySelector(':scope > .p-screen-actions'));
       }
     }
     screenTitle.focus({ preventScroll: true });

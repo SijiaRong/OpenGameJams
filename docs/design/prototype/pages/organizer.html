@@ -7,7 +7,6 @@
   .org-login .p-hero::before,.org-login .p-hero::after { content:""; position:absolute; clip-path:var(--login-spark); transform:rotate(11deg); }
   .org-login .p-hero::before { width:82px; height:82px; right:28px; bottom:17px; background:#292434; }
   .org-login .p-hero::after { width:62px; height:62px; right:38px; bottom:27px; background:#fff8df; }
-  #ogj-prototype .org-login .p-primary { width:100%; }
   .org-login-notes { display:grid; gap:4px; }
   .org-flow .org-steps { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:11px; font-weight:700; }
   .org-flow .org-steps span { color:#6e6458; }
@@ -112,7 +111,7 @@
 </template>
 
 <template data-screen="create-resources" data-title="办赛资源">
-  <form class="p-content org-flow" data-organizer-form data-form-go="create-preview">
+  <form class="p-content org-flow" id="ogj-create-resources-fields" data-organizer-form data-form-go="create-preview">
     <header class="p-hero">
       <h2>需要哪些办赛资源？</h2>
       <p>按需选择。平台会用这些信息匹配合作方。</p>
@@ -160,11 +159,11 @@
       <label class="p-field"><span>希望媒体提供哪些支持？</span><textarea name="createMediaNeeds" maxlength="400" rows="3" placeholder="例如：活动预热、现场摄影、作品试玩报道或赛后专访" required disabled></textarea></label>
       <label class="p-field"><span>传播目标与可配合事项</span><textarea name="createMediaPlan" maxlength="400" rows="3" placeholder="例如：面向本地开发者，可提供现场采访和经授权的活动照片" required disabled></textarea></label>
     </section>
-    <div class="org-actions">
-      <button type="submit" class="p-primary">预览活动 <span aria-hidden="true">→</span></button>
-      <button type="button" class="p-link" data-back>返回修改</button>
-    </div>
   </form>
+  <div class="p-screen-actions">
+    <button type="submit" class="p-primary" form="ogj-create-resources-fields">预览活动 <span aria-hidden="true">→</span></button>
+    <button type="button" class="p-link" data-back>返回修改</button>
+  </div>
 </template>
 
 <template data-screen="create-preview" data-title="预览活动">
@@ -258,10 +257,10 @@
         <div data-field="createCohostNames" hidden><dt>协办邀请</dt><dd><span data-bind="createCohostNames"></span> · <span data-bind="createCohostStatus"></span></dd></div>
       </dl>
     </section>
-    <div class="org-actions">
-      <button type="button" class="p-primary" data-go="account">我的活动 <span aria-hidden="true">→</span></button>
-      <button type="button" class="p-link" data-go="home">返回首页</button>
-    </div>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-go="account">我的活动 <span aria-hidden="true">→</span></button>
+    <button type="button" class="p-link" data-go="home">返回首页</button>
   </div>
 </template>
 

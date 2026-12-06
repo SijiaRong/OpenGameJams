@@ -4,11 +4,13 @@
       <h2>微信登录 / 注册</h2>
       <p>首次登录会创建账号。用同一个账号报名，也可以按需申请多个办赛身份。</p>
     </header>
-    <button type="button" class="p-primary" data-account-action="login">微信登录 / 注册</button>
     <div class="org-login-notes">
       <p class="p-muted">OpenGameJams 是 Action&amp;Link 发起的非营利项目。</p>
       <p class="p-muted">原型体验使用演示账号。</p>
     </div>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-account-action="login">微信登录 / 注册</button>
   </div>
 </template>
 
@@ -95,14 +97,14 @@
         <div><dt>审核方式</dt><dd data-bind="organizerReviewMethod"></dd></div>
       </dl>
     </section>
-    <div class="org-actions">
-      <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <span aria-hidden="true">→</span></button>
-      <button type="button" class="p-link" data-go="roles">管理我的身份</button>
-    </div>
     <details class="p-card org-demo" data-field="organizerStatus" data-value="pending" hidden>
       <summary>原型演示</summary>
       <p class="p-muted">用模拟审核结果体验后续流程。</p>
       <button type="button" class="p-secondary" data-organizer-action="approve">模拟平台审核通过</button>
     </details>
+  </div>
+  <div class="p-screen-actions">
+    <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <span aria-hidden="true">→</span></button>
+    <button type="button" class="p-link" data-go="roles">管理我的身份</button>
   </div>
 </template>

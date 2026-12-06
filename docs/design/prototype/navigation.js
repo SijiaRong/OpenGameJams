@@ -339,7 +339,7 @@
         artwork.dataset.scene = scene;
         artwork.setAttribute('aria-hidden', 'true');
         artwork.append(document.createElement('span'));
-        screenBody.append(artwork);
+        screenBody.insertBefore(artwork, screenBody.querySelector(':scope > .p-screen-actions'));
       }
     }
     screenTitle.focus({ preventScroll: true });
