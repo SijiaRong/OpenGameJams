@@ -112,7 +112,7 @@
     #f1d99f;
   clip-path: polygon(6% 0, 94% 0, 94% 11%, 100% 11%, 100% 42%, 95% 42%, 95% 58%, 100% 58%, 100% 89%, 94% 89%, 94% 100%, 6% 100%, 6% 89%, 0 89%, 0 58%, 5% 58%, 5% 42%, 0 42%, 0 11%, 6% 11%);
 }
-#ogj-prototype .p-scene[data-scene="record"] { --p-scene-dots: #c9b9df; --p-scene-wash: #f2eaf8; }
+#ogj-prototype .p-scene:is([data-scene="record"], [data-scene="identity"]) { --p-scene-dots: #c9b9df; --p-scene-wash: #f2eaf8; }
 #ogj-prototype .p-scene[data-scene="record"] > span::before,
 #ogj-prototype .p-scene[data-scene="record"] > span::after {
   content: ""; width: 66px; height: 76px;
@@ -126,6 +126,20 @@
     linear-gradient(#c0adda, #c0adda) 15px 35px / 30px 4px no-repeat,
     linear-gradient(#c0adda, #c0adda) 15px 47px / 23px 4px no-repeat,
     #e8dff4;
+}
+@container p-scene (min-height: 38px) {
+  #ogj-prototype .p-scene[data-scene="identity"] > span { display: block; }
+  #ogj-prototype .p-scene[data-scene="identity"] > span::before {
+    content: ""; width: clamp(40px, 90cqh, 104px); aspect-ratio: 2 / 1;
+    background:
+      linear-gradient(#a998cd, #a998cd) 20% 34% / 8% 16% no-repeat,
+      linear-gradient(#a998cd, #a998cd) 16% 62% / 18% 15% no-repeat,
+      linear-gradient(#d4c5ec, #d4c5ec) 12% center / 28% 62% no-repeat,
+      linear-gradient(#ac99cc, #ac99cc) 75% 39% / 33% 8% no-repeat,
+      linear-gradient(#c0adda, #c0adda) 65% 63% / 22% 7% no-repeat,
+      #e8dff4;
+    clip-path: polygon(6% 0, 94% 0, 94% 12%, 100% 12%, 100% 88%, 94% 88%, 94% 100%, 6% 100%, 6% 88%, 0 88%, 0 12%, 6% 12%);
+  }
 }
 #ogj-prototype .p-scene[data-scene="resources"] { --p-scene-dots: #b9cbc0; --p-scene-wash: #eaf0e6; }
 #ogj-prototype .p-scene[data-scene="resources"] > span::before {
@@ -1149,7 +1163,7 @@
   </div>
 </template>
 
-<template data-screen="roles" data-title="我的身份">
+<template data-screen="roles" data-title="我的身份" data-scene="identity">
   <div class="p-content org-flow">
     <header class="p-hero">
       <h2>我的身份</h2>
@@ -1171,7 +1185,6 @@
         </template>
       </div>
     </section>
-    <button type="button" class="p-link" data-go="account">返回我的</button>
   </div>
 </template>
 
