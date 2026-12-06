@@ -16,7 +16,8 @@
   const events = {
     shanghai: {
       name: '周末 Game Jam', intro: '用 48 小时组队做一款小游戏，周日现场试玩。', city: '上海',
-      date: '12 月 19 日–20 日', host: '上海独立游戏社', sponsor: 'Action&Link', sponsorLogo: 'actionlink', score: '4',
+      date: '12 月 19 日–20 日', host: '上海独立游戏社', score: '4',
+      assignments: { cohost: ['campus', 'meetup'], sponsor: ['actionlink'], media: ['founderpark'], product: ['actionlink'], venue: ['caohejing'] },
       schedule: '12 月 19 日 09:30 签到与揭题\n12 月 19 日 11:00 组队创作\n12 月 20 日 15:00 作品展示与试玩'
     },
     shenzhen: {
@@ -30,7 +31,16 @@
       schedule: '12 月 26 日 10:00 开场与组队\n12 月 26 日 12:00 开发\n12 月 27 日 15:00 作品演示'
     }
   };
-  const categories = { sponsor: '赞助方', media: '媒体合作方', venue: '场地合作方' };
+  const categories = { sponsor: '赞助方', media: '媒体合作方', product: '产品合作方', venue: '场地合作方' };
+  const roleSummaries = {
+    organizer: '发起活动或受邀协办',
+    sponsor: '提供经费、奖品或其他支持',
+    media: '提供活动报道、拍摄或传播',
+    product: '提供软件、授权或技术支持',
+    venue: '提供空间、设备和可用档期'
+  };
+  const organizerDirectory = { campus: '高校游戏制作社', meetup: '独立开发者沙龙' };
+  const roleStatusLabels = { unverified: '申请', pending: '待审核', approved: '已开通' };
   const partners = {
     actionlink: ['Action&Link', 'sponsor', 'Action&Link 提供体感游戏工具。'],
     kimi: ['Kimi', 'sponsor', '月之暗面研发的 AI 助手。'],
@@ -44,34 +54,37 @@
   const records = { creation: new Map(), signup: new Map(), provider: new Map() };
   const workingCreations = new Map();
   const organizerNotes = {
-    'signed-out': '微信登录后可申请发起人资格。',
     unverified: '提交基本资料与办赛经历，审核通过后可发起活动。',
     pending: '资料待审核。通过后会开放发起活动权限。',
     approved: '发起人资格已通过，可以发起活动。'
   };
-  let organizerStatus = 'signed-out';
+  let signedIn = false;
+  let organizerStatus = 'unverified';
   let creationSequence = 0;
   const trail = [];
   let current = { name: 'home', params: {} };
 
   function bindings(params) {
     const event = events[params.event] || events.shanghai;
+    const assignments = event.assignments || {};
+    const sponsor = assignments.sponsor?.[0];
     const partner = partners[params.partner] || partners.actionlink;
     const category = params.category || partner[1];
+    const providerRecord = records.provider.get(category);
     const submitted = params.mode === 'submit';
     const experienced = values.organizerExperience === '有';
     const approved = organizerStatus === 'approved';
     return {
       ...values,
       eventName: event.name, eventIntro: event.intro, eventCity: event.city, eventDate: event.date,
-      eventHost: event.host, eventSponsor: event.sponsor, eventSponsorLogo: event.sponsorLogo,
+      eventHost: event.host, eventSponsor: partners[sponsor]?.[0], eventSponsorLogo: sponsor, eventAssignments: assignments,
       eventScore: event.score, eventSchedule: event.schedule,
-      partnerName: partner[0], partnerCategory: categories[partner[1]], partnerDescription: partner[2],
+      partnerName: partner[0], partnerCategory: categories[category], partnerDescription: partner[2],
       categoryLabel: categories[category],
       roleLabel: params.role === 'audience' ? '观众' : '选手',
+      accountState: signedIn ? 'signed-in' : 'signed-out',
       organizerStatus,
-      accountLabel: organizerStatus === 'signed-out' ? '尚未登录 · 演示预览' : '微信演示账号',
-      accountOrganizerNote: organizerNotes[organizerStatus],
+      accountLabel: signedIn ? '微信演示账号' : '尚未登录 · 演示预览',
       organizerStatusLabel: approved ? '已通过 · 演示' : '待审核 · 演示',
       organizerStatusTitle: approved ? '发起人资格已通过' : '已提交发起人资料',
       organizerStatusNote: approved ? organizerNotes.approved : experienced
@@ -79,11 +92,17 @@
         : '工作人员将联系你了解办赛计划。如涉及费用，会先联系你确认。',
       organizerReviewMethod: experienced ? '核实往届活动' : '工作人员沟通审核',
       organizerReviewFee: experienced ? (approved ? '已豁免' : '经历核实后免收') : '如需收取，将提前确认',
+      providerRecordName: providerRecord?.name,
+      providerStatus: providerRecord?.status,
+      providerStatusLabel: roleStatusLabels[providerRecord?.status],
+      providerStatusTitle: providerRecord?.status === 'approved' ? '合作身份已开通' : '申请已记录',
+      createCohostNames: values.createCohosts?.split('、').map((key) => organizerDirectory[key]).filter(Boolean).join('、'),
       createDateLabel: values.createDate?.replace('T', ' '),
       createEndDateLabel: values.createEndDate?.replace('T', ' '),
       createRegistrationEndLabel: values.createRegistrationEnd?.replace('T', ' '),
       createModeLabel: submitted ? '已提交活动审核' : '草稿已保存',
-      createModeNote: submitted ? '活动通过发布审核后才会公开。平台会跟进提交的资源需求。' : '演示草稿已暂存在本次预览，可返回继续编辑。'
+      createModeNote: submitted ? '活动通过发布审核后才会公开。平台会跟进提交的资源需求。' : '演示草稿已暂存在本次预览，可返回继续编辑。',
+      createCohostStatus: submitted ? '待接受邀请' : '计划邀请'
     };
   }
 
@@ -99,21 +118,76 @@
     }
   }
 
+  function fillCreditLogo(tile, name, key) {
+    const source = logos.get(key);
+    if (source) {
+      const image = document.createElement('img');
+      image.alt = '';
+      image.src = source;
+      if (key === 'founderpark') image.classList.add('p-logo-monochrome');
+      tile.append(image);
+    } else {
+      tile.textContent = [...name][0].toUpperCase();
+    }
+    tile.hidden = false;
+  }
+
   function populateCreditLogos(view, data) {
     for (const tile of view.querySelectorAll('[data-credit-logo]')) {
       const label = tile.dataset.creditLogo;
       const name = data[label];
-      if (!name) continue;
-      const source = logos.get(data[label + 'Logo']);
-      if (source) {
-        const image = document.createElement('img');
-        image.alt = '';
-        image.src = source;
-        tile.append(image);
-      } else {
-        tile.textContent = [...name][0].toUpperCase();
+      if (name) fillCreditLogo(tile, name, data[label + 'Logo']);
+    }
+  }
+
+  function populateAssignments(view, assignments) {
+    for (const row of view.querySelectorAll('[data-event-assignment]')) {
+      const role = row.dataset.eventAssignment;
+      const members = assignments[role] || [];
+      if (!members.length && role !== 'sponsor') continue;
+      row.hidden = false;
+      const cell = row.querySelector('dd');
+      if (!members.length) continue;
+      cell.textContent = '';
+      for (const key of members) {
+        const name = organizerDirectory[key] || partners[key][0];
+        const credit = document.createElement('span');
+        credit.className = 'p-credit';
+        const tile = document.createElement('span');
+        tile.className = 'p-credit-logo';
+        tile.setAttribute('aria-hidden', 'true');
+        fillCreditLogo(tile, name, key);
+        credit.append(tile, name);
+        cell.append(credit);
       }
-      tile.hidden = false;
+    }
+  }
+
+  function populateRoleOptions(view) {
+    const template = view.querySelector('template[data-role-options]');
+    if (!template) return;
+    for (const [role, summary] of Object.entries(roleSummaries)) {
+      const row = template.content.cloneNode(true);
+      const organizer = role === 'organizer';
+      const status = organizer ? organizerStatus : records.provider.get(role)?.status || 'unverified';
+      const button = row.querySelector('button');
+      button.dataset.go = organizer ? 'organizer-application' : 'provider-form';
+      if (!organizer) button.dataset.params = 'category=' + role;
+      row.querySelector('[data-role-name]').textContent = organizer ? '活动组织者' : categories[role];
+      row.querySelector('[data-role-summary]').textContent = summary;
+      row.querySelector('[data-role-status]').textContent = roleStatusLabels[status];
+      template.before(row);
+    }
+  }
+
+  function populateCohostOptions(view) {
+    const template = view.querySelector('template[data-cohost-options]');
+    if (!template) return;
+    for (const [key, name] of Object.entries(organizerDirectory)) {
+      const option = template.content.cloneNode(true);
+      option.querySelector('input').value = key;
+      option.querySelector('span').textContent = name;
+      template.before(option);
     }
   }
 
@@ -131,10 +205,14 @@
       element.textContent = data[element.dataset.bind] || element.dataset.fallback || '—';
     }
     populateCreditLogos(view, data);
+    populateAssignments(view, data.eventAssignments);
+    populateRoleOptions(view);
+    populateCohostOptions(view);
     for (const template of view.querySelectorAll('template[data-record-list]')) {
       for (const record of [...records[template.dataset.recordList].values()].reverse()) {
         const row = template.content.cloneNode(true);
-        for (const label of row.querySelectorAll('[data-record-text]')) label.textContent = record[label.dataset.recordText] || '';
+        const recordData = { ...record, statusLabel: roleStatusLabels[record.status] };
+        for (const label of row.querySelectorAll('[data-record-text]')) label.textContent = recordData[label.dataset.recordText] || '';
         const target = row.querySelector('[data-go]');
         if (target && record.params) target.dataset.params = record.params;
         if (target && record.route) target.dataset.go = record.route;
@@ -202,14 +280,23 @@
   }
 
   function completeForm(form) {
-    if (form.hasAttribute('data-organizer-form')) {
+    const submittedProvider = current.name === 'provider-form';
+    if (form.hasAttribute('data-organizer-form') || submittedProvider) {
       for (const field of form.querySelectorAll('input:not([type]), textarea')) field.value = field.value.trim();
     }
     if (!form.reportValidity()) return;
-    captureForm(form);
+    if (submittedProvider) {
+      const category = current.params.category;
+      records.provider.set(category, {
+        name: new FormData(form).get('providerName'), category: categories[category], status: 'pending',
+        params: 'category=' + category
+      });
+    } else {
+      captureForm(form);
+    }
     const submittedApplication = current.name === 'organizer-application';
     if (submittedApplication) organizerStatus = 'pending';
-    navigate(form.dataset.formGo, form.dataset.params, submittedApplication);
+    navigate(form.dataset.formGo, form.dataset.params, submittedApplication || submittedProvider);
   }
 
   function render(focusTarget) {
@@ -233,29 +320,35 @@
     (isHome ? home : shell).scrollIntoView({ block: 'start' });
   }
 
-  function accessibleRoute(name) {
+  function accessibleRoute(name, params) {
+    if (name === 'roles' && !signedIn) return 'login';
+    if (name === 'provider-form' || name === 'provider-result') {
+      if (!signedIn) return 'login';
+      return records.provider.has(params.category) ? 'provider-result' : 'provider-form';
+    }
     if (!name.startsWith('create') && name !== 'organizer-application' && name !== 'organizer-status') return name;
-    if (organizerStatus === 'signed-out') return 'organizer-login';
+    if (!signedIn) return 'login';
     if (organizerStatus === 'unverified') return 'organizer-application';
     if (organizerStatus === 'pending' || name === 'organizer-application') return 'organizer-status';
     return name;
   }
 
   function navigate(target, params = '', replace = false) {
-    const name = accessibleRoute(target);
+    const requested = Object.fromEntries(new URLSearchParams(params));
+    const combined = { ...current.params, ...requested };
+    const name = accessibleRoute(target, combined);
     if (name !== 'home' && !screens.has(name)) throw new Error('Unknown prototype screen: ' + name);
     if (name === 'home') {
       trail.length = 0;
       current = { name: 'home', params: {} };
     } else {
       if (!replace && current.name !== name) trail.push(current);
-      const requested = Object.fromEntries(new URLSearchParams(params));
-      const combined = { ...current.params, ...requested };
+      if (name === 'login') combined.next = target === 'login' ? 'roles' : target;
       if (name === 'create') {
         combined.record = requested.record || 'draft-' + ++creationSequence;
       }
       if (combined.partner && partners[combined.partner] && name === 'partner') {
-        combined.category = partners[combined.partner][1];
+        combined.category = requested.category || partners[combined.partner][1];
       }
       if (name === 'create-result' && !requested.record) {
         const record = combined.record;
@@ -276,9 +369,6 @@
           role: combined.role === 'audience' ? '观众报名' : '选手报名',
           params: new URLSearchParams({ event: combined.event || 'shanghai' }).toString()
         });
-      }
-      if (name === 'provider-result') {
-        records.provider.set(combined.category, { name: values.providerName, category: categories[combined.category] });
       }
       current = { name, params: combined };
     }
@@ -312,7 +402,7 @@
       completeForm(form);
       return;
     }
-    const element = event.target.closest('[data-go], [data-back], [data-event-toggle], [data-organizer-action]');
+    const element = event.target.closest('[data-go], [data-back], [data-event-toggle], [data-organizer-action], [data-account-action]');
     if (!element || !root.contains(element)) return;
     event.preventDefault();
     if (element.hasAttribute('data-event-toggle')) {
@@ -322,11 +412,14 @@
       if (form) captureForm(form);
       do {
         current = trail.pop() || { name: 'home', params: {} };
-      } while (accessibleRoute(current.name) !== current.name || (current.name === 'organizer-login' && organizerStatus !== 'signed-out'));
+      } while (accessibleRoute(current.name, current.params) !== current.name || (current.name === 'login' && signedIn));
       render(true);
-    } else if (element.dataset.organizerAction === 'login' && organizerStatus === 'signed-out') {
-      organizerStatus = 'unverified';
-      navigate(current.params.next === 'account' ? 'account' : 'organizer-application', '', true);
+    } else if (element.dataset.accountAction === 'login') {
+      signedIn = true;
+      navigate(current.params.next || 'roles', '', true);
+    } else if (element.dataset.accountAction === 'approve-provider') {
+      records.provider.get(current.params.category).status = 'approved';
+      render(true);
     } else if (element.dataset.organizerAction === 'approve' && organizerStatus === 'pending') {
       organizerStatus = 'approved';
       render(true);

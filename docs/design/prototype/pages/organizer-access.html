@@ -1,15 +1,37 @@
-<template data-screen="organizer-login" data-title="登录 / 注册">
+<template data-screen="login" data-title="登录 / 注册">
   <div class="p-content org-flow">
     <header class="p-hero">
-      <h2>登录后发起活动</h2>
-      <p>使用微信登录。首次登录会创建账号，再填写发起人资料。</p>
+      <h2>微信登录 / 注册</h2>
+      <p>首次登录会创建账号。用同一个账号报名，也可以按需申请多个办赛身份。</p>
+    </header>
+    <button type="button" class="p-primary" data-account-action="login">微信登录 / 注册</button>
+    <p class="p-muted">原型体验使用演示账号。</p>
+  </div>
+</template>
+
+<template data-screen="roles" data-title="我的身份">
+  <div class="p-content org-flow">
+    <header class="p-hero">
+      <h2>我的身份</h2>
+      <p>同一个账号可申请多个身份。每种身份单独审核，开通后可同时使用。</p>
     </header>
     <section class="p-card">
-      <h3>申请发起人资格</h3>
-      <ol class="p-steps"><li>提交基本资料和办赛经历</li><li>等待平台审核</li><li>通过后填写活动信息并申请资源</li></ol>
+      <h3>参加活动 <span class="p-tag">普通用户</span></h3>
+      <p class="p-muted">报名时选择当场是观众还是选手。</p>
+      <button type="button" class="p-link" data-go="home">浏览活动</button>
     </section>
-    <button type="button" class="p-primary" data-organizer-action="login">微信登录 / 注册</button>
-    <p class="p-muted">原型体验使用演示账号。</p>
+    <section class="p-card">
+      <h3>办赛身份</h3>
+      <div class="org-account-list">
+        <template data-role-options>
+          <button type="button" data-go="organizer-application">
+            <span class="org-account-label"><strong data-role-name></strong><small data-role-summary></small></span>
+            <span class="p-tag org-role-status" data-role-status></span>
+          </button>
+        </template>
+      </div>
+    </section>
+    <button type="button" class="p-link" data-go="account">返回我的</button>
   </div>
 </template>
 
@@ -48,7 +70,10 @@
       <h3>平台如何运营</h3>
       <p class="p-muted">OpenGameJams 以非营利为目的，帮助社区组织 Game Jam。若收取人工审核费，费用用于覆盖工作人员沟通与资料核实的成本。</p>
     </section>
-    <div class="org-actions"><button type="submit" class="p-primary">提交发起人审核 <span aria-hidden="true">→</span></button></div>
+    <div class="org-actions">
+      <button type="submit" class="p-primary">提交发起人审核 <span aria-hidden="true">→</span></button>
+      <button type="button" class="p-link" data-go="roles">查看其他身份</button>
+    </div>
   </form>
 </template>
 
@@ -69,7 +94,7 @@
     </section>
     <div class="org-actions">
       <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <span aria-hidden="true">→</span></button>
-      <button type="button" class="p-link" data-go="account">查看我的</button>
+      <button type="button" class="p-link" data-go="roles">管理我的身份</button>
     </div>
     <details class="p-card org-demo" data-field="organizerStatus" data-value="pending" hidden>
       <summary>原型演示</summary>

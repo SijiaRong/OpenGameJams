@@ -31,7 +31,7 @@
   <div class="p-content provider-flow">
     <section class="p-hero provider-hero">
       <h2>我能提供资源</h2>
-      <p>选择你能提供的资源。通过审核后，不同活动的主办方都能发现你。</p>
+      <p>用同一个账号申请你能提供的资源。每类通过审核后，活动主办方都可以联系你。</p>
     </section>
     <section class="p-list provider-options" aria-label="资源类型">
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=venue">
@@ -47,6 +47,11 @@
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=media">
         <span class="provider-marker provider-marker--media" aria-hidden="true">媒</span>
         <span class="provider-option-copy"><strong>媒体合作</strong><small class="p-muted">预热、拍摄或赛后报道</small></span>
+        <span class="provider-chevron" aria-hidden="true"></span>
+      </button>
+      <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=product">
+        <span class="provider-marker" aria-hidden="true">产</span>
+        <span class="provider-option-copy"><strong>产品合作</strong><small class="p-muted">软件授权、API、设备或技术支持</small></span>
         <span class="provider-chevron" aria-hidden="true"></span>
       </button>
     </section>
@@ -119,6 +124,18 @@
         </label>
       </section>
 
+      <section class="p-card provider-fields" data-if-category="product" aria-label="产品合作信息">
+        <h3>产品合作信息</h3>
+        <label class="p-field">
+          <span>产品或服务名称</span>
+          <input name="providerProduct" maxlength="80" required placeholder="例如：游戏音效工具">
+        </label>
+        <label class="p-field">
+          <span>可提供的额度、授权或支持方式</span>
+          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：50 个活动授权，提供入门教程和答疑"></textarea>
+        </label>
+      </section>
+
       <section class="p-card provider-fields" aria-label="公开范围">
         <h3>公开范围</h3>
         <label class="provider-consent">
@@ -136,19 +153,25 @@
   <div class="p-content provider-flow">
     <section class="p-hero provider-hero">
       <span class="provider-success-mark" aria-hidden="true">✓</span>
-      <h2>申请已记录</h2>
-      <p>演示回执。正式申请会先进入资料审核。</p>
+      <h2 data-bind="providerStatusTitle">申请已记录</h2>
+      <p>演示回执。每种合作身份单独审核。</p>
     </section>
     <section class="p-card provider-fields" aria-label="申请摘要">
       <dl class="provider-facts">
-        <div><dt>合作方</dt><dd data-bind="providerName">示例合作方</dd></div>
+        <div><dt>合作方</dt><dd data-bind="providerRecordName">示例合作方</dd></div>
         <div><dt>资源类型</dt><dd data-bind="categoryLabel">场地</dd></div>
+        <div><dt>状态</dt><dd data-bind="providerStatusLabel">待审核</dd></div>
       </dl>
       <p class="p-muted">审核通过并确认公开范围后，资料可在资源目录中展示。</p>
     </section>
     <div class="p-list">
-      <button type="button" class="p-primary" data-go="directory">查看办赛资源</button>
+      <button type="button" class="p-primary" data-go="roles">管理我的身份</button>
+      <button type="button" class="p-link" data-go="directory">查看办赛资源</button>
       <button type="button" class="p-link" data-go="home">返回首页</button>
     </div>
+    <details class="p-card" data-field="providerStatus" data-value="pending" hidden>
+      <summary>原型演示</summary>
+      <button type="button" class="p-secondary" data-account-action="approve-provider">模拟该身份审核通过</button>
+    </details>
   </div>
 </template>

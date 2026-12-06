@@ -37,6 +37,7 @@
 #ogj-prototype .p-credit { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 7px; font-weight: 750; overflow-wrap: anywhere; }
 #ogj-prototype .p-credit-logo { display: grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; overflow: hidden; border-radius: 7px; background: #fff; color: var(--p-purple); font-size: 14px; font-weight: 800; line-height: 1; }
 #ogj-prototype .p-credit-logo img { display: block; width: 84%; height: 84%; object-fit: contain; }
+#ogj-prototype img.p-logo-monochrome { filter: brightness(0); }
 #ogj-prototype .p-steps { margin: 0; padding-left: 19px; display: grid; gap: 7px; }
 #ogj-prototype button, #ogj-prototype input, #ogj-prototype select, #ogj-prototype textarea { font: inherit; color: inherit; }
 #ogj-prototype button { cursor: inherit; }
@@ -454,7 +455,7 @@
 
   .event-flow .event-people > div {
     display: grid;
-    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
     gap: 7px;
     align-items: center;
   }
@@ -463,6 +464,7 @@
   .event-flow .event-people dd {
     margin: 0;
   }
+  .event-flow .event-assignment-list { display:flex; align-items:center; gap:5px 10px; flex-wrap:wrap; }
 
   .event-flow .event-people dt {
     color: var(--event-muted);
@@ -629,10 +631,14 @@
       </div>
     </section>
     <section class="p-card">
-      <h3 class="event-section-title">主办与合作</h3>
+      <h3 class="event-section-title">活动分工</h3>
       <dl class="event-people">
         <div><dt>主办方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventHost" hidden></span><span data-bind="eventHost">上海独立游戏社</span></dd></div>
-        <div><dt>赞助方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventSponsor" hidden></span><span data-bind="eventSponsor" data-fallback="招募中">Action&amp;Link</span></dd></div>
+        <div data-event-assignment="cohost" hidden><dt>协办方</dt><dd class="event-assignment-list"></dd></div>
+        <div data-event-assignment="sponsor" hidden><dt>赞助方</dt><dd class="event-assignment-list">招募中</dd></div>
+        <div data-event-assignment="media" hidden><dt>媒体合作方</dt><dd class="event-assignment-list"></dd></div>
+        <div data-event-assignment="product" hidden><dt>产品合作方</dt><dd class="event-assignment-list"></dd></div>
+        <div data-event-assignment="venue" hidden><dt>场地合作方</dt><dd class="event-assignment-list"></dd></div>
       </dl>
       <button class="p-link event-rating-link" type="button" data-go="rating">查看组织者星级 <span aria-hidden="true">›</span></button>
     </section>
@@ -749,10 +755,10 @@
   .org-flow .org-account p { margin:0; }
   .org-flow .org-account-list { display:grid; }
   .org-flow .org-account-list button { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; min-height:45px; border:0; border-bottom:1px solid #eae0c9; padding:7px 0; text-align:left; background:transparent; color:#191a1b; font:inherit; }
-  .org-flow .org-record { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:42px; border-bottom:1px solid #eae0c9; padding:7px 0; }
   .org-flow .org-account-list button:last-child { border-bottom:0; }
   .org-flow .org-account-label { display:grid; gap:2px; min-width:0; }
   .org-flow .org-account-label small { font-size:11px; color:#615b55; }
+  .org-flow .org-role-status { flex:none; }
 </style>
 
 <template data-screen="create" data-title="发起活动">
@@ -764,9 +770,24 @@
     </header>
     <section class="p-card org-fields" aria-label="活动介绍">
       <label class="p-field"><span>活动名称</span><input name="createName" maxlength="60" placeholder="例如：周末 Game Jam" required></label>
-      <label class="p-field"><span>公开主办方名称</span><input name="createHost" maxlength="60" placeholder="团队、机构或个人名称" required></label>
       <label class="p-field"><span>首页一句话介绍（最多 40 字）</span><input name="createIntro" maxlength="40" placeholder="例如：48 小时组队做游戏，周日现场试玩。" required></label>
       <label class="p-field"><span>详细介绍</span><textarea name="createDescription" maxlength="1000" rows="4" placeholder="活动主题、参与方式、作品提交或展示安排" required></textarea></label>
+    </section>
+    <section class="p-card org-fields" aria-label="主办与协办">
+      <h3>主办与协办</h3>
+      <dl class="org-info">
+        <div><dt>主办方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="createHost" hidden></span><span data-bind="createHost"></span></dd></div>
+      </dl>
+      <p class="p-muted">每场活动只有一个主办方。由当前已通过审核的组织者负责发布和报名管理。</p>
+      <fieldset class="org-fieldset">
+        <legend><strong>邀请协办方（选填，可多选）</strong></legend>
+        <div class="org-choices">
+          <template data-cohost-options>
+            <label class="org-choice"><input type="checkbox" name="createCohosts"><span></span></label>
+          </template>
+        </div>
+        <p class="p-muted">可邀请其他已认证的组织者。对方接受后，才会列在活动页。</p>
+      </fieldset>
     </section>
     <section class="p-card org-fields" aria-label="时间地点">
       <h3>时间地点</h3>
@@ -826,6 +847,7 @@
           <label class="org-choice"><input type="checkbox" name="createResources" value="赞助">赞助</label>
           <label class="org-choice" data-field="createFormat" data-value="线下|线上与线下" hidden><input type="checkbox" name="createResources" value="场地" disabled>场地</label>
           <label class="org-choice"><input type="checkbox" name="createResources" value="媒体合作">媒体合作</label>
+          <label class="org-choice"><input type="checkbox" name="createResources" value="产品合作">产品合作</label>
         </div>
         <p class="p-muted">预计参赛 <strong data-bind="createParticipants"></strong> 人<span data-field="createAudienceOpen" data-value="开放" hidden>，预计观众 <strong data-bind="createAudienceCount"></strong> 人</span>。人数与参与人群会带入资源需求。</p>
       </fieldset>
@@ -848,6 +870,11 @@
       <h3>媒体合作需求</h3>
       <label class="p-field"><span>希望媒体提供哪些支持？</span><textarea name="createMediaNeeds" maxlength="400" rows="3" placeholder="例如：活动预热、现场摄影、作品试玩报道或赛后专访" required disabled></textarea></label>
       <label class="p-field"><span>传播目标与可配合事项</span><textarea name="createMediaPlan" maxlength="400" rows="3" placeholder="例如：面向本地开发者，可提供现场采访和经授权的活动照片" required disabled></textarea></label>
+    </section>
+    <section class="p-card org-fields" data-field="createResources" data-value="产品合作" hidden>
+      <h3>产品合作需求</h3>
+      <label class="p-field"><span>需要的产品或服务</span><textarea name="createProductNeeds" maxlength="400" rows="3" placeholder="例如：游戏音效工具，供预计 20 支队伍使用" required disabled></textarea></label>
+      <label class="p-field"><span>接入与技术支持要求</span><textarea name="createProductSupport" maxlength="400" rows="3" placeholder="例如：授权期限、开通人数、教程或现场答疑" required disabled></textarea></label>
     </section>
     <div class="org-actions">
       <button type="submit" class="p-primary">预览活动 <span aria-hidden="true">→</span></button>
@@ -880,6 +907,11 @@
         <div><dt>观众报名</dt><dd data-bind="createAudienceOpen"></dd></div>
         <div data-field="createSchedule" hidden><dt>初步日程</dt><dd class="org-multiline" data-bind="createSchedule"></dd></div>
       </dl>
+    </section>
+    <section class="p-card" data-field="createCohostNames" hidden>
+      <h3>协办邀请</h3>
+      <p data-bind="createCohostNames"></p>
+      <p class="p-muted">提交后等待对方接受。接受后才会公开显示协办名称。</p>
     </section>
     <section class="p-card" aria-label="资源对接资料">
       <span class="p-tag">资源对接资料</span>
@@ -915,6 +947,13 @@
           <div><dt>合作安排</dt><dd class="org-multiline" data-bind="createMediaPlan"></dd></div>
         </dl>
       </section>
+      <section class="org-preview-section" data-field="createResources" data-value="产品合作" hidden>
+        <h4>产品合作</h4>
+        <dl class="org-info">
+          <div><dt>产品服务</dt><dd class="org-multiline" data-bind="createProductNeeds"></dd></div>
+          <div><dt>接入支持</dt><dd class="org-multiline" data-bind="createProductSupport"></dd></div>
+        </dl>
+      </section>
     </section>
     <div class="org-actions">
       <button type="button" class="p-primary" data-go="create-result" data-params="mode=submit">提交活动审核</button>
@@ -937,6 +976,7 @@
         <div><dt>活动形式</dt><dd data-bind="createFormat"></dd></div>
         <div><dt>开始时间</dt><dd data-bind="createDateLabel"></dd></div>
         <div><dt>资源需求</dt><dd data-bind="createResources" data-fallback="未选择">未选择</dd></div>
+        <div data-field="createCohostNames" hidden><dt>协办邀请</dt><dd><span data-bind="createCohostNames"></span> · <span data-bind="createCohostStatus"></span></dd></div>
       </dl>
     </section>
     <div class="org-actions">
@@ -953,12 +993,11 @@
       <div><h2>我的</h2><p data-bind="accountLabel"></p></div>
     </header>
     <section class="p-card">
-      <h3>发起人资格</h3>
-      <p class="p-muted" data-bind="accountOrganizerNote"></p>
+      <h3>我的身份</h3>
+      <p class="p-muted">同一账号可申请活动组织者、赞助方及合作身份。</p>
       <div class="org-actions">
-        <button type="button" class="p-secondary" data-go="organizer-login" data-params="next=account" data-field="organizerStatus" data-value="signed-out" hidden>微信登录 / 注册</button>
-        <button type="button" class="p-secondary" data-go="organizer-application" data-field="organizerStatus" data-value="unverified" hidden>申请发起人资格</button>
-        <button type="button" class="p-secondary" data-go="organizer-status" data-field="organizerStatus" data-value="pending|approved" hidden>查看审核记录</button>
+        <button type="button" class="p-primary" data-go="roles" data-field="accountState" data-value="signed-out" hidden>微信登录 / 注册</button>
+        <button type="button" class="p-secondary" data-go="roles" data-field="accountState" data-value="signed-in" hidden>管理我的身份</button>
       </div>
     </section>
     <section class="p-card">
@@ -985,31 +1024,53 @@
       <h3>我的办赛资源</h3>
       <div class="org-account-list">
         <template data-record-list="provider">
-          <div class="org-record">
+          <button type="button" data-go="provider-result">
             <span class="org-account-label"><strong data-record-text="name"></strong><small data-record-text="category"></small></span>
-            <span class="p-tag">待审核</span>
-          </div>
+            <span class="p-tag" data-record-text="statusLabel"></span>
+          </button>
         </template>
         <button type="button" data-go="provider">
-          <span class="org-account-label"><strong>我能提供资源</strong><small>提供场地、赞助或媒体合作</small></span><span aria-hidden="true">›</span>
+          <span class="org-account-label"><strong>我能提供资源</strong><small>提供场地、赞助、媒体或产品合作</small></span><span aria-hidden="true">›</span>
         </button>
       </div>
     </section>
   </div>
 </template>
 
-<template data-screen="organizer-login" data-title="登录 / 注册">
+<template data-screen="login" data-title="登录 / 注册">
   <div class="p-content org-flow">
     <header class="p-hero">
-      <h2>登录后发起活动</h2>
-      <p>使用微信登录。首次登录会创建账号，再填写发起人资料。</p>
+      <h2>微信登录 / 注册</h2>
+      <p>首次登录会创建账号。用同一个账号报名，也可以按需申请多个办赛身份。</p>
+    </header>
+    <button type="button" class="p-primary" data-account-action="login">微信登录 / 注册</button>
+    <p class="p-muted">原型体验使用演示账号。</p>
+  </div>
+</template>
+
+<template data-screen="roles" data-title="我的身份">
+  <div class="p-content org-flow">
+    <header class="p-hero">
+      <h2>我的身份</h2>
+      <p>同一个账号可申请多个身份。每种身份单独审核，开通后可同时使用。</p>
     </header>
     <section class="p-card">
-      <h3>申请发起人资格</h3>
-      <ol class="p-steps"><li>提交基本资料和办赛经历</li><li>等待平台审核</li><li>通过后填写活动信息并申请资源</li></ol>
+      <h3>参加活动 <span class="p-tag">普通用户</span></h3>
+      <p class="p-muted">报名时选择当场是观众还是选手。</p>
+      <button type="button" class="p-link" data-go="home">浏览活动</button>
     </section>
-    <button type="button" class="p-primary" data-organizer-action="login">微信登录 / 注册</button>
-    <p class="p-muted">原型体验使用演示账号。</p>
+    <section class="p-card">
+      <h3>办赛身份</h3>
+      <div class="org-account-list">
+        <template data-role-options>
+          <button type="button" data-go="organizer-application">
+            <span class="org-account-label"><strong data-role-name></strong><small data-role-summary></small></span>
+            <span class="p-tag org-role-status" data-role-status></span>
+          </button>
+        </template>
+      </div>
+    </section>
+    <button type="button" class="p-link" data-go="account">返回我的</button>
   </div>
 </template>
 
@@ -1048,7 +1109,10 @@
       <h3>平台如何运营</h3>
       <p class="p-muted">OpenGameJams 以非营利为目的，帮助社区组织 Game Jam。若收取人工审核费，费用用于覆盖工作人员沟通与资料核实的成本。</p>
     </section>
-    <div class="org-actions"><button type="submit" class="p-primary">提交发起人审核 <span aria-hidden="true">→</span></button></div>
+    <div class="org-actions">
+      <button type="submit" class="p-primary">提交发起人审核 <span aria-hidden="true">→</span></button>
+      <button type="button" class="p-link" data-go="roles">查看其他身份</button>
+    </div>
   </form>
 </template>
 
@@ -1069,7 +1133,7 @@
     </section>
     <div class="org-actions">
       <button type="button" class="p-primary" data-go="create" data-field="organizerStatus" data-value="approved" hidden>开始填写活动 <span aria-hidden="true">→</span></button>
-      <button type="button" class="p-link" data-go="account">查看我的</button>
+      <button type="button" class="p-link" data-go="roles">管理我的身份</button>
     </div>
     <details class="p-card org-demo" data-field="organizerStatus" data-value="pending" hidden>
       <summary>原型演示</summary>
@@ -1133,11 +1197,13 @@
       <h2 data-bind="categoryLabel">赞助方</h2>
       <p class="p-muted" data-if-category="sponsor">查看资金、奖品和开发工具的合作方向。</p>
       <p class="p-muted" data-if-category="media">查看活动预热、现场拍摄和赛后报道的合作方向。</p>
+      <p class="p-muted" data-if-category="product">查看办赛工具、使用授权和技术支持。</p>
       <p class="p-muted" data-if-category="venue">查看场地位置、设备和档期咨询入口。</p>
     </div>
     <div class="resource-switch" role="group" aria-label="资源类别">
       <button type="button" data-go="directory" data-params="category=sponsor" data-category-tab="sponsor">赞助方</button>
       <button type="button" data-go="directory" data-params="category=media" data-category-tab="media">媒体合作方</button>
+      <button type="button" data-go="directory" data-params="category=product" data-category-tab="product">产品合作方</button>
       <button type="button" data-go="directory" data-params="category=venue" data-category-tab="venue">场地合作方</button>
     </div>
     <section class="resource-list" data-if-category="sponsor" aria-label="赞助方名单">
@@ -1166,6 +1232,12 @@
       <button class="resource-row" type="button" data-go="partner" data-params="partner=founderpark&amp;category=media">
         <span class="resource-logo"><img data-image="founderpark" alt=""></span>
         <span class="resource-text"><strong>Founder Park</strong><small>科技创业者社区</small></span><span class="resource-arrow" aria-hidden="true">›</span>
+      </button>
+    </section>
+    <section class="resource-list" data-if-category="product" aria-label="产品合作方名单">
+      <button class="resource-row" type="button" data-go="partner" data-params="partner=actionlink&amp;category=product">
+        <span class="resource-logo"><img data-image="actionlink" alt=""></span>
+        <span class="resource-text"><strong>Action&amp;Link</strong><small>体感游戏工具与技术支持</small></span><span class="resource-arrow" aria-hidden="true">›</span>
       </button>
     </section>
     <section class="resource-list" data-if-category="venue" aria-label="场地合作方名单">
@@ -1201,6 +1273,10 @@
     <section class="p-card" data-if-category="media">
       <h3>合作询问</h3>
       <p>说明目标受众、活动时间和可提供的素材，再选定希望沟通的预热、拍摄或报道形式。</p>
+    </section>
+    <section class="p-card" data-if-category="product">
+      <h3>产品合作询问</h3>
+      <p>说明需要的产品、预计使用人数、授权周期和现场技术支持。</p>
     </section>
     <section class="p-card" data-if-category="venue">
       <h3>场地询问</h3>
@@ -1289,7 +1365,7 @@
   <div class="p-content provider-flow">
     <section class="p-hero provider-hero">
       <h2>我能提供资源</h2>
-      <p>选择你能提供的资源。通过审核后，不同活动的主办方都能发现你。</p>
+      <p>用同一个账号申请你能提供的资源。每类通过审核后，活动主办方都可以联系你。</p>
     </section>
     <section class="p-list provider-options" aria-label="资源类型">
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=venue">
@@ -1305,6 +1381,11 @@
       <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=media">
         <span class="provider-marker provider-marker--media" aria-hidden="true">媒</span>
         <span class="provider-option-copy"><strong>媒体合作</strong><small class="p-muted">预热、拍摄或赛后报道</small></span>
+        <span class="provider-chevron" aria-hidden="true"></span>
+      </button>
+      <button class="p-card provider-option" type="button" data-go="provider-form" data-params="category=product">
+        <span class="provider-marker" aria-hidden="true">产</span>
+        <span class="provider-option-copy"><strong>产品合作</strong><small class="p-muted">软件授权、API、设备或技术支持</small></span>
         <span class="provider-chevron" aria-hidden="true"></span>
       </button>
     </section>
@@ -1377,6 +1458,18 @@
         </label>
       </section>
 
+      <section class="p-card provider-fields" data-if-category="product" aria-label="产品合作信息">
+        <h3>产品合作信息</h3>
+        <label class="p-field">
+          <span>产品或服务名称</span>
+          <input name="providerProduct" maxlength="80" required placeholder="例如：游戏音效工具">
+        </label>
+        <label class="p-field">
+          <span>可提供的额度、授权或支持方式</span>
+          <textarea name="providerOffer" required maxlength="180" rows="3" placeholder="例如：50 个活动授权，提供入门教程和答疑"></textarea>
+        </label>
+      </section>
+
       <section class="p-card provider-fields" aria-label="公开范围">
         <h3>公开范围</h3>
         <label class="provider-consent">
@@ -1394,20 +1487,26 @@
   <div class="p-content provider-flow">
     <section class="p-hero provider-hero">
       <span class="provider-success-mark" aria-hidden="true">✓</span>
-      <h2>申请已记录</h2>
-      <p>演示回执。正式申请会先进入资料审核。</p>
+      <h2 data-bind="providerStatusTitle">申请已记录</h2>
+      <p>演示回执。每种合作身份单独审核。</p>
     </section>
     <section class="p-card provider-fields" aria-label="申请摘要">
       <dl class="provider-facts">
-        <div><dt>合作方</dt><dd data-bind="providerName">示例合作方</dd></div>
+        <div><dt>合作方</dt><dd data-bind="providerRecordName">示例合作方</dd></div>
         <div><dt>资源类型</dt><dd data-bind="categoryLabel">场地</dd></div>
+        <div><dt>状态</dt><dd data-bind="providerStatusLabel">待审核</dd></div>
       </dl>
       <p class="p-muted">审核通过并确认公开范围后，资料可在资源目录中展示。</p>
     </section>
     <div class="p-list">
-      <button type="button" class="p-primary" data-go="directory">查看办赛资源</button>
+      <button type="button" class="p-primary" data-go="roles">管理我的身份</button>
+      <button type="button" class="p-link" data-go="directory">查看办赛资源</button>
       <button type="button" class="p-link" data-go="home">返回首页</button>
     </div>
+    <details class="p-card" data-field="providerStatus" data-value="pending" hidden>
+      <summary>原型演示</summary>
+      <button type="button" class="p-secondary" data-account-action="approve-provider">模拟该身份审核通过</button>
+    </details>
   </div>
 </template>
 
@@ -1430,7 +1529,8 @@
   const events = {
     shanghai: {
       name: '周末 Game Jam', intro: '用 48 小时组队做一款小游戏，周日现场试玩。', city: '上海',
-      date: '12 月 19 日–20 日', host: '上海独立游戏社', sponsor: 'Action&Link', sponsorLogo: 'actionlink', score: '4',
+      date: '12 月 19 日–20 日', host: '上海独立游戏社', score: '4',
+      assignments: { cohost: ['campus', 'meetup'], sponsor: ['actionlink'], media: ['founderpark'], product: ['actionlink'], venue: ['caohejing'] },
       schedule: '12 月 19 日 09:30 签到与揭题\n12 月 19 日 11:00 组队创作\n12 月 20 日 15:00 作品展示与试玩'
     },
     shenzhen: {
@@ -1444,7 +1544,16 @@
       schedule: '12 月 26 日 10:00 开场与组队\n12 月 26 日 12:00 开发\n12 月 27 日 15:00 作品演示'
     }
   };
-  const categories = { sponsor: '赞助方', media: '媒体合作方', venue: '场地合作方' };
+  const categories = { sponsor: '赞助方', media: '媒体合作方', product: '产品合作方', venue: '场地合作方' };
+  const roleSummaries = {
+    organizer: '发起活动或受邀协办',
+    sponsor: '提供经费、奖品或其他支持',
+    media: '提供活动报道、拍摄或传播',
+    product: '提供软件、授权或技术支持',
+    venue: '提供空间、设备和可用档期'
+  };
+  const organizerDirectory = { campus: '高校游戏制作社', meetup: '独立开发者沙龙' };
+  const roleStatusLabels = { unverified: '申请', pending: '待审核', approved: '已开通' };
   const partners = {
     actionlink: ['Action&Link', 'sponsor', 'Action&Link 提供体感游戏工具。'],
     kimi: ['Kimi', 'sponsor', '月之暗面研发的 AI 助手。'],
@@ -1458,34 +1567,37 @@
   const records = { creation: new Map(), signup: new Map(), provider: new Map() };
   const workingCreations = new Map();
   const organizerNotes = {
-    'signed-out': '微信登录后可申请发起人资格。',
     unverified: '提交基本资料与办赛经历，审核通过后可发起活动。',
     pending: '资料待审核。通过后会开放发起活动权限。',
     approved: '发起人资格已通过，可以发起活动。'
   };
-  let organizerStatus = 'signed-out';
+  let signedIn = false;
+  let organizerStatus = 'unverified';
   let creationSequence = 0;
   const trail = [];
   let current = { name: 'home', params: {} };
 
   function bindings(params) {
     const event = events[params.event] || events.shanghai;
+    const assignments = event.assignments || {};
+    const sponsor = assignments.sponsor?.[0];
     const partner = partners[params.partner] || partners.actionlink;
     const category = params.category || partner[1];
+    const providerRecord = records.provider.get(category);
     const submitted = params.mode === 'submit';
     const experienced = values.organizerExperience === '有';
     const approved = organizerStatus === 'approved';
     return {
       ...values,
       eventName: event.name, eventIntro: event.intro, eventCity: event.city, eventDate: event.date,
-      eventHost: event.host, eventSponsor: event.sponsor, eventSponsorLogo: event.sponsorLogo,
+      eventHost: event.host, eventSponsor: partners[sponsor]?.[0], eventSponsorLogo: sponsor, eventAssignments: assignments,
       eventScore: event.score, eventSchedule: event.schedule,
-      partnerName: partner[0], partnerCategory: categories[partner[1]], partnerDescription: partner[2],
+      partnerName: partner[0], partnerCategory: categories[category], partnerDescription: partner[2],
       categoryLabel: categories[category],
       roleLabel: params.role === 'audience' ? '观众' : '选手',
+      accountState: signedIn ? 'signed-in' : 'signed-out',
       organizerStatus,
-      accountLabel: organizerStatus === 'signed-out' ? '尚未登录 · 演示预览' : '微信演示账号',
-      accountOrganizerNote: organizerNotes[organizerStatus],
+      accountLabel: signedIn ? '微信演示账号' : '尚未登录 · 演示预览',
       organizerStatusLabel: approved ? '已通过 · 演示' : '待审核 · 演示',
       organizerStatusTitle: approved ? '发起人资格已通过' : '已提交发起人资料',
       organizerStatusNote: approved ? organizerNotes.approved : experienced
@@ -1493,11 +1605,17 @@
         : '工作人员将联系你了解办赛计划。如涉及费用，会先联系你确认。',
       organizerReviewMethod: experienced ? '核实往届活动' : '工作人员沟通审核',
       organizerReviewFee: experienced ? (approved ? '已豁免' : '经历核实后免收') : '如需收取，将提前确认',
+      providerRecordName: providerRecord?.name,
+      providerStatus: providerRecord?.status,
+      providerStatusLabel: roleStatusLabels[providerRecord?.status],
+      providerStatusTitle: providerRecord?.status === 'approved' ? '合作身份已开通' : '申请已记录',
+      createCohostNames: values.createCohosts?.split('、').map((key) => organizerDirectory[key]).filter(Boolean).join('、'),
       createDateLabel: values.createDate?.replace('T', ' '),
       createEndDateLabel: values.createEndDate?.replace('T', ' '),
       createRegistrationEndLabel: values.createRegistrationEnd?.replace('T', ' '),
       createModeLabel: submitted ? '已提交活动审核' : '草稿已保存',
-      createModeNote: submitted ? '活动通过发布审核后才会公开。平台会跟进提交的资源需求。' : '演示草稿已暂存在本次预览，可返回继续编辑。'
+      createModeNote: submitted ? '活动通过发布审核后才会公开。平台会跟进提交的资源需求。' : '演示草稿已暂存在本次预览，可返回继续编辑。',
+      createCohostStatus: submitted ? '待接受邀请' : '计划邀请'
     };
   }
 
@@ -1513,21 +1631,76 @@
     }
   }
 
+  function fillCreditLogo(tile, name, key) {
+    const source = logos.get(key);
+    if (source) {
+      const image = document.createElement('img');
+      image.alt = '';
+      image.src = source;
+      if (key === 'founderpark') image.classList.add('p-logo-monochrome');
+      tile.append(image);
+    } else {
+      tile.textContent = [...name][0].toUpperCase();
+    }
+    tile.hidden = false;
+  }
+
   function populateCreditLogos(view, data) {
     for (const tile of view.querySelectorAll('[data-credit-logo]')) {
       const label = tile.dataset.creditLogo;
       const name = data[label];
-      if (!name) continue;
-      const source = logos.get(data[label + 'Logo']);
-      if (source) {
-        const image = document.createElement('img');
-        image.alt = '';
-        image.src = source;
-        tile.append(image);
-      } else {
-        tile.textContent = [...name][0].toUpperCase();
+      if (name) fillCreditLogo(tile, name, data[label + 'Logo']);
+    }
+  }
+
+  function populateAssignments(view, assignments) {
+    for (const row of view.querySelectorAll('[data-event-assignment]')) {
+      const role = row.dataset.eventAssignment;
+      const members = assignments[role] || [];
+      if (!members.length && role !== 'sponsor') continue;
+      row.hidden = false;
+      const cell = row.querySelector('dd');
+      if (!members.length) continue;
+      cell.textContent = '';
+      for (const key of members) {
+        const name = organizerDirectory[key] || partners[key][0];
+        const credit = document.createElement('span');
+        credit.className = 'p-credit';
+        const tile = document.createElement('span');
+        tile.className = 'p-credit-logo';
+        tile.setAttribute('aria-hidden', 'true');
+        fillCreditLogo(tile, name, key);
+        credit.append(tile, name);
+        cell.append(credit);
       }
-      tile.hidden = false;
+    }
+  }
+
+  function populateRoleOptions(view) {
+    const template = view.querySelector('template[data-role-options]');
+    if (!template) return;
+    for (const [role, summary] of Object.entries(roleSummaries)) {
+      const row = template.content.cloneNode(true);
+      const organizer = role === 'organizer';
+      const status = organizer ? organizerStatus : records.provider.get(role)?.status || 'unverified';
+      const button = row.querySelector('button');
+      button.dataset.go = organizer ? 'organizer-application' : 'provider-form';
+      if (!organizer) button.dataset.params = 'category=' + role;
+      row.querySelector('[data-role-name]').textContent = organizer ? '活动组织者' : categories[role];
+      row.querySelector('[data-role-summary]').textContent = summary;
+      row.querySelector('[data-role-status]').textContent = roleStatusLabels[status];
+      template.before(row);
+    }
+  }
+
+  function populateCohostOptions(view) {
+    const template = view.querySelector('template[data-cohost-options]');
+    if (!template) return;
+    for (const [key, name] of Object.entries(organizerDirectory)) {
+      const option = template.content.cloneNode(true);
+      option.querySelector('input').value = key;
+      option.querySelector('span').textContent = name;
+      template.before(option);
     }
   }
 
@@ -1545,10 +1718,14 @@
       element.textContent = data[element.dataset.bind] || element.dataset.fallback || '—';
     }
     populateCreditLogos(view, data);
+    populateAssignments(view, data.eventAssignments);
+    populateRoleOptions(view);
+    populateCohostOptions(view);
     for (const template of view.querySelectorAll('template[data-record-list]')) {
       for (const record of [...records[template.dataset.recordList].values()].reverse()) {
         const row = template.content.cloneNode(true);
-        for (const label of row.querySelectorAll('[data-record-text]')) label.textContent = record[label.dataset.recordText] || '';
+        const recordData = { ...record, statusLabel: roleStatusLabels[record.status] };
+        for (const label of row.querySelectorAll('[data-record-text]')) label.textContent = recordData[label.dataset.recordText] || '';
         const target = row.querySelector('[data-go]');
         if (target && record.params) target.dataset.params = record.params;
         if (target && record.route) target.dataset.go = record.route;
@@ -1616,14 +1793,23 @@
   }
 
   function completeForm(form) {
-    if (form.hasAttribute('data-organizer-form')) {
+    const submittedProvider = current.name === 'provider-form';
+    if (form.hasAttribute('data-organizer-form') || submittedProvider) {
       for (const field of form.querySelectorAll('input:not([type]), textarea')) field.value = field.value.trim();
     }
     if (!form.reportValidity()) return;
-    captureForm(form);
+    if (submittedProvider) {
+      const category = current.params.category;
+      records.provider.set(category, {
+        name: new FormData(form).get('providerName'), category: categories[category], status: 'pending',
+        params: 'category=' + category
+      });
+    } else {
+      captureForm(form);
+    }
     const submittedApplication = current.name === 'organizer-application';
     if (submittedApplication) organizerStatus = 'pending';
-    navigate(form.dataset.formGo, form.dataset.params, submittedApplication);
+    navigate(form.dataset.formGo, form.dataset.params, submittedApplication || submittedProvider);
   }
 
   function render(focusTarget) {
@@ -1647,29 +1833,35 @@
     (isHome ? home : shell).scrollIntoView({ block: 'start' });
   }
 
-  function accessibleRoute(name) {
+  function accessibleRoute(name, params) {
+    if (name === 'roles' && !signedIn) return 'login';
+    if (name === 'provider-form' || name === 'provider-result') {
+      if (!signedIn) return 'login';
+      return records.provider.has(params.category) ? 'provider-result' : 'provider-form';
+    }
     if (!name.startsWith('create') && name !== 'organizer-application' && name !== 'organizer-status') return name;
-    if (organizerStatus === 'signed-out') return 'organizer-login';
+    if (!signedIn) return 'login';
     if (organizerStatus === 'unverified') return 'organizer-application';
     if (organizerStatus === 'pending' || name === 'organizer-application') return 'organizer-status';
     return name;
   }
 
   function navigate(target, params = '', replace = false) {
-    const name = accessibleRoute(target);
+    const requested = Object.fromEntries(new URLSearchParams(params));
+    const combined = { ...current.params, ...requested };
+    const name = accessibleRoute(target, combined);
     if (name !== 'home' && !screens.has(name)) throw new Error('Unknown prototype screen: ' + name);
     if (name === 'home') {
       trail.length = 0;
       current = { name: 'home', params: {} };
     } else {
       if (!replace && current.name !== name) trail.push(current);
-      const requested = Object.fromEntries(new URLSearchParams(params));
-      const combined = { ...current.params, ...requested };
+      if (name === 'login') combined.next = target === 'login' ? 'roles' : target;
       if (name === 'create') {
         combined.record = requested.record || 'draft-' + ++creationSequence;
       }
       if (combined.partner && partners[combined.partner] && name === 'partner') {
-        combined.category = partners[combined.partner][1];
+        combined.category = requested.category || partners[combined.partner][1];
       }
       if (name === 'create-result' && !requested.record) {
         const record = combined.record;
@@ -1690,9 +1882,6 @@
           role: combined.role === 'audience' ? '观众报名' : '选手报名',
           params: new URLSearchParams({ event: combined.event || 'shanghai' }).toString()
         });
-      }
-      if (name === 'provider-result') {
-        records.provider.set(combined.category, { name: values.providerName, category: categories[combined.category] });
       }
       current = { name, params: combined };
     }
@@ -1726,7 +1915,7 @@
       completeForm(form);
       return;
     }
-    const element = event.target.closest('[data-go], [data-back], [data-event-toggle], [data-organizer-action]');
+    const element = event.target.closest('[data-go], [data-back], [data-event-toggle], [data-organizer-action], [data-account-action]');
     if (!element || !root.contains(element)) return;
     event.preventDefault();
     if (element.hasAttribute('data-event-toggle')) {
@@ -1736,11 +1925,14 @@
       if (form) captureForm(form);
       do {
         current = trail.pop() || { name: 'home', params: {} };
-      } while (accessibleRoute(current.name) !== current.name || (current.name === 'organizer-login' && organizerStatus !== 'signed-out'));
+      } while (accessibleRoute(current.name, current.params) !== current.name || (current.name === 'login' && signedIn));
       render(true);
-    } else if (element.dataset.organizerAction === 'login' && organizerStatus === 'signed-out') {
-      organizerStatus = 'unverified';
-      navigate(current.params.next === 'account' ? 'account' : 'organizer-application', '', true);
+    } else if (element.dataset.accountAction === 'login') {
+      signedIn = true;
+      navigate(current.params.next || 'roles', '', true);
+    } else if (element.dataset.accountAction === 'approve-provider') {
+      records.provider.get(current.params.category).status = 'approved';
+      render(true);
     } else if (element.dataset.organizerAction === 'approve' && organizerStatus === 'pending') {
       organizerStatus = 'approved';
       render(true);

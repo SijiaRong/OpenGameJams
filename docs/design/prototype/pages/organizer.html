@@ -23,10 +23,10 @@
   .org-flow .org-account p { margin:0; }
   .org-flow .org-account-list { display:grid; }
   .org-flow .org-account-list button { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; min-height:45px; border:0; border-bottom:1px solid #eae0c9; padding:7px 0; text-align:left; background:transparent; color:#191a1b; font:inherit; }
-  .org-flow .org-record { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:42px; border-bottom:1px solid #eae0c9; padding:7px 0; }
   .org-flow .org-account-list button:last-child { border-bottom:0; }
   .org-flow .org-account-label { display:grid; gap:2px; min-width:0; }
   .org-flow .org-account-label small { font-size:11px; color:#615b55; }
+  .org-flow .org-role-status { flex:none; }
 </style>
 
 <template data-screen="create" data-title="发起活动">
@@ -38,9 +38,24 @@
     </header>
     <section class="p-card org-fields" aria-label="活动介绍">
       <label class="p-field"><span>活动名称</span><input name="createName" maxlength="60" placeholder="例如：周末 Game Jam" required></label>
-      <label class="p-field"><span>公开主办方名称</span><input name="createHost" maxlength="60" placeholder="团队、机构或个人名称" required></label>
       <label class="p-field"><span>首页一句话介绍（最多 40 字）</span><input name="createIntro" maxlength="40" placeholder="例如：48 小时组队做游戏，周日现场试玩。" required></label>
       <label class="p-field"><span>详细介绍</span><textarea name="createDescription" maxlength="1000" rows="4" placeholder="活动主题、参与方式、作品提交或展示安排" required></textarea></label>
+    </section>
+    <section class="p-card org-fields" aria-label="主办与协办">
+      <h3>主办与协办</h3>
+      <dl class="org-info">
+        <div><dt>主办方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="createHost" hidden></span><span data-bind="createHost"></span></dd></div>
+      </dl>
+      <p class="p-muted">每场活动只有一个主办方。由当前已通过审核的组织者负责发布和报名管理。</p>
+      <fieldset class="org-fieldset">
+        <legend><strong>邀请协办方（选填，可多选）</strong></legend>
+        <div class="org-choices">
+          <template data-cohost-options>
+            <label class="org-choice"><input type="checkbox" name="createCohosts"><span></span></label>
+          </template>
+        </div>
+        <p class="p-muted">可邀请其他已认证的组织者。对方接受后，才会列在活动页。</p>
+      </fieldset>
     </section>
     <section class="p-card org-fields" aria-label="时间地点">
       <h3>时间地点</h3>
@@ -100,6 +115,7 @@
           <label class="org-choice"><input type="checkbox" name="createResources" value="赞助">赞助</label>
           <label class="org-choice" data-field="createFormat" data-value="线下|线上与线下" hidden><input type="checkbox" name="createResources" value="场地" disabled>场地</label>
           <label class="org-choice"><input type="checkbox" name="createResources" value="媒体合作">媒体合作</label>
+          <label class="org-choice"><input type="checkbox" name="createResources" value="产品合作">产品合作</label>
         </div>
         <p class="p-muted">预计参赛 <strong data-bind="createParticipants"></strong> 人<span data-field="createAudienceOpen" data-value="开放" hidden>，预计观众 <strong data-bind="createAudienceCount"></strong> 人</span>。人数与参与人群会带入资源需求。</p>
       </fieldset>
@@ -122,6 +138,11 @@
       <h3>媒体合作需求</h3>
       <label class="p-field"><span>希望媒体提供哪些支持？</span><textarea name="createMediaNeeds" maxlength="400" rows="3" placeholder="例如：活动预热、现场摄影、作品试玩报道或赛后专访" required disabled></textarea></label>
       <label class="p-field"><span>传播目标与可配合事项</span><textarea name="createMediaPlan" maxlength="400" rows="3" placeholder="例如：面向本地开发者，可提供现场采访和经授权的活动照片" required disabled></textarea></label>
+    </section>
+    <section class="p-card org-fields" data-field="createResources" data-value="产品合作" hidden>
+      <h3>产品合作需求</h3>
+      <label class="p-field"><span>需要的产品或服务</span><textarea name="createProductNeeds" maxlength="400" rows="3" placeholder="例如：游戏音效工具，供预计 20 支队伍使用" required disabled></textarea></label>
+      <label class="p-field"><span>接入与技术支持要求</span><textarea name="createProductSupport" maxlength="400" rows="3" placeholder="例如：授权期限、开通人数、教程或现场答疑" required disabled></textarea></label>
     </section>
     <div class="org-actions">
       <button type="submit" class="p-primary">预览活动 <span aria-hidden="true">→</span></button>
@@ -154,6 +175,11 @@
         <div><dt>观众报名</dt><dd data-bind="createAudienceOpen"></dd></div>
         <div data-field="createSchedule" hidden><dt>初步日程</dt><dd class="org-multiline" data-bind="createSchedule"></dd></div>
       </dl>
+    </section>
+    <section class="p-card" data-field="createCohostNames" hidden>
+      <h3>协办邀请</h3>
+      <p data-bind="createCohostNames"></p>
+      <p class="p-muted">提交后等待对方接受。接受后才会公开显示协办名称。</p>
     </section>
     <section class="p-card" aria-label="资源对接资料">
       <span class="p-tag">资源对接资料</span>
@@ -189,6 +215,13 @@
           <div><dt>合作安排</dt><dd class="org-multiline" data-bind="createMediaPlan"></dd></div>
         </dl>
       </section>
+      <section class="org-preview-section" data-field="createResources" data-value="产品合作" hidden>
+        <h4>产品合作</h4>
+        <dl class="org-info">
+          <div><dt>产品服务</dt><dd class="org-multiline" data-bind="createProductNeeds"></dd></div>
+          <div><dt>接入支持</dt><dd class="org-multiline" data-bind="createProductSupport"></dd></div>
+        </dl>
+      </section>
     </section>
     <div class="org-actions">
       <button type="button" class="p-primary" data-go="create-result" data-params="mode=submit">提交活动审核</button>
@@ -211,6 +244,7 @@
         <div><dt>活动形式</dt><dd data-bind="createFormat"></dd></div>
         <div><dt>开始时间</dt><dd data-bind="createDateLabel"></dd></div>
         <div><dt>资源需求</dt><dd data-bind="createResources" data-fallback="未选择">未选择</dd></div>
+        <div data-field="createCohostNames" hidden><dt>协办邀请</dt><dd><span data-bind="createCohostNames"></span> · <span data-bind="createCohostStatus"></span></dd></div>
       </dl>
     </section>
     <div class="org-actions">
@@ -227,12 +261,11 @@
       <div><h2>我的</h2><p data-bind="accountLabel"></p></div>
     </header>
     <section class="p-card">
-      <h3>发起人资格</h3>
-      <p class="p-muted" data-bind="accountOrganizerNote"></p>
+      <h3>我的身份</h3>
+      <p class="p-muted">同一账号可申请活动组织者、赞助方及合作身份。</p>
       <div class="org-actions">
-        <button type="button" class="p-secondary" data-go="organizer-login" data-params="next=account" data-field="organizerStatus" data-value="signed-out" hidden>微信登录 / 注册</button>
-        <button type="button" class="p-secondary" data-go="organizer-application" data-field="organizerStatus" data-value="unverified" hidden>申请发起人资格</button>
-        <button type="button" class="p-secondary" data-go="organizer-status" data-field="organizerStatus" data-value="pending|approved" hidden>查看审核记录</button>
+        <button type="button" class="p-primary" data-go="roles" data-field="accountState" data-value="signed-out" hidden>微信登录 / 注册</button>
+        <button type="button" class="p-secondary" data-go="roles" data-field="accountState" data-value="signed-in" hidden>管理我的身份</button>
       </div>
     </section>
     <section class="p-card">
@@ -259,13 +292,13 @@
       <h3>我的办赛资源</h3>
       <div class="org-account-list">
         <template data-record-list="provider">
-          <div class="org-record">
+          <button type="button" data-go="provider-result">
             <span class="org-account-label"><strong data-record-text="name"></strong><small data-record-text="category"></small></span>
-            <span class="p-tag">待审核</span>
-          </div>
+            <span class="p-tag" data-record-text="statusLabel"></span>
+          </button>
         </template>
         <button type="button" data-go="provider">
-          <span class="org-account-label"><strong>我能提供资源</strong><small>提供场地、赞助或媒体合作</small></span><span aria-hidden="true">›</span>
+          <span class="org-account-label"><strong>我能提供资源</strong><small>提供场地、赞助、媒体或产品合作</small></span><span aria-hidden="true">›</span>
         </button>
       </div>
     </section>

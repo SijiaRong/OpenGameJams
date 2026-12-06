@@ -93,7 +93,7 @@
 
   .event-flow .event-people > div {
     display: grid;
-    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
     gap: 7px;
     align-items: center;
   }
@@ -102,6 +102,7 @@
   .event-flow .event-people dd {
     margin: 0;
   }
+  .event-flow .event-assignment-list { display:flex; align-items:center; gap:5px 10px; flex-wrap:wrap; }
 
   .event-flow .event-people dt {
     color: var(--event-muted);
@@ -268,10 +269,14 @@
       </div>
     </section>
     <section class="p-card">
-      <h3 class="event-section-title">主办与合作</h3>
+      <h3 class="event-section-title">活动分工</h3>
       <dl class="event-people">
         <div><dt>主办方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventHost" hidden></span><span data-bind="eventHost">上海独立游戏社</span></dd></div>
-        <div><dt>赞助方</dt><dd class="p-credit"><span class="p-credit-logo" aria-hidden="true" data-credit-logo="eventSponsor" hidden></span><span data-bind="eventSponsor" data-fallback="招募中">Action&amp;Link</span></dd></div>
+        <div data-event-assignment="cohost" hidden><dt>协办方</dt><dd class="event-assignment-list"></dd></div>
+        <div data-event-assignment="sponsor" hidden><dt>赞助方</dt><dd class="event-assignment-list">招募中</dd></div>
+        <div data-event-assignment="media" hidden><dt>媒体合作方</dt><dd class="event-assignment-list"></dd></div>
+        <div data-event-assignment="product" hidden><dt>产品合作方</dt><dd class="event-assignment-list"></dd></div>
+        <div data-event-assignment="venue" hidden><dt>场地合作方</dt><dd class="event-assignment-list"></dd></div>
       </dl>
       <button class="p-link event-rating-link" type="button" data-go="rating">查看组织者星级 <span aria-hidden="true">›</span></button>
     </section>
