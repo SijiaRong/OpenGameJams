@@ -89,9 +89,8 @@
       organizerStatusTitle: approved ? '发起人资格已通过' : '已提交发起人资料',
       organizerStatusNote: approved ? organizerNotes.approved : experienced
         ? '平台将核实你提供的往届活动资料。'
-        : '工作人员将联系你了解办赛计划。如涉及费用，会先联系你确认。',
+        : '工作人员会联系你，聊聊你的办赛计划和需要的支持。',
       organizerReviewMethod: experienced ? '核实往届活动' : '工作人员沟通审核',
-      organizerReviewFee: experienced ? (approved ? '已豁免' : '经历核实后免收') : '如需收取，将提前确认',
       providerRecordName: providerRecord?.name,
       providerStatus: providerRecord?.status,
       providerStatusLabel: roleStatusLabels[providerRecord?.status],

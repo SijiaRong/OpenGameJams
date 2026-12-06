@@ -57,20 +57,20 @@
         </div>
       </fieldset>
       <div class="org-fields" data-field="organizerExperience" data-value="有" hidden>
-        <p class="p-note">提供一场可核实的往届活动。平台核实办赛经历后，免收发起人审核费。</p>
+        <p class="p-note">请提供一场可核实的往届活动，方便我们了解你的办赛经历。</p>
         <label class="p-field"><span>往届活动名称</span><input name="organizerPastName" maxlength="80" required placeholder="例如：2025 秋季校园 Game Jam" disabled></label>
         <label class="p-field"><span>可核实的公开链接</span><input name="organizerPastLink" type="url" pattern="https?://.+" maxlength="300" required placeholder="活动报名页、官方报道或成果页" disabled></label>
         <label class="p-field"><span>你在活动中的职责</span><input name="organizerPastRole" maxlength="100" required placeholder="例如：主办，负责招募、场地与赛程" disabled></label>
       </div>
       <div class="org-fields" data-field="organizerExperience" data-value="无" hidden>
-        <p class="p-note">平台会安排工作人员与你沟通办赛计划。若需收取人工审核费，平台会在安排审核前说明金额与用途，待你确认后再继续。</p>
+        <p class="p-note">工作人员会联系你，聊聊你的办赛计划和需要的支持。</p>
         <label class="p-field"><span>简单说说你的首次办赛计划</span><textarea name="organizerFirstPlan" rows="3" maxlength="400" required placeholder="预计在哪办、规模多大、目前准备到哪一步？" disabled></textarea></label>
       </div>
     </section>
     <section class="p-card">
       <h3>平台如何运营</h3>
-      <p>OpenGameJams 是 Action&amp;Link 发起的非营利项目，帮助社区组织 Game Jam。</p>
-      <p class="p-muted">若收取人工审核费，费用用于覆盖工作人员沟通与资料核实的成本。</p>
+      <p>OpenGameJams 是 Action&amp;Link 发起的非营利项目。我们想让社区更容易办 Game Jam，让更多人能一起做游戏。</p>
+      <p>现阶段，平台功能全部免费开放。未来，我们可能会对成功举办的大型活动收取一定的服务费，用于覆盖实际运营成本。</p>
     </section>
     <div class="org-actions">
       <button type="submit" class="p-primary">提交发起人审核 <span aria-hidden="true">→</span></button>
@@ -91,7 +91,6 @@
       <dl class="org-info">
         <div><dt>申请人</dt><dd data-bind="organizerName"></dd></div>
         <div><dt>审核方式</dt><dd data-bind="organizerReviewMethod"></dd></div>
-        <div><dt>审核费用</dt><dd data-bind="organizerReviewFee"></dd></div>
       </dl>
     </section>
     <div class="org-actions">
