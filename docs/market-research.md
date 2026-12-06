@@ -2,6 +2,8 @@
 
 2026 年 12 月 6 日 · 桌面研究
 
+本报告记录初期市场观察。平台统一负责小程序上线、组织者自助办活动及赞助合作的后续定位见 [OpenGameJams 产品方向](product-direction.md)。
+
 ## 结论
 
 首版最值得验证的是**国内小型线下和混合 Game Jam 的活动协调成本**。面向独立开发者社区、高校社团和创客空间，让主办方从微信群分享一个小程序活动页，参与者在同一页完成报名、查看审核结果、获取准确的地点和赛程、回看照片及作品。已有通用工具能完成微信报名和签到，已有 Jam 平台能完成作品征集和评选。这个项目能否节省组织者时间，取决于活动状态和关键信息能否真正用一个入口维护和查找。 [活动行主办方帮助](https://media.huodongxing.com/2026/03/04/%E7%AE%A1%E7%90%86%E6%B4%BB%E5%8A%A8%E6%8C%87%E5%BC%95/) · [报名管家社群活动方案](https://www.bmguanjia.com/scene/community) · [CiGA Game Jam 2026](https://www.gmhub.com/jams/cgj2026) · [itch.io Jam 主办指南](https://itch.io/docs/creators/game-jams)
