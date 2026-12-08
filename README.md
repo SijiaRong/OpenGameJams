@@ -72,3 +72,7 @@ npm run --silent ogj -- page-preview "$OGJ_EVENT_ID"
 项目原创源代码、文档和示例采用 [GNU AGPL v3.0](LICENSE)。允许商用。分发修改版时须按 AGPL 提供相应源代码。修改程序并让用户通过网络与该版本交互时，须按第 13 条向这些用户提供获取相应源代码的方式。
 
 Action&Link 品牌标识沿用其原有权利，AGPL 授权范围不包含该标识。设计原型中内嵌的 Lucide 图标保留其 [ISC 许可声明](docs/design/prototype/icons.css)。
+
+## 官方平台办赛
+
+通过 OpenGameJams 官方平台申请发布活动时，组织方需另行接受办赛条款。组织方须将 **Action&Link** 和 **OpenGameJams** 列为协办方或技术提供方，并让两者无偿享有与该活动其他同级协办方相同的权益。自行部署与使用项目源码适用上述开源许可。 [官方平台办赛条款](docs/event-terms.md)
