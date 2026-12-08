@@ -58,7 +58,8 @@
 #ogj-prototype .p-credit { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 7px; font-weight: 750; overflow-wrap: anywhere; }
 #ogj-prototype .p-credit-logo { display: grid; place-items: center; flex: 0 0 auto; width: 30px; height: 30px; overflow: hidden; border-radius: 7px; background: #fff; color: var(--p-purple); font-size: 14px; font-weight: 800; line-height: 1; }
 #ogj-prototype .p-credit-logo img { display: block; width: 84%; height: 84%; object-fit: contain; }
-#ogj-prototype img.p-logo-monochrome { filter: brightness(0); }
+#ogj-prototype .p-logo-placeholder.p-credit-logo,
+#ogj-prototype .p-logo-placeholder.resource-logo { background: #eeeafc; color: #4134a3; font-weight: 800; }
 #ogj-prototype .p-steps { margin: 0; padding-left: 19px; display: grid; gap: 7px; }
 #ogj-prototype button, #ogj-prototype input, #ogj-prototype select, #ogj-prototype textarea { font: inherit; color: inherit; }
 #ogj-prototype button { cursor: inherit; }

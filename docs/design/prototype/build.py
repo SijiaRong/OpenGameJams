@@ -52,7 +52,7 @@ def homepage():
         ("browse-venue", "directory", "category=venue"),
     ]:
         markup = to_route(markup, f'data-role="{role}"', route, params)
-    for key in ("actionlink", "kimi", "hi3d", "zhenfund", "xiaohongshu", "founderpark", "caohejing"):
+    for key in ("actionlink", "sponsor-a", "sponsor-b", "sponsor-c", "media-a", "media-b", "venue-a"):
         markup = to_route(markup, f'data-role="{key}"', "partner", f"partner={key}")
     for city, code in (("上海", "shanghai"), ("深圳", "shenzhen"), ("北京", "beijing")):
         start = markup.index(f'data-city="{city}"')

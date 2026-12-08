@@ -24,7 +24,7 @@ Mac 模拟器可验证页面、表单和状态切换。微信真实登录、分�
 
 ## Mac agent 部署交接
 
-测试服务计划部署在 `actionl.ink`。先确认由服务器管理员批准的独立子域或反向代理路径，和可用的进程管理方式。测试部署按单实例 SQLite 运行，使用持久化磁盘并备份数据库。部署前通过环境变量或密钥管理配置真实 AppID 和 AppSecret，参考仓库的 `.env.example`。
+部署前先确认服务器的 HTTPS 域名或反向代理路径，以及可用的进程管理方式。测试部署按单实例 SQLite 运行，使用持久化磁盘并备份数据库。部署前通过环境变量或密钥管理配置真实 AppID 和 AppSecret，参考仓库的 `.env.example`。
 
 1. 在服务器检出验收通过的提交，执行 `npm ci` 和 `npm test`。在进程管理器设置 `NODE_ENV=production`、`WECHAT_APP_ID`、`WECHAT_APP_SECRET`、`DATABASE_PATH` 和空闲的回环端口，以 `npm start` 启动。生产模式缺失微信凭据会拒绝启动。
 2. 将独立 HTTPS 路由转到进程的回环端口。如果选用路径前缀，请配置反代去除前缀后转发。通过该路由的 `GET /health` 核对 `ok: true` 和 `demo: false`，为登录端点配置限流。

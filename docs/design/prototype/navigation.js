@@ -13,15 +13,18 @@
   const entries = [...home.querySelectorAll('.event-entry')];
   const cityFilter = home.querySelector('[data-city-filter]');
   const eventCount = home.querySelector('[data-city-count]');
-  const logos = new Map([...home.querySelectorAll('.logo[data-go="partner"]')].map((button) => [
-    new URLSearchParams(button.dataset.params).get('partner'), button.querySelector('img').getAttribute('src')
-  ]));
+  const logos = new Map([...home.querySelectorAll('.logo[data-go="partner"]')].map((button) => {
+    const icon = button.querySelector('.logo-icon');
+    return [new URLSearchParams(button.dataset.params).get('partner'), {
+      src: icon.querySelector('img')?.getAttribute('src'), mark: icon.dataset.mark
+    }];
+  }));
 
   const events = {
     shanghai: {
       name: '周末 Game Jam', intro: '用 48 小时组队做一款小游戏，周日现场试玩。', city: '上海',
       date: '12 月 19 日–20 日', host: '上海独立游戏社', score: '4',
-      assignments: { cohost: ['campus', 'meetup'], sponsor: ['actionlink'], media: ['founderpark'], venue: ['caohejing'] },
+      assignments: { cohost: ['campus', 'meetup'], sponsor: ['actionlink'], media: ['media-b'], venue: ['venue-a'] },
       sponsorTypes: { actionlink: ['产品赞助'] },
       schedule: '12 月 19 日 09:30 签到与揭题\n12 月 19 日 11:00 组队创作\n12 月 20 日 15:00 作品展示与试玩'
     },
@@ -57,12 +60,12 @@
   };
   const partners = {
     actionlink: ['Action&Link', 'sponsor', 'Action&Link 提供体感游戏工具。'],
-    kimi: ['Kimi', 'sponsor', '月之暗面研发的 AI 助手。'],
-    hi3d: ['Hi3D', 'sponsor', '面向开发者和创作者的 AI 3D 建模工具。'],
-    zhenfund: ['真格基金', 'sponsor', '关注早期创业团队的投资机构。'],
-    xiaohongshu: ['小红书', 'media', '以用户分享和兴趣内容为主的社区。'],
-    founderpark: ['Founder Park', 'media', '极客公园孵化的科技创业者社区。'],
-    caohejing: ['漕河泾高科技园', 'venue', '上海漕河泾开发区的科技创新园区。']
+    'sponsor-a': ['示例赞助方 A', 'sponsor', '产品赞助 · 开发工具。'],
+    'sponsor-b': ['示例赞助方 B', 'sponsor', '实物赞助 · 活动奖品。'],
+    'sponsor-c': ['示例赞助方 C', 'sponsor', '资金赞助 · 办赛支持。'],
+    'media-a': ['示例媒体 A', 'media', '社区传播 · 活动预热。'],
+    'media-b': ['示例媒体 B', 'media', '活动报道 · 现场内容。'],
+    'venue-a': ['示例场地', 'venue', '线下空间 · 档期咨询。']
   };
   const values = Object.create(null);
   const records = { creation: new Map(), signup: new Map(), provider: new Map() };
@@ -147,14 +150,16 @@
     }
   }
 
-  function fillCreditLogo(tile, key) {
-    const source = logos.get(key);
-    if (source) {
+  function fillLogo(tile, key) {
+    const logo = logos.get(key);
+    if (logo?.src) {
       const image = document.createElement('img');
       image.alt = '';
-      image.src = source;
-      if (key === 'founderpark') image.classList.add('p-logo-monochrome');
+      image.src = logo.src;
       tile.append(image);
+    } else if (logo?.mark) {
+      tile.classList.add('p-logo-placeholder');
+      tile.textContent = logo.mark;
     } else {
       const icon = document.createElement('i');
       icon.className = 'p-icon';
@@ -168,7 +173,7 @@
   function populateCreditLogos(view, data) {
     for (const tile of view.querySelectorAll('[data-credit-logo]')) {
       const label = tile.dataset.creditLogo;
-      if (data[label]) fillCreditLogo(tile, data[label + 'Logo']);
+      if (data[label]) fillLogo(tile, data[label + 'Logo']);
     }
   }
 
@@ -188,7 +193,7 @@
         const tile = document.createElement('span');
         tile.className = 'p-credit-logo';
         tile.setAttribute('aria-hidden', 'true');
-        fillCreditLogo(tile, key);
+        fillLogo(tile, key);
         const label = document.createElement('span');
         label.className = 'event-assignment-name';
         label.textContent = name;
@@ -270,16 +275,12 @@
         template.before(row);
       }
     }
-    for (const image of view.querySelectorAll('img[data-image]')) {
-      const key = image.dataset.image === 'partner' ? params.partner || 'actionlink' : image.dataset.image;
-      if (logos.has(key)) image.src = logos.get(key);
-      if (key === 'founderpark') image.classList.add('p-logo-monochrome');
+    for (const tile of view.querySelectorAll('[data-resource-logo]')) {
+      const key = tile.dataset.resourceLogo;
+      fillLogo(tile, key === 'partner' ? params.partner || 'actionlink' : key);
     }
     for (const tab of view.querySelectorAll('[data-category-tab]')) {
       tab.setAttribute('aria-pressed', String(tab.dataset.categoryTab === params.category));
-    }
-    for (const logo of view.querySelectorAll('[data-partner-logo]')) {
-      logo.dataset.look = params.partner || 'actionlink';
     }
     for (const stars of view.querySelectorAll('[data-rating-stars]')) {
       const score = Number(data.eventScore);

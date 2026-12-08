@@ -65,4 +65,10 @@ npm run --silent ogj -- page-preview "$OGJ_EVENT_ID"
 
 在正式环境，把 `OGJ_PAGE_ORIGIN` 设为微信小程序已配置的 HTTPS 业务域名，并在该域名代理 `/event-pages/` 到 API 服务。`wx.request` 仍使用原有 API 合法域名。正式开通前，用体验版在真机验证 WebView 和报名跳转。
 
-生产测试域名计划使用 `actionl.ink` 的独立路径或子域。真实 AppID、部署地址、微信域名和提审配置见 [部署交接](docs/pilot-acceptance.md#mac-agent-部署交接)。
+正式部署与微信提审见 [部署交接](docs/pilot-acceptance.md#mac-agent-部署交接)。
+
+## 开源许可
+
+项目原创源代码、文档和示例采用 [GNU AGPL v3.0](LICENSE)。允许商用。分发修改版时须按 AGPL 提供相应源代码。修改程序并让用户通过网络与该版本交互时，须按第 13 条向这些用户提供获取相应源代码的方式。
+
+Action&Link 品牌标识沿用其原有权利，AGPL 授权范围不包含该标识。设计原型中内嵌的 Lucide 图标保留其 [ISC 许可声明](docs/design/prototype/icons.css)。

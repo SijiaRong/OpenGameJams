@@ -28,9 +28,7 @@
     border-radius:11px; background:#fff;
   }
   #ogj-prototype .directory-flow .resource-logo img { width:90%; height:90%; object-fit:contain; display:block; }
-  #ogj-prototype .directory-flow img:is([data-image="actionlink"],[data-image="zhenfund"]) { width:76%; height:76%; }
-  #ogj-prototype .directory-flow img[data-image="founderpark"],
-  #ogj-prototype .directory-flow .resource-logo[data-look="founderpark"] img { width:82%; height:82%; filter:brightness(0); }
+  #ogj-prototype .directory-flow [data-resource-logo="actionlink"] img { width:76%; height:76%; }
   #ogj-prototype .directory-flow .resource-text { display:grid; gap:3px; min-width:0; }
   #ogj-prototype .directory-flow .resource-text strong { font-size:14px; font-weight:820; line-height:1.3; overflow-wrap:anywhere; }
   #ogj-prototype .directory-flow .resource-text small { font-size:11px; color:var(--p-muted); }
@@ -66,36 +64,36 @@
     </div>
     <section class="resource-list" data-if-category="sponsor" aria-label="赞助方名单">
       <button class="resource-row" type="button" data-go="partner" data-params="partner=actionlink&amp;category=sponsor">
-        <span class="resource-logo"><img data-image="actionlink" alt=""></span>
+        <span class="resource-logo" data-resource-logo="actionlink" aria-hidden="true"></span>
         <span class="resource-text"><strong>Action&amp;Link</strong><small>产品赞助 · 游戏体感工具</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
       </button>
-      <button class="resource-row" type="button" data-go="partner" data-params="partner=kimi&amp;category=sponsor">
-        <span class="resource-logo"><img data-image="kimi" alt=""></span>
-        <span class="resource-text"><strong>Kimi</strong><small>产品赞助 · AI 助手</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
+      <button class="resource-row" type="button" data-go="partner" data-params="partner=sponsor-a&amp;category=sponsor">
+        <span class="resource-logo" data-resource-logo="sponsor-a" aria-hidden="true"></span>
+        <span class="resource-text"><strong>示例赞助方 A</strong><small>产品赞助 · 开发工具</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
       </button>
-      <button class="resource-row" type="button" data-go="partner" data-params="partner=hi3d&amp;category=sponsor">
-        <span class="resource-logo"><img data-image="hi3d" alt=""></span>
-        <span class="resource-text"><strong>Hi3D</strong><small>产品赞助 · AI 3D 创作平台</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
+      <button class="resource-row" type="button" data-go="partner" data-params="partner=sponsor-b&amp;category=sponsor">
+        <span class="resource-logo" data-resource-logo="sponsor-b" aria-hidden="true"></span>
+        <span class="resource-text"><strong>示例赞助方 B</strong><small>实物赞助 · 活动奖品</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
       </button>
-      <button class="resource-row" type="button" data-go="partner" data-params="partner=zhenfund&amp;category=sponsor">
-        <span class="resource-logo"><img data-image="zhenfund" alt=""></span>
-        <span class="resource-text"><strong>真格基金</strong><small>资金赞助 · 早期投资机构</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
+      <button class="resource-row" type="button" data-go="partner" data-params="partner=sponsor-c&amp;category=sponsor">
+        <span class="resource-logo" data-resource-logo="sponsor-c" aria-hidden="true"></span>
+        <span class="resource-text"><strong>示例赞助方 C</strong><small>资金赞助 · 办赛支持</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
       </button>
     </section>
     <section class="resource-list" data-if-category="media" aria-label="媒体合作方名单">
-      <button class="resource-row" type="button" data-go="partner" data-params="partner=xiaohongshu&amp;category=media">
-        <span class="resource-logo"><img data-image="xiaohongshu" alt=""></span>
-        <span class="resource-text"><strong>小红书</strong><small>内容社区</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
+      <button class="resource-row" type="button" data-go="partner" data-params="partner=media-a&amp;category=media">
+        <span class="resource-logo" data-resource-logo="media-a" aria-hidden="true"></span>
+        <span class="resource-text"><strong>示例媒体 A</strong><small>社区传播 · 活动预热</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
       </button>
-      <button class="resource-row" type="button" data-go="partner" data-params="partner=founderpark&amp;category=media">
-        <span class="resource-logo"><img data-image="founderpark" alt=""></span>
-        <span class="resource-text"><strong>Founder Park</strong><small>科技创业者社区</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
+      <button class="resource-row" type="button" data-go="partner" data-params="partner=media-b&amp;category=media">
+        <span class="resource-logo" data-resource-logo="media-b" aria-hidden="true"></span>
+        <span class="resource-text"><strong>示例媒体 B</strong><small>活动报道 · 现场内容</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
       </button>
     </section>
     <section class="resource-list" data-if-category="venue" aria-label="场地合作方名单">
-      <button class="resource-row" type="button" data-go="partner" data-params="partner=caohejing&amp;category=venue">
-        <span class="resource-logo"><img data-image="caohejing" alt=""></span>
-        <span class="resource-text"><strong>漕河泾高科技园</strong><small>拟联系的场地合作方</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
+      <button class="resource-row" type="button" data-go="partner" data-params="partner=venue-a&amp;category=venue">
+        <span class="resource-logo" data-resource-logo="venue-a" aria-hidden="true"></span>
+        <span class="resource-text"><strong>示例场地</strong><small>线下空间 · 档期咨询</small></span><i class="p-icon p-icon--small" data-lucide="chevron-right" aria-hidden="true"></i>
       </button>
     </section>
     <div class="p-row">
@@ -108,7 +106,7 @@
 <template data-screen="partner" data-title="合作方详情" data-scene="paper">
   <div class="p-content directory-flow">
     <div class="p-hero resource-intro">
-      <span class="resource-logo" data-partner-logo><img data-image="partner" alt=""></span>
+      <span class="resource-logo" data-resource-logo="partner" aria-hidden="true"></span>
       <div class="resource-text">
         <span class="p-tag" data-bind="partnerCategory">拟合作展示</span>
         <h2 data-bind="partnerName">合作方</h2>
