@@ -372,7 +372,7 @@ export function saveJam(db, user, body, id) {
     const title = field(body.title, '活动名称', 60);
     const description = field(body.description, '活动介绍', 2000);
     const venue = field(body.venue, '地点或线上入口', 300);
-    const schedule = field(body.schedule, '关键日程', 2000, false);
+    const schedule = field(body.schedule, '其他安排', 2000, false);
     const submissionUrl = httpsLink(body.submissionUrl, '作品提交入口');
     const sponsorBrief = field(body.sponsorBrief, '合作需求', 1000, false);
     const startsAt = iso(body.startsAt);

@@ -4,7 +4,7 @@
   <block wx:else>
     <view class="card">
       <view class="heading">活动信息</view>
-      <view wx:if="{{published}}" class="muted">已发布活动的名称、介绍和赞助需求已锁定。你仍可更新场地、时间和日程，或用动态补充说明。</view>
+      <view wx:if="{{published}}" class="muted">已发布活动的名称、介绍和赞助需求已锁定。你仍可更新场地、时间、赛程、其他安排和外部登记，保存后会自动发布更新通知。</view>
       <view class="label">活动名称</view>
       <input data-field="title" value="{{title}}" maxlength="60" bindinput="change" disabled="{{published}}" placeholder="如 城市周末 Game Jam" />
       <view class="label">活动介绍</view>
@@ -21,11 +21,50 @@
         <picker mode="date" value="{{endDate}}" data-field="endDate" bindchange="change"><view class="picker">{{endDate || '选择日期'}}</view></picker>
         <picker mode="time" value="{{endTime}}" data-field="endTime" bindchange="change"><view class="picker">{{endTime || '选择时间'}}</view></picker>
       </view>
-      <view class="label">关键日程</view>
-      <textarea data-field="schedule" value="{{schedule}}" maxlength="2000" bindinput="change" placeholder="签到、揭题、组队、提交和展示时间" />
-      <button class="secondary" wx:if="{{!schedule}}" bindtap="template">填入 Jam 日程模板</button>
+      <view class="label">其他安排（可选）</view>
+      <textarea data-field="schedule" value="{{schedule}}" maxlength="2000" bindinput="change" placeholder="赛程之外的补充说明，如餐食、住宿和设备" />
       <view class="label">作品提交入口（可选）</view>
       <input data-field="submissionUrl" value="{{submissionUrl}}" maxlength="2048" bindinput="change" placeholder="官方 HTTPS 投稿链接" />
+    </view>
+    <view class="card">
+      <view class="heading">赛程（北京时间）</view>
+      <view class="muted">阶段可安排在活动开始前 24 小时至活动结束之间，保存后按时间排序。揭题、作品提交截止和公开展示各限一个。</view>
+      <view class="muted stage-empty" wx:if="{{pendingStages}}">复办的阶段将按原活动的相对时间，在选定开始时间后自动换算。</view>
+      <block wx:else>
+        <view class="muted stage-empty" wx:if="{{!stages.length}}">还没有阶段。可先选好开始和结束时间，再填入模板。</view>
+        <view class="content-block" wx:for="{{stages}}" wx:key="editorKey">
+          <view class="content-block-name">{{index + 1}}. {{stageOptions[item.kindIndex]}}{{item.locked ? '（已开始，不可修改）' : ''}}</view>
+          <view class="label">类型</view>
+          <picker range="{{stageOptions}}" value="{{item.kindIndex}}" data-index="{{index}}" data-field="kindIndex" bindchange="editStage" disabled="{{item.locked}}"><view class="picker">{{stageOptions[item.kindIndex]}}</view></picker>
+          <block wx:if="{{item.kindIndex === customIndex}}">
+            <view class="label">阶段名称</view>
+            <input data-index="{{index}}" data-field="label" value="{{item.label}}" maxlength="20" bindinput="editStage" disabled="{{item.locked}}" placeholder="如 中期分享" />
+          </block>
+          <view class="label">时间</view>
+          <view class="row">
+            <picker mode="date" value="{{item.date}}" data-index="{{index}}" data-field="date" bindchange="editStage" disabled="{{item.locked}}"><view class="picker">{{item.date || '选择日期'}}</view></picker>
+            <picker mode="time" value="{{item.time}}" data-index="{{index}}" data-field="time" bindchange="editStage" disabled="{{item.locked}}"><view class="picker">{{item.time || '选择时间'}}</view></picker>
+          </view>
+          <view class="label">备注（可选）</view>
+          <input data-index="{{index}}" data-field="note" value="{{item.note}}" maxlength="200" bindinput="editStage" disabled="{{item.locked}}" placeholder="如 地点或提交方式" />
+          <view class="row content-block-actions" wx:if="{{!item.locked}}">
+            <button class="secondary" aria-label="{{'移除第 ' + (index + 1) + ' 个阶段'}}" data-index="{{index}}" bindtap="removeStage">移除阶段</button>
+          </view>
+        </view>
+        <button class="secondary" wx:if="{{!stages.length}}" bindtap="template">填入 Jam 日程模板</button>
+        <button class="secondary" wx:if="{{stages.length < 12}}" bindtap="addStage">添加阶段</button>
+      </block>
+      <view class="label">主题（可选）</view>
+      <view class="muted">需同时添加揭题阶段。揭题前仅你和审核员可见，揭晓后不可修改。复办时不复制主题。</view>
+      <input data-field="theme" value="{{theme}}" maxlength="100" bindinput="change" disabled="{{themeLocked}}" placeholder="揭题时公布的主题" />
+    </view>
+    <view class="card">
+      <view class="heading">外部必办登记（可选）</view>
+      <view class="muted">上级赛事要求参赛者在外部平台另行登记时填写，会显示在报名区。</view>
+      <view class="label">登记链接</view>
+      <input data-field="externalSignupUrl" value="{{externalSignupUrl}}" maxlength="2048" bindinput="change" placeholder="HTTPS 登记链接" />
+      <view class="label">登记说明</view>
+      <textarea data-field="externalSignupNote" value="{{externalSignupNote}}" maxlength="200" bindinput="change" placeholder="如 在官网选择本站后完成个人登记" />
     </view>
     <view class="card">
       <view class="heading">活动详情内容</view>

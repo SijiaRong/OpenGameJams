@@ -3,3 +3,5 @@
   padding-top: 18rpx;
   border-top: 1rpx solid #dce4ea;
 }
+.stage .status { margin-left: 8rpx; }
+.stage--past { color: #8391a3; }
