@@ -132,6 +132,29 @@ export function openDatabase(path) {
       `);
     });
   }
+  if (db.prepare('PRAGMA user_version').get().user_version === 3) {
+    transaction(db, () => {
+      if (db.prepare('PRAGMA user_version').get().user_version !== 3) return;
+      db.exec(`
+        ALTER TABLE jams ADD COLUMN stages TEXT NOT NULL DEFAULT '[]';
+        ALTER TABLE jams ADD COLUMN theme TEXT NOT NULL DEFAULT '';
+        ALTER TABLE jams ADD COLUMN schedule_updated_at TEXT NOT NULL DEFAULT '';
+        ALTER TABLE jams ADD COLUMN external_signup_url TEXT NOT NULL DEFAULT '';
+        ALTER TABLE jams ADD COLUMN external_signup_note TEXT NOT NULL DEFAULT '';
+        ALTER TABLE registrations ADD COLUMN checked_in_at TEXT NOT NULL DEFAULT '';
+        ALTER TABLE updates ADD COLUMN hidden_at TEXT NOT NULL DEFAULT '';
+        CREATE TABLE jam_staff (
+          jam_id TEXT NOT NULL REFERENCES jams(id),
+          user_id TEXT NOT NULL REFERENCES users(id),
+          role TEXT NOT NULL CHECK (role IN ('checkin')),
+          created_at TEXT NOT NULL,
+          PRIMARY KEY (jam_id, user_id)
+        ) STRICT;
+        CREATE INDEX jam_staff_user ON jam_staff(user_id);
+        PRAGMA user_version = 4;
+      `);
+    });
+  }
   return db;
 }
 

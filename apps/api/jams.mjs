@@ -57,11 +57,98 @@ function limit(value) {
 
 function rowFor(db, id) {
   const row = db.prepare(`
-    SELECT ${columns}, cover_url AS coverUrl, content_blocks AS contentBlocks, content_revision AS contentRevision
+    SELECT ${columns}, cover_url AS coverUrl, content_blocks AS contentBlocks, content_revision AS contentRevision,
+      stages, schedule_updated_at AS scheduleUpdatedAt, external_signup_url AS externalSignupUrl,
+      external_signup_note AS externalSignupNote
     FROM jams WHERE id = ?
   `).get(id);
   if (!row) throw new HttpError(404, '找不到这个活动');
   return row;
+}
+
+const stageKinds = ['checkin', 'theme', 'team', 'submit', 'showcase', 'custom'];
+const stageNames = { checkin: '签到', theme: '揭题', team: '组队', submit: '作品提交截止', showcase: '公开展示', custom: '自定义' };
+const compare = (a, b) => (a > b) - (a < b);
+const checkinOpensAt = (startsAt) => new Date(Date.parse(startsAt) - 24 * 3600000).toISOString();
+
+function readStages(input, startsAt, endsAt) {
+  if (!Array.isArray(input) || input.length > 12) throw new HttpError(400, '赛程最多 12 个阶段');
+  const earliest = checkinOpensAt(startsAt);
+  const stages = input.map((stage, index) => {
+    const label = `第 ${index + 1} 个阶段`;
+    if (!stage || typeof stage !== 'object' || Array.isArray(stage) ||
+        !Object.keys(stage).every((key) => ['kind', 'startsAt', 'label', 'note'].includes(key))) {
+      throw new HttpError(400, label + '格式无效');
+    }
+    const kind = choice(stage.kind, stageKinds, label + '类型');
+    const at = iso(stage.startsAt);
+    if (at < earliest || at > endsAt) throw new HttpError(400, label + '需在活动开始前 24 小时至活动结束之间');
+    return {
+      kind, startsAt: at, label: kind === 'custom' ? field(stage.label, label + '名称', 20) : '',
+      note: field(stage.note, label + '备注', 200, false)
+    };
+  });
+  for (const kind of ['theme', 'submit', 'showcase']) {
+    if (stages.filter((stage) => stage.kind === kind).length > 1) throw new HttpError(400, stageNames[kind] + '阶段最多一个');
+  }
+  const at = (kind) => stages.find((stage) => stage.kind === kind)?.startsAt;
+  if (at('submit') && at('showcase') && at('submit') > at('showcase')) {
+    throw new HttpError(400, '作品提交截止不能晚于公开展示');
+  }
+  return stages.sort((a, b) => compare(a.startsAt, b.startsAt) ||
+    stageKinds.indexOf(a.kind) - stageKinds.indexOf(b.kind) || compare(a.label, b.label));
+}
+
+const themeRevealAt = (stages) => stages.find((stage) => stage.kind === 'theme')?.startsAt || '';
+
+function updatedOperations(db, body, old, startsAt, endsAt, time) {
+  const oldStages = JSON.parse(old?.stages || '[]');
+  const oldTheme = old ? db.prepare('SELECT theme FROM jams WHERE id = ?').get(old.id).theme : '';
+  const stages = readStages(Object.hasOwn(body, 'stages') ? body.stages : oldStages, startsAt, endsAt);
+  const theme = Object.hasOwn(body, 'theme') ? field(body.theme, '主题', 100, false) : oldTheme;
+  if (old?.publication === 'published') {
+    const revealAt = themeRevealAt(oldStages);
+    if (revealAt && revealAt <= time && theme !== oldTheme) throw new HttpError(409, '主题已揭晓，不可修改');
+    const remaining = stages.map((stage) => JSON.stringify(stage));
+    for (const stage of oldStages.filter((item) => item.startsAt <= time)) {
+      const index = remaining.indexOf(JSON.stringify(stage));
+      if (index < 0) {
+        throw new HttpError(409, stage.kind === 'theme' ? '主题已揭晓，揭题阶段不可修改或删除' : '已开始的阶段不可修改或删除');
+      }
+      remaining.splice(index, 1);
+    }
+  }
+  if (theme && !themeRevealAt(stages)) throw new HttpError(400, '填写主题时需要添加揭题阶段');
+  const changesUrl = Object.hasOwn(body, 'externalSignupUrl');
+  const changesNote = Object.hasOwn(body, 'externalSignupNote');
+  const externalSignupUrl = changesUrl ? httpsLink(body.externalSignupUrl, '外部登记链接') : old?.externalSignupUrl || '';
+  const externalSignupNote = changesNote
+    ? field(body.externalSignupNote, '外部登记说明', 200, false) : old?.externalSignupNote || '';
+  if (externalSignupNote && !externalSignupUrl) throw new HttpError(400, '填写外部登记说明时需要提供登记链接');
+  return { stages: JSON.stringify(stages), theme, externalSignupUrl, externalSignupNote };
+}
+
+function scheduleChanges(old, next) {
+  if (old?.publication !== 'published') return [];
+  return [
+    ['地点', next.venue !== old.venue],
+    ['时间', next.startsAt !== old.startsAt || next.endsAt !== old.endsAt],
+    ['赛程', next.stages !== old.stages],
+    ['其他安排', next.schedule !== old.schedule],
+    ['外部登记', next.externalSignupUrl !== old.externalSignupUrl || next.externalSignupNote !== old.externalSignupNote]
+  ].filter(([, changed]) => changed).map(([name]) => name);
+}
+
+function isStaffOf(db, id, user) {
+  return Boolean(user && db.prepare('SELECT 1 FROM jam_staff WHERE jam_id = ? AND user_id = ?').get(id, user.id));
+}
+
+function visibleTheme(db, row, user, stages) {
+  const { theme } = db.prepare('SELECT theme FROM jams WHERE id = ?').get(row.id);
+  if (row.hostId === user?.id) return theme;
+  if (user?.isReviewer && ['pending', 'returned', 'taken_down'].includes(row.publication)) return theme;
+  const revealAt = themeRevealAt(stages);
+  return revealAt && revealAt <= now() ? theme : '';
 }
 
 function articleBlocks(input) {
@@ -143,15 +230,22 @@ export function manageJamEditorToken(db, id, user, method) {
   });
 }
 
+function addUpdate(db, id, kind, body, imageUrl, workUrl, time) {
+  db.prepare(`
+    INSERT INTO updates (id, jam_id, kind, body, image_url, work_url, published_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(uuid(), id, kind, body, imageUrl, workUrl, time);
+}
+
 function ownJam(db, id, user) {
   const row = rowFor(db, id);
   if (row.hostId !== user.id) throw new HttpError(403, '仅发起人可以进行此操作');
   return row;
 }
 
-function confirmedCount(db, id, kind) {
+function confirmedCount(db, id, kind, checkedIn = false) {
   return db.prepare(`
     SELECT count(*) AS count FROM registrations WHERE jam_id = ? AND kind = ? AND state = 'confirmed'
+      ${checkedIn ? "AND checked_in_at != ''" : ''}
   `).get(id, kind).count;
 }
 
@@ -160,7 +254,7 @@ function registrationState(db, id, userId, kind) {
     .get(id, userId, kind)?.state;
 }
 
-function card(row, user) {
+function card(row, user, isStaff = false) {
   const time = now();
   const { hostId, ...summary } = row;
   let status = '报名中';
@@ -171,7 +265,7 @@ function card(row, user) {
   else if (time >= row.startsAt) status = '进行中';
   else if (time >= row.signupDeadline) status = '报名结束';
   return {
-    ...summary, hasCustomDeadline: Boolean(row.hasCustomDeadline), isHost: hostId === user?.id, status,
+    ...summary, hasCustomDeadline: Boolean(row.hasCustomDeadline), isHost: hostId === user?.id, isStaff, status,
     participantOpen: status === '报名中',
     audienceOpen: row.publication === 'published' && time < row.startsAt && row.audience === 'reservation',
     sponsorshipOpen: row.publication === 'published' && time < row.startsAt && Boolean(row.sponsorBrief)
@@ -196,10 +290,11 @@ export function listJams(db, user, mode) {
         j.publication IN ('published', 'canceled') AND (
           EXISTS (SELECT 1 FROM registrations WHERE jam_id = j.id AND user_id = ? AND state != 'canceled')
           OR EXISTS (SELECT 1 FROM sponsorships WHERE jam_id = j.id AND user_id = ? AND state != 'withdrawn')
+          OR EXISTS (SELECT 1 FROM jam_staff WHERE jam_id = j.id AND user_id = ?)
         )
       )
       ORDER BY j.starts_at DESC LIMIT 100
-    `).all(user.id, user.id, user.id);
+    `).all(user.id, user.id, user.id, user.id);
   } else if (mode === 'sponsors') {
     rows = db.prepare(`
       SELECT ${columns} FROM jams WHERE publication = 'published' AND sponsor_brief != '' AND starts_at > ?
@@ -212,19 +307,22 @@ export function listJams(db, user, mode) {
       ORDER BY ends_at <= ?, CASE WHEN ends_at > ? THEN starts_at END, ends_at DESC LIMIT 100
     `).all(time, time);
   }
-  return rows.map((row) => card(row, user));
+  const staffOf = new Set(user ? db.prepare('SELECT jam_id FROM jam_staff WHERE user_id = ?').all(user.id)
+    .map((item) => item.jam_id) : []);
+  return rows.map((row) => card(row, user, staffOf.has(row.id)));
 }
 
 export function getJam(db, id, user) {
   const row = rowFor(db, id);
   visible(row, user);
-  const jam = card(row, user);
+  const jam = card(row, user, isStaffOf(db, id, user));
+  const stages = JSON.parse(row.stages);
   const updates = db.prepare(`
     SELECT id, kind, body, image_url AS imageUrl, work_url AS workUrl, published_at AS publishedAt
-    FROM updates WHERE jam_id = ? ORDER BY published_at DESC, rowid DESC LIMIT 100
+    FROM updates WHERE jam_id = ? AND hidden_at = '' ORDER BY published_at DESC, rowid DESC LIMIT 100
   `).all(id);
   const registrations = jam.isHost ? db.prepare(`
-    SELECT users.id, users.nickname, r.kind, r.state FROM registrations r
+    SELECT users.id, users.nickname, r.kind, r.state, r.checked_in_at AS checkedInAt FROM registrations r
     JOIN users ON users.id = r.user_id
     WHERE r.jam_id = ? AND r.state != 'canceled'
     ORDER BY r.kind, r.state, users.nickname, users.id
@@ -237,16 +335,30 @@ export function getJam(db, id, user) {
     SELECT user_id AS userId, organization, contact, offer, state FROM sponsorships
     WHERE jam_id = ? AND state != 'withdrawn' ORDER BY organization
   `).all(id) : [];
+  const staff = jam.isHost ? db.prepare(`
+    SELECT users.id AS userId, users.nickname FROM jam_staff s JOIN users ON users.id = s.user_id
+    WHERE s.jam_id = ? ORDER BY s.created_at, users.id
+  `).all(id) : [];
+  const checkinRoster = jam.isHost || jam.isStaff ? db.prepare(`
+    SELECT users.id AS userId, users.nickname, r.kind, r.checked_in_at AS checkedInAt FROM registrations r
+    JOIN users ON users.id = r.user_id
+    WHERE r.jam_id = ? AND r.state = 'confirmed'
+    ORDER BY r.kind, users.nickname, users.id
+  `).all(id) : [];
   const sponsorIntent = user && db.prepare(`
     SELECT organization, contact, offer, state FROM sponsorships WHERE jam_id = ? AND user_id = ?
   `).get(id, user.id);
   return {
-    ...jam, ...readArticle(row), updates, registrations, reviews, sponsorships, sponsorIntent: sponsorIntent || null,
+    ...jam, ...readArticle(row), stages, themeRevealAt: themeRevealAt(stages),
+    updates, registrations, reviews, sponsorships, sponsorIntent: sponsorIntent || null, staff, checkinRoster,
     canReview: Boolean(user?.isReviewer && !jam.isHost),
     signupState: registrationState(db, id, user?.id || '', 'participant') || '',
     audienceState: registrationState(db, id, user?.id || '', 'audience') || '',
     registrationCount: confirmedCount(db, id, 'participant'),
-    audienceCount: confirmedCount(db, id, 'audience')
+    audienceCount: confirmedCount(db, id, 'audience'),
+    checkedInCount: confirmedCount(db, id, 'participant', true),
+    audienceCheckedInCount: confirmedCount(db, id, 'audience', true),
+    theme: visibleTheme(db, row, user, stages)
   };
 }
 
@@ -275,6 +387,8 @@ export function saveJam(db, user, body, id) {
     const capacity = limit(body.capacity ?? 0);
     const audienceCapacity = limit(body.audienceCapacity ?? 0);
     const { coverUrl, contentBlocks, contentRevision } = updatedArticle(body, old);
+    const operations = updatedOperations(db, body, old, startsAt, endsAt, editedAt);
+    const { stages, theme, externalSignupUrl, externalSignupNote } = operations;
     if (old) {
       if (old.publication === 'published' && (title !== old.title || description !== old.description ||
           sponsorBrief !== old.sponsorBrief)) {
@@ -290,21 +404,27 @@ export function saveJam(db, user, body, id) {
           (audienceCapacity && audienceCapacity < confirmedCount(db, id, 'audience'))) {
         throw new HttpError(409, '可用名额不得少于已确认的报名人数');
       }
+      const changes = scheduleChanges(old, { venue, startsAt, endsAt, schedule, ...operations });
       db.prepare(`
         UPDATE jams SET title = ?, description = ?, venue = ?, schedule = ?, submission_url = ?,
         starts_at = ?, ends_at = ?, signup_deadline = ?, signup_mode = ?, capacity = ?,
           audience = ?, audience_capacity = ?, sponsor_brief = ?, edited_at = ?,
-          cover_url = ?, content_blocks = ?, content_revision = ? WHERE id = ?
+          cover_url = ?, content_blocks = ?, content_revision = ?, stages = ?, theme = ?,
+          external_signup_url = ?, external_signup_note = ?, schedule_updated_at = ? WHERE id = ?
       `).run(title, description, venue, schedule, submissionUrl, startsAt, endsAt, signupDeadline, signupMode,
-        capacity, audience, audienceCapacity, sponsorBrief, editedAt, coverUrl, contentBlocks, contentRevision, id);
+        capacity, audience, audienceCapacity, sponsorBrief, editedAt, coverUrl, contentBlocks, contentRevision,
+        stages, theme, externalSignupUrl, externalSignupNote, changes.length ? editedAt : old.scheduleUpdatedAt, id);
+      if (changes.length) addUpdate(db, id, 'notice', '活动安排已更新：' + changes.join('、'), '', '', editedAt);
     } else {
       db.prepare(`
         INSERT INTO jams (id, host_id, title, description, venue, schedule, submission_url, starts_at,
           ends_at, signup_deadline, signup_mode, capacity, audience, audience_capacity, sponsor_brief, edited_at,
-          cover_url, content_blocks, content_revision, publication)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')
+          cover_url, content_blocks, content_revision, stages, theme, external_signup_url, external_signup_note,
+          publication)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')
       `).run(jamId, user.id, title, description, venue, schedule, submissionUrl, startsAt, endsAt, signupDeadline,
-        signupMode, capacity, audience, audienceCapacity, sponsorBrief, editedAt, coverUrl, contentBlocks, contentRevision);
+        signupMode, capacity, audience, audienceCapacity, sponsorBrief, editedAt, coverUrl, contentBlocks, contentRevision,
+        stages, theme, externalSignupUrl, externalSignupNote);
     }
   });
   return getJam(db, jamId, user);
@@ -341,7 +461,7 @@ export function changePublication(db, id, user, input) {
     if (action === 'submit') revokeEditorToken(db, id);
     db.prepare('INSERT INTO reviews VALUES (?, ?, ?, ?, ?)').run(id, user.id, action, reason, time);
     if (action === 'cancel') {
-      db.prepare("INSERT INTO updates VALUES (?, ?, 'notice', ?, '', '', ?)").run(uuid(), id, '活动取消。' + reason, time);
+      addUpdate(db, id, 'notice', '活动取消。' + reason, '', '', time);
     }
   });
   return getJam(db, id, user);
@@ -359,7 +479,7 @@ export function setRegistration(db, id, user, kind, join) {
     if (!join) {
       if (!previous || previous === 'canceled') return;
       if (row.startsAt <= now()) throw new HttpError(409, '活动开始后无法取消');
-      db.prepare("UPDATE registrations SET state = 'canceled' WHERE jam_id = ? AND user_id = ? AND kind = ?")
+      db.prepare("UPDATE registrations SET state = 'canceled', checked_in_at = '' WHERE jam_id = ? AND user_id = ? AND kind = ?")
         .run(id, user.id, kind);
       return;
     }
@@ -372,8 +492,8 @@ export function setRegistration(db, id, user, kind, join) {
     if (capacity && confirmedCount(db, id, kind) >= capacity) throw new HttpError(409, '名额已满');
     const state = kind === 'participant' && row.signupMode === 'review' ? 'pending' : 'confirmed';
     db.prepare(`
-      INSERT INTO registrations VALUES (?, ?, ?, ?)
-      ON CONFLICT(jam_id, user_id, kind) DO UPDATE SET state = excluded.state
+      INSERT INTO registrations (jam_id, user_id, kind, state) VALUES (?, ?, ?, ?)
+      ON CONFLICT(jam_id, user_id, kind) DO UPDATE SET state = excluded.state, checked_in_at = ''
     `).run(id, user.id, kind, state);
   });
   return getJam(db, id, user);
@@ -405,7 +525,7 @@ export function publishUpdate(db, id, user, input) {
   const body = field(input.body, '动态内容', 2000);
   const imageUrl = httpsLink(input.imageUrl, '照片链接');
   const workUrl = httpsLink(input.workUrl, '作品或相册链接');
-  db.prepare('INSERT INTO updates VALUES (?, ?, ?, ?, ?, ?, ?)').run(uuid(), id, kind, body, imageUrl, workUrl, now());
+  addUpdate(db, id, kind, body, imageUrl, workUrl, now());
   return getJam(db, id, user);
 }
 
@@ -444,6 +564,62 @@ export function decideSponsorship(db, id, user, input) {
     if (prior === state) return;
     if (prior !== (state === 'delivered' ? 'accepted' : 'pending')) throw new HttpError(409, '当前状态不能更新');
     db.prepare('UPDATE sponsorships SET state = ? WHERE jam_id = ? AND user_id = ?').run(state, id, sponsorId);
+  });
+  return getJam(db, id, user);
+}
+
+export function setStaff(db, id, user, input) {
+  const staffId = field(input.userId, '签到员账号', 36);
+  if (typeof input.active !== 'boolean') throw new HttpError(400, '请选择添加或移除签到员');
+  transaction(db, () => {
+    const row = ownJam(db, id, user);
+    if (!['draft', 'returned', 'pending', 'published'].includes(row.publication) || row.endsAt <= now()) {
+      throw new HttpError(409, '当前无法管理签到员');
+    }
+    if (staffId === user.id) throw new HttpError(400, '发起人无需添加为签到员');
+    if (!input.active) {
+      db.prepare('DELETE FROM jam_staff WHERE jam_id = ? AND user_id = ?').run(id, staffId);
+      return;
+    }
+    if (!db.prepare('SELECT 1 FROM users WHERE id = ?').get(staffId)) throw new HttpError(404, '找不到这个账号');
+    if (isStaffOf(db, id, { id: staffId })) return;
+    if (db.prepare('SELECT count(*) AS count FROM jam_staff WHERE jam_id = ?').get(id).count >= 20) {
+      throw new HttpError(409, '每场最多 20 名签到员');
+    }
+    db.prepare("INSERT INTO jam_staff VALUES (?, ?, 'checkin', ?)").run(id, staffId, now());
+  });
+  return getJam(db, id, user);
+}
+
+export function checkIn(db, id, user, input) {
+  const kind = choice(input.kind, ['participant', 'audience'], '报名类型');
+  const attendeeId = field(input.userId, '报名账号', 36);
+  if (typeof input.checkedIn !== 'boolean') throw new HttpError(400, '签到状态无效');
+  transaction(db, () => {
+    const row = rowFor(db, id);
+    visible(row, user);
+    if (row.hostId !== user.id && !isStaffOf(db, id, user)) throw new HttpError(403, '仅发起人或本场签到员可以签到');
+    if (row.publication !== 'published') throw new HttpError(409, '当前活动无法签到');
+    const time = now();
+    if (time < checkinOpensAt(row.startsAt) || time > row.endsAt) {
+      throw new HttpError(409, '签到时间为活动开始前 24 小时至活动结束');
+    }
+    if (registrationState(db, id, attendeeId, kind) !== 'confirmed') throw new HttpError(409, '只能为已确认的报名签到');
+    db.prepare(`
+      UPDATE registrations SET checked_in_at = ? WHERE jam_id = ? AND user_id = ? AND kind = ?
+        AND (? = '' OR checked_in_at = '')
+    `).run(input.checkedIn ? time : '', id, attendeeId, kind, input.checkedIn ? time : '');
+  });
+  return getJam(db, id, user);
+}
+
+export function hideUpdate(db, id, updateId, user) {
+  transaction(db, () => {
+    const row = rowFor(db, id);
+    if (row.hostId !== user.id && !user.isReviewer) throw new HttpError(403, '仅发起人或平台审核员可以隐藏动态');
+    const update = db.prepare('SELECT hidden_at AS hiddenAt FROM updates WHERE id = ? AND jam_id = ?').get(updateId, id);
+    if (!update) throw new HttpError(404, '找不到这条动态');
+    if (!update.hiddenAt) db.prepare('UPDATE updates SET hidden_at = ? WHERE id = ?').run(now(), updateId);
   });
   return getJam(db, id, user);
 }
