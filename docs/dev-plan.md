@@ -1,4 +1,6 @@
-# OpenGameJams 后续开发计划
+# OpenGameJams 前期运营计划
+
+> 本文保留 PR #1 的历史设计。当前开发范围、实施顺序和验收记录见[完整赛程三阶段计划](jam-lifecycle.md)。
 
 2026-12-09 · 依据当前代码（`main` 9f39b80）与 [用户需求梳理](product-research/user-needs.md) 的优先级
 
