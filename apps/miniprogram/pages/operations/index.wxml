@@ -1,0 +1,63 @@
+<view class="page">
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view wx:if="{{!info}}" class="card muted">{{busy ? '加载中…' : '下拉刷新重试'}}</view>
+  <block wx:else>
+    <view class="cover">
+      <view class="heading">{{info.title}}</view>
+      <view class="muted">签到与演示 · 北京时间</view>
+    </view>
+    <view class="card" wx:if="{{info.canScan}}">
+      <view class="heading">现场核销</view>
+      <button class="action" bindtap="scan" disabled="{{busy || !info.checkinOpen}}">扫描签到码</button>
+      <view class="muted">活动开始前 24 小时至结束可扫码。手动签到和撤销请返回活动页。</view>
+    </view>
+    <view class="card" wx:for="{{info.tickets}}" wx:key="kind">
+      <view class="heading">{{item.label}}签到</view>
+      <view wx:if="{{item.checkedInAt}}" class="status status--open">已签到 · {{item.time}}</view>
+      <block wx:elif="{{info.checkinOpen}}">
+        <image wx:if="{{item.image}}" class="ticket" mode="aspectFit" src="{{item.image}}"/>
+        <view class="muted">签到码两分钟内有效，请向本场签到员出示。扫码后下拉刷新查看结果。</view>
+        <button class="action" data-kind="{{item.kind}}" bindtap="issue" disabled="{{busy}}">{{item.image ? '刷新签到码' : '生成签到码'}}</button>
+      </block>
+      <view wx:else class="muted">活动开始前 24 小时至结束开放签到。</view>
+    </view>
+    <view class="card stack" wx:if="{{info.stats}}">
+      <view class="heading">活动统计</view>
+      <view>参赛 · 已确认 {{info.stats.participants}} 人，签到 {{info.stats.participantCheckins}} 人</view>
+      <view>观众 · 已预约 {{info.stats.audience}} 人，签到 {{info.stats.audienceCheckins}} 人</view>
+      <view>队伍 {{info.stats.teams}} 支 · 已交 {{info.stats.submitted}} 件 · 已公开 {{info.stats.published}} 件</view>
+      <view class="muted">每队按最新一版计，含退回作品。报名名单可在活动页复制。</view>
+    </view>
+    <view class="card">
+      <view class="heading">公开演示排期</view>
+      <view class="muted" wx:if="{{!info.program.length}}">暂无公开排期</view>
+      <view wx:for="{{info.program}}" wx:key="id" class="slot">
+        <view class="status">{{item.time}} · {{item.minutes}} 分钟</view>
+        <view class="pre">{{index + 1}}. {{item.title}}</view>
+        <view class="pre muted">{{item.authors}}</view>
+      </view>
+    </view>
+    <view class="card" wx:if="{{info.isHost}}">
+      <view class="heading">编排演示</view>
+      <view class="muted">只可选择已公开作品。移除全部后发布可撤下排期。</view>
+      <view class="label">开始时间（北京时间）</view>
+      <view class="row">
+        <picker mode="date" value="{{date}}" data-field="date" bindchange="edit"><view class="picker">{{date}}</view></picker>
+        <picker mode="time" value="{{time}}" data-field="time" bindchange="edit"><view class="picker">{{time}}</view></picker>
+      </view>
+      <view class="label">每件作品时长（含换场，1 至 120 分钟）</view>
+      <input type="number" maxlength="3" value="{{minutes}}" data-field="minutes" bindinput="edit"/>
+      <view class="slot" wx:for="{{order}}" wx:key="id">
+        <view class="pre">{{index + 1}}. {{item.title}} · {{item.authors}}</view>
+        <view class="row">
+          <button class="secondary" data-index="{{index}}" bindtap="move" disabled="{{!index || busy}}">上移</button>
+          <button class="secondary" data-index="{{index}}" data-remove="{{true}}" bindtap="move" disabled="{{busy}}">移除</button>
+        </view>
+      </view>
+      <button class="action" disabled="{{busy || !dirty}}" bindtap="publish">{{order.length ? '发布演示排期' : '撤下排期'}}</button>
+      <view class="label">待安排作品</view>
+      <view class="muted" wx:if="{{!remaining.length}}">暂无待安排作品</view>
+      <button class="secondary pre" wx:for="{{remaining}}" wx:key="id" data-index="{{index}}" bindtap="add" disabled="{{busy}}">加入 · {{item.title}}（{{item.authors}}）</button>
+    </view>
+  </block>
+</view>

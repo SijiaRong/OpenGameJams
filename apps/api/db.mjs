@@ -1,3 +1,4 @@
+import { migrateLifecycle } from './lifecycle.mjs';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -153,6 +154,13 @@ export function openDatabase(path) {
         CREATE INDEX jam_staff_user ON jam_staff(user_id);
         PRAGMA user_version = 4;
       `);
+    });
+  }
+  if (db.prepare('PRAGMA user_version').get().user_version === 4) {
+    transaction(db, () => {
+      if (db.prepare('PRAGMA user_version').get().user_version !== 4) return;
+      migrateLifecycle(db);
+      db.exec('PRAGMA user_version = 5');
     });
   }
   return db;

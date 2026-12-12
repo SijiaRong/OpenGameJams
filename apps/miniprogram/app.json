@@ -6,7 +6,13 @@
     "pages/account/index",
     "pages/edit/index",
     "pages/review/index",
-    "pages/sponsors/index"
+    "pages/sponsors/index",
+    "pages/teams/index",
+    "pages/works/index",
+    "pages/judging/index",
+    "pages/signup/index",
+    "pages/operations/index",
+    "pages/reminders/index"
   ],
   "window": {
     "navigationBarTitleText": "Game Jam",

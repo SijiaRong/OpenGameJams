@@ -1,0 +1,78 @@
+<view class="page">
+  <view wx:if="{{error}}" class="card">
+    <view class="error">{{error}}</view>
+    <button class="secondary" bindtap="load" disabled="{{busy}}">重新加载</button>
+  </view>
+  <view wx:if="{{busy && !form}}" class="muted">加载报名信息…</view>
+  <block wx:if="{{form}}">
+    <block wx:if="{{form.isHost}}">
+      <view class="card">
+        <view class="heading">参赛报名表</view>
+        <view class="muted" wx:if="{{form.canConfigure}}">最多 8 道题。请仅收集办赛所需信息。已有参赛报名后问题锁定。</view>
+        <view class="muted" wx:else>已有参赛报名或报名已截止，问题已锁定。</view>
+        <view wx:for="{{questions}}" wx:key="key">
+          <view class="label">第 {{index + 1}} 题</view>
+          <input data-field="label" data-index="{{index}}" bindinput="change" value="{{item.label}}" disabled="{{!form.canConfigure || busy}}" maxlength="80" placeholder="输入问题" />
+          <view class="row">
+            <switch data-field="required" data-index="{{index}}" bindchange="change" checked="{{item.required}}" disabled="{{!form.canConfigure || busy}}" color="#18604e" />必答
+            <button wx:if="{{form.canConfigure}}" class="secondary" data-index="{{index}}" bindtap="remove" disabled="{{busy}}">移除</button>
+          </view>
+        </view>
+        <view class="row" wx:if="{{form.canConfigure}}">
+          <button class="secondary" bindtap="add" disabled="{{questions.length >= 8 || busy}}">添加问题</button>
+          <button class="action" bindtap="save" data-action="configure" disabled="{{busy}}">保存问题</button>
+        </view>
+      </view>
+      <view class="section-title">收到的报名表 · {{total}}</view>
+      <view wx:for="{{rows}}" wx:key="userId" class="card">
+        <view class="heading">{{item.nickname}} · {{registration[item.state]}}</view>
+        <view class="muted pre">{{item.userId}}</view>
+        <view wx:for="{{questions}}" wx:for-item="question" wx:key="key">
+          <view class="label">{{question.label}}</view>
+          <view class="pre">{{item.answers[index] || '未填'}}</view>
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="card">
+        <view class="heading">报名参赛</view>
+        <view wx:if="{{form.signupState}}" class="status">{{registration[form.signupState]}}</view>
+        <view class="muted" wx:if="{{form.hasQuestions && form.canApply}}">提交后仅你和发起人可见答案。请勿填写敏感信息。</view>
+        <view wx:for="{{questions}}" wx:key="key">
+          <view class="label">{{item.label}}（{{item.required ? '必答' : '选答'}}）</view>
+          <textarea wx:if="{{form.canApply}}" maxlength="240" bindinput="change" data-field="answer" data-index="{{index}}" value="{{answers[index]}}" disabled="{{busy}}" />
+          <view wx:else class="pre">{{answers[index] || '未填'}}</view>
+        </view>
+        <button wx:if="{{form.canApply}}" class="action" data-action="register" bindtap="save" disabled="{{busy}}">提交报名</button>
+        <view wx:elif="{{!form.signupState}}" class="muted">报名已截止</view>
+      </view>
+      <view wx:if="{{form.discoveryOpen || form.looking}}" class="card">
+        <view class="heading">我的找队名片</view>
+        <view class="muted">仅向本场已确认的选手展示昵称、账号编号和技能。入队期间自动隐藏。关闭公开并保存即可删除名片。</view>
+        <view wx:if="{{form.discoveryOpen}}">
+          <view class="label">技能标签（最多 6 项，用逗号隔开）</view>
+          <input bindinput="change" data-field="skills" value="{{skills}}" maxlength="110" placeholder="如 程序、美术、音乐" />
+        </view>
+        <view class="row">
+          <switch checked="{{looking}}" data-field="looking" bindchange="change" color="#18604e" />公开找队
+        </view>
+        <button class="action" data-action="profile" bindtap="save" disabled="{{busy || (!form.discoveryOpen && looking)}}">{{looking ? '保存并公开' : '撤回名片'}}</button>
+      </view>
+      <block wx:if="{{form.discoveryOpen}}">
+        <view class="section-title">正在找队 · {{total}}</view>
+        <view class="muted">开赛后，队长可用账号编号邀请队员。</view>
+        <button class="secondary" bindtap="teams">进入组队</button>
+        <view class="card" wx:for="{{rows}}" wx:key="userId">
+          <view class="heading">{{item.nickname}}</view>
+          <view class="row"><text class="status" wx:for="{{item.skills}}" wx:key="*this">{{item}}</text></view>
+          <button class="secondary" data-id="{{item.userId}}" bindtap="copy">复制账号编号</button>
+        </view>
+      </block>
+    </block>
+    <view class="row" wx:if="{{total > 20}}">
+      <button class="secondary" data-step="-20" disabled="{{start === 0}}" bindtap="turn">上一页</button>
+      <view>{{start + 1}}–{{start + rows.length}} / {{total}}</view>
+      <button class="secondary" data-step="20" disabled="{{start + 20 >= total}}" bindtap="turn">下一页</button>
+    </view>
+  </block>
+</view>

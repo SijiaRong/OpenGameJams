@@ -10,6 +10,9 @@
         <view class="demo-actions">
           <button class="action" bindtap="login" data-preset="host" disabled="{{busy}}">发起人</button>
           <button class="secondary" bindtap="login" data-preset="guest" disabled="{{busy}}">参与者</button>
+          <button class="secondary" bindtap="login" data-preset="teammate" disabled="{{busy}}">队友</button>
+          <button class="secondary" bindtap="login" data-preset="solo" disabled="{{busy}}">个人选手</button>
+          <button class="secondary" bindtap="login" data-preset="judge" disabled="{{busy}}">评委</button>
           <button class="secondary" bindtap="login" data-preset="reviewer" disabled="{{busy}}">审核员</button>
           <button class="secondary" bindtap="login" data-preset="sponsor" disabled="{{busy}}">赞助商</button>
         </view>

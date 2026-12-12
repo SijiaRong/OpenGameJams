@@ -4,7 +4,10 @@ const labels = require('../../lib/states');
 const { stageName } = require('../../lib/stages');
 
 const kindNames = { participant: '参赛', audience: '观众' };
-const cell = (value) => String(value || '').replace(/[\t\r\n]+/g, ' ');
+function cell(value) {
+  const text = String(value || '').replace(/[\t\r\n]+/g, ' ');
+  return /^\s*[=+@-]/.test(text) ? "'" + text : text;
+}
 
 function timeline(jam, time) {
   const stages = jam.stages || [];
@@ -76,6 +79,9 @@ Page({
         })),
         contentBlocks: (jam.contentBlocks || []).map((block, editorKey) => ({ ...block, editorKey })),
         deadlineText: chinaDateTime(jam.signupDeadline),
+        cutoffText: chinaDateTime(jam.submissionDeadline || jam.endsAt),
+        accepting: time >= jam.startsAt && time < (jam.submissionDeadline || jam.endsAt),
+        closed: time >= (jam.submissionDeadline || jam.endsAt),
         editedText: jam.editedAt ? chinaDateTime(jam.editedAt) : '',
         signupLabel: labels.registration[jam.signupState] || '',
         audienceLabel: labels.registration[jam.audienceState] || '',
@@ -270,8 +276,17 @@ Page({
     }
   },
 
+  openFeature(event) {
+    const page = event.currentTarget.dataset.page;
+    if (['teams', 'signup', 'reminders'].includes(page) && !requireLogin()) return;
+    wx.navigateTo({ url: '/pages/' + page + '/index?id=' + this.id });
+  },
+
   register(event) {
     const { action, cancel } = event.currentTarget.dataset;
+    if (action === 'registration' && !cancel && this.data.jam.hasSignupForm) {
+      return this.openFeature({ currentTarget: { dataset: { page: 'signup' } } });
+    }
     return this.update(action, cancel ? 'DELETE' : 'PUT', undefined, cancel ? '已取消' : '已提交');
   },
 

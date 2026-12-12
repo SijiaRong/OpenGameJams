@@ -1,0 +1,78 @@
+<view class="page">
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="card" wx:if="{{!info}}">{{busy ? '正在加载…' : '暂时无法读取评奖信息'}}</view>
+  <view class="card stack" wx:elif="{{info.state === 'off'}}">
+    <view class="heading">本场未开启评奖</view>
+    <form wx:if="{{info.isHost}}" bindsubmit="configure">
+      <view class="muted">展示型活动可跳过。奖项和维度各填 1 至 8 行，每行最多 30 字，开启后锁定。</view>
+      <view class="label">奖项</view>
+      <textarea name="awards" maxlength="247" placeholder="例如最佳游戏，每行一项" />
+      <view class="label">评分维度</view>
+      <textarea name="criteria" maxlength="247" placeholder="例如玩法，每行一项" />
+      <view class="row">玩家投票 <switch name="voting" color="#18604e" /></view>
+      <button class="action" form-type="submit" disabled="{{busy}}">开启评奖</button>
+    </form>
+  </view>
+  <block wx:else>
+    <view class="cover stack">
+      <view class="status">{{info.state === 'open' ? '评审中' : info.state === 'review' ? '复核中' : '结果已公布'}}</view>
+      <view class="heading">{{awardsText}}</view>
+      <view>评分维度 · {{criteriaText}}</view>
+      <view class="muted">各项等权，每项 1 至 10 分。{{info.voting ? '每人一票，单独计数。' : ''}}获奖作品由主办方确认。</view>
+    </view>
+    <view class="card stack" wx:if="{{info.results.length}}">
+      <view class="heading">{{info.state === 'review' ? '获奖预览 · 仅发起人可见' : '获奖作品'}}</view>
+      <view wx:for="{{info.results}}" wx:key="award">
+        <view class="label">{{item.award}}</view>
+        <view>{{item.title}} · {{item.authors}}</view>
+        <button class="secondary" bindtap="copy" data-url="{{item.url}}">复制试玩链接</button>
+      </view>
+      <block wx:if="{{info.state === 'review'}}">
+        <button class="action" bindtap="publish" disabled="{{busy}}">确认并公布</button>
+        <button class="secondary" bindtap="reopen" disabled="{{busy}}">清空预选，恢复评审</button>
+      </block>
+    </view>
+    <view class="card muted" wx:if="{{!info.works.length}}">展厅公开作品后可在此评选。</view>
+    <view class="card stack" wx:for="{{info.works}}" wx:for-item="work" wx:key="id">
+      <view class="heading">{{index + 1}}. {{work.title}}</view>
+      <view class="muted">{{work.authors}}</view>
+      <button class="secondary" bindtap="copy" data-url="{{work.url}}">复制试玩链接</button>
+      <view wx:if="{{info.isHost || info.state === 'published'}}">
+        {{work.average ? '均分 ' + work.average : '暂无评分'}} {{info.voting ? '· ' + work.votes + ' 票' : ''}}
+      </view>
+      <button wx:if="{{work.canVote}}" class="action" bindtap="vote" data-id="{{work.id}}" data-title="{{work.title}}" disabled="{{busy}}">投一票</button>
+      <view wx:if="{{work.voted}}" class="status status--open">已投票</view>
+      <block wx:if="{{info.isHost}}">
+        <view wx:for="{{work.tasks}}" wx:key="judgeId">
+          <view class="label">{{item.nickname}} · {{item.label}}</view>
+          <view class="muted">{{item.judgeId}}</view>
+          <button class="secondary" wx:if="{{!item.scores}}" data-id="{{work.id}}" data-judge="{{item.judgeId}}" bindtap="unassign" disabled="{{busy}}">取消分配</button>
+        </view>
+        <form wx:if="{{info.state === 'open'}}" bindsubmit="assign" data-id="{{work.id}}">
+          <input name="judgeId" placeholder="评委账号编号（在「我的」复制）" maxlength="36" />
+          <button class="secondary" form-type="submit" disabled="{{busy}}">分配给评委</button>
+        </form>
+      </block>
+      <form wx:if="{{work.myScores}}" bindsubmit="score" data-id="{{work.id}}">
+        <view class="label">我的评审</view>
+        <view wx:for="{{info.criteria}}" wx:key="*this" class="row">
+          <view>{{item}}</view>
+          <input name="score{{index}}" type="number" maxlength="2" placeholder="1 至 10" value="{{work.myScores[index] || ''}}" />
+        </view>
+        <button class="action" form-type="submit" disabled="{{busy}}">{{work.myScores.length ? '更新评分' : '提交评分'}}</button>
+      </form>
+    </view>
+    <view class="card" wx:if="{{info.isHost && info.state === 'open' && info.works.length}}">
+      <view class="heading">选择获奖作品</view>
+      <view class="muted">请先处理所有待评任务。每项奖需选择已有评分或得票的作品，进入复核后暂停评分和投票。</view>
+      <view wx:for="{{info.awards}}" wx:key="*this">
+        <view class="label">{{item}}</view>
+        <picker range="{{options}}" value="{{choices[index]}}" bindchange="choose" data-index="{{index}}">
+          <view class="picker">{{options[choices[index]]}}</view>
+        </picker>
+      </view>
+      <button class="action" bindtap="review" disabled="{{busy}}">暂停评审，复核名单</button>
+    </view>
+  </block>
+  <button class="secondary" bindtap="refresh" disabled="{{busy}}">刷新</button>
+</view>

@@ -1,10 +1,11 @@
+import { validateSignup } from './signup.mjs';
 import { randomUUID } from 'node:crypto';
 import { editorTokenStatus, HttpError, requireEditorToken, revokeEditorToken, startEditorToken } from './auth.mjs';
 import { transaction } from './db.mjs';
 
 const columns = `
   id, host_id AS hostId, title, description, venue, starts_at AS startsAt, ends_at AS endsAt,
-  publication, schedule, submission_url AS submissionUrl,
+  publication, schedule,
   COALESCE(NULLIF(signup_deadline, ''), starts_at) AS signupDeadline,
   signup_deadline != '' AS hasCustomDeadline,
   signup_mode AS signupMode, capacity, audience, audience_capacity AS audienceCapacity,
@@ -57,7 +58,7 @@ function limit(value) {
 
 function rowFor(db, id) {
   const row = db.prepare(`
-    SELECT ${columns}, cover_url AS coverUrl, content_blocks AS contentBlocks, content_revision AS contentRevision,
+    SELECT ${columns}, submission_url AS submissionUrl, cover_url AS coverUrl, content_blocks AS contentBlocks, content_revision AS contentRevision,
       stages, schedule_updated_at AS scheduleUpdatedAt, external_signup_url AS externalSignupUrl,
       external_signup_note AS externalSignupNote
     FROM jams WHERE id = ?
@@ -92,6 +93,7 @@ function readStages(input, startsAt, endsAt) {
     if (stages.filter((stage) => stage.kind === kind).length > 1) throw new HttpError(400, stageNames[kind] + '阶段最多一个');
   }
   const at = (kind) => stages.find((stage) => stage.kind === kind)?.startsAt;
+  if (at('submit') && at('submit') <= startsAt) throw new HttpError(400, '截稿时间需晚于活动开始');
   if (at('submit') && at('showcase') && at('submit') > at('showcase')) {
     throw new HttpError(400, '作品提交截止不能晚于公开展示');
   }
@@ -285,16 +287,19 @@ export function listJams(db, user, mode) {
     rows = db.prepare(`SELECT ${columns} FROM jams WHERE publication = 'pending' ORDER BY edited_at LIMIT 100`).all();
   } else if (mode === 'mine') {
     rows = db.prepare(`
-      SELECT ${columns} FROM jams j
+      SELECT ${columns}, EXISTS (
+        SELECT 1 FROM judging_tasks WHERE jam_id = j.id AND judge_id = ?
+      ) AS isJudge FROM jams j
       WHERE j.host_id = ? OR (
         j.publication IN ('published', 'canceled') AND (
           EXISTS (SELECT 1 FROM registrations WHERE jam_id = j.id AND user_id = ? AND state != 'canceled')
           OR EXISTS (SELECT 1 FROM sponsorships WHERE jam_id = j.id AND user_id = ? AND state != 'withdrawn')
           OR EXISTS (SELECT 1 FROM jam_staff WHERE jam_id = j.id AND user_id = ?)
+          OR isJudge
         )
       )
       ORDER BY j.starts_at DESC LIMIT 100
-    `).all(user.id, user.id, user.id, user.id);
+    `).all(user.id, user.id, user.id, user.id, user.id);
   } else if (mode === 'sponsors') {
     rows = db.prepare(`
       SELECT ${columns} FROM jams WHERE publication = 'published' AND sponsor_brief != '' AND starts_at > ?
@@ -317,6 +322,12 @@ export function getJam(db, id, user) {
   visible(row, user);
   const jam = card(row, user, isStaffOf(db, id, user));
   const stages = JSON.parse(row.stages);
+  const submissionDeadline = stages.find(stage => stage.kind === 'submit')?.startsAt || row.endsAt;
+  const time = now();
+  if (!jam.isHost && !user?.isReviewer &&
+      (row.publication !== 'published' || time < row.startsAt || time >= submissionDeadline)) {
+    jam.submissionUrl = '';
+  }
   const updates = db.prepare(`
     SELECT id, kind, body, image_url AS imageUrl, work_url AS workUrl, published_at AS publishedAt
     FROM updates WHERE jam_id = ? AND hidden_at = '' ORDER BY published_at DESC, rowid DESC LIMIT 100
@@ -349,6 +360,8 @@ export function getJam(db, id, user) {
     SELECT organization, contact, offer, state FROM sponsorships WHERE jam_id = ? AND user_id = ?
   `).get(id, user.id);
   return {
+    hasSignupForm: Boolean(db.prepare('SELECT 1 FROM signup_forms WHERE jam_id = ? AND questions != ?').get(id, '[]')),
+    submissionDeadline,
     ...jam, ...readArticle(row), stages, themeRevealAt: themeRevealAt(stages),
     updates, registrations, reviews, sponsorships, sponsorIntent: sponsorIntent || null, staff, checkinRoster,
     canReview: Boolean(user?.isReviewer && !jam.isHost),
@@ -490,6 +503,7 @@ export function setRegistration(db, id, user, kind, join) {
     if (!open) throw new HttpError(409, '当前报名入口已关闭');
     const capacity = kind === 'participant' ? row.capacity : row.audienceCapacity;
     if (capacity && confirmedCount(db, id, kind) >= capacity) throw new HttpError(409, '名额已满');
+    if (kind === 'participant') validateSignup(db, id, user.id);
     const state = kind === 'participant' && row.signupMode === 'review' ? 'pending' : 'confirmed';
     db.prepare(`
       INSERT INTO registrations (jam_id, user_id, kind, state) VALUES (?, ?, ?, ?)
