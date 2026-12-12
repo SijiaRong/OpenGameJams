@@ -2,10 +2,10 @@ const { request, token, storeToken } = require('../../lib/api');
 const { demo } = require('../../lib/config');
 const { displayJam } = require('../../lib/time');
 
-const groups = [['hosted', '我发起的'], ['joined', '我参与的'], ['staff', '签到员']];
+const groups = [['hosted', '我发起的'], ['joined', '我参与的'], ['staff', '签到员'], ['judge', '我的评审']];
 
 function groupJams(jams) {
-  const role = (jam) => (jam.isHost ? 'hosted' : jam.isStaff ? 'staff' : 'joined');
+  const role = (jam) => (jam.isHost ? 'hosted' : jam.isJudge ? 'judge' : jam.isStaff ? 'staff' : 'joined');
   return groups.map(([key, title]) => ({ key, title, jams: jams.filter((jam) => role(jam) === key).map(displayJam) }))
     .filter((group) => group.jams.length);
 }

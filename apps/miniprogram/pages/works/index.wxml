@@ -1,0 +1,85 @@
+<view class="page">
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{!ready}}" class="card muted">{{busy ? '加载中…' : '下拉刷新重试'}}</view>
+  <block wx:else>
+    <view class="cover stack">
+      <view class="status">{{closed ? '已截稿' : '作品与展厅'}}</view>
+      <view class="title">{{title}}</view>
+      <view class="muted">截稿 · {{deadline}}（北京时间）</view>
+      <view class="muted">展示 · {{showcase}} 起，由发起人发布</view>
+    </view>
+    <view wx:if="{{isHost}}" class="section-title">已交 {{count}} / {{teams.length}} 队</view>
+    <view wx:if="{{!isHost && !teams.length && !closed}}" class="card muted">请在活动页确认报名，开赛后创建或加入队伍，由队长交稿。</view>
+    <view wx:for="{{teams}}" wx:key="teamId">
+      <view wx:if="{{isHost}}" class="card event-card" data-id="{{item.teamId}}" bindtap="choose" hover-class="event-card--pressed">
+        <view class="event-topline"><text class="status">{{item.state}}</text><text class="forward"></text></view>
+        <view class="heading">{{item.name}}</view>
+        <view class="muted">{{item.title}}</view>
+      </view>
+      <view wx:if="{{selected && selected.teamId === item.teamId}}" class="card stack">
+        <view class="heading">{{item.name}} · {{selected.state}}</view>
+        <view wx:if="{{selected.lateReason}}" class="event-caption">允许补交一次 · {{selected.lateReason}}</view>
+        <block wx:if="{{selected.work}}">
+          <view class="muted">版本 {{selected.work.revision}} · {{selected.history[0].date}} 收到</view>
+          <view wx:if="{{selected.history[0].lateReason}}">补交原因 · {{selected.history[0].lateReason}}</view>
+          <view class="error" wx:if="{{selected.work.feedback}}">退回原因 · {{selected.work.feedback}}</view>
+          <view wx:if="{{!selected.canSubmit}}" class="stack">
+            <view class="label">{{selected.work.title}} · {{selected.work.authors}}</view>
+            <view class="pre">{{selected.work.description}}</view>
+            <view class="muted pre">运行说明 · {{selected.work.instructions}}</view>
+            <view class="pre">{{selected.work.url}}</view>
+            <button class="secondary" bindtap="copy" data-url="{{selected.work.url}}">复制试玩链接</button>
+            <view class="muted">{{selected.work.consent ? '作者已授权公开' : '仅供审核，未授权公开'}}</view>
+          </view>
+          <button wx:if="{{selected.history.length > 1}}" class="secondary" bindtap="toggle">{{expanded ? '收起' : '查看'}}历史版本</button>
+          <block wx:if="{{expanded}}">
+            <view wx:for="{{selected.history}}" wx:for-item="version" wx:key="revision" wx:if="{{index > 0}}" class="stack">
+              <view class="label">版本 {{version.revision}} · {{version.date}}</view>
+              <view>{{version.title}} · {{version.authors}}</view>
+              <view class="pre">{{version.description}}</view>
+              <view class="muted pre">{{version.instructions}}</view>
+              <view wx:if="{{version.lateReason}}">补交 · {{version.lateReason}}</view>
+              <view wx:if="{{version.feedback}}">退回 · {{version.feedback}}</view>
+              <button class="secondary" bindtap="copy" data-url="{{version.url}}">复制此版链接</button>
+            </view>
+          </block>
+        </block>
+        <block wx:if="{{selected.canSubmit}}">
+          <view class="label">作品名</view>
+          <input data-field="title" value="{{form.title}}" maxlength="80" bindinput="change" />
+          <view class="label">公开署名</view>
+          <input data-field="authors" value="{{form.authors}}" maxlength="300" bindinput="change" placeholder="请勿填写联系方式" />
+          <view class="label">作品简介</view>
+          <textarea data-field="description" value="{{form.description}}" maxlength="1000" bindinput="change" />
+          <view class="label">试玩或下载链接</view>
+          <input data-field="url" value="{{form.url}}" maxlength="2048" bindinput="change" placeholder="https://" />
+          <view class="label">运行说明</view>
+          <textarea data-field="instructions" value="{{form.instructions}}" maxlength="500" bindinput="change" />
+          <view class="row"><switch color="#18604e" data-field="consent" checked="{{form.consent}}" bindchange="change" />同意在展厅公开以上内容</view>
+          <view class="muted">平台只保存链接，请为每个版本提供独立地址。改稿后需重新审核。</view>
+          <button class="action" data-action="submit" bindtap="act" disabled="{{busy}}">{{selected.lateReason ? '使用补交机会' : selected.work ? '提交新版' : '提交作品'}}</button>
+        </block>
+        <block wx:if="{{isHost && (!selected.work || selected.work.status !== 'published')}}">
+          <view class="label">审核与补交</view>
+          <input placeholder="退回或补交原因" value="{{reason}}" maxlength="200" bindinput="reason" />
+          <view class="row">
+            <button wx:if="{{selected.work.status === 'submitted'}}" class="action" data-action="approve" bindtap="act" disabled="{{busy}}">通过</button>
+            <button wx:if="{{selected.work && selected.work.status !== 'returned'}}" class="secondary" data-action="return" bindtap="act" disabled="{{busy}}">退回</button>
+            <button wx:if="{{closed && !selected.lateReason}}" class="secondary" data-action="grantLate" bindtap="act" disabled="{{busy}}">允许补交一次</button>
+          </view>
+          <button wx:if="{{selected.work.status === 'approved'}}" class="action" data-action="publish" bindtap="act" disabled="{{busy || !showReady || !selected.work.consent}}">发布到展厅</button>
+        </block>
+      </view>
+    </view>
+    <view class="section-title">公开展厅 · {{gallery.length}}</view>
+    <view wx:if="{{!gallery.length}}" class="card muted">尚无已公开的作品，下拉刷新查看。</view>
+    <view wx:for="{{gallery}}" wx:key="id" class="card stack">
+      <view class="heading">{{item.title}}</view>
+      <view class="muted">{{item.authors}} · 版本 {{item.revision}}</view>
+      <view class="pre">{{item.description}}</view>
+      <view class="muted pre">运行说明 · {{item.instructions}}</view>
+      <view class="pre">{{item.url}}</view>
+      <button class="action" data-url="{{item.url}}" bindtap="copy">复制试玩链接</button>
+    </view>
+  </block>
+</view>

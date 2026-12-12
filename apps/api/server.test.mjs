@@ -779,7 +779,7 @@ test('host or reviewer hides a single update idempotently', async (t) => {
   assert.deepEqual((await request(detail, 200, { token: guest })).updates, []);
 });
 
-test('version 3 database upgrades to version 4 without changing existing data', (t) => {
+test('version 3 database upgrades to version 5 without changing existing data', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'open-game-jams-v3-'));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   const path = join(folder, 'v3.sqlite');
@@ -851,7 +851,7 @@ test('version 3 database upgrades to version 4 without changing existing data', 
     .all().map(({ name }) => [name, db.prepare(`PRAGMA table_xinfo(${name})`).all().map((column) => ({ ...column }))]);
   for (let opening = 0; opening < 2; opening++) {
     const db = openDatabase(path);
-    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 4);
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version, 5);
     const after = snapshot(db);
     for (const name of tables) {
       assert.deepEqual(after[name].map((row) => Object.fromEntries(Object.keys(before[name][0] || {})
@@ -865,4 +865,103 @@ test('version 3 database upgrades to version 4 without changing existing data', 
     assert.deepEqual(shape(db), shape(fresh));
     db.close();
   }
+});
+
+test('organizer rehearsal: registration through team submissions, public gallery, judging and rerun', async t => {
+  const epoch = Date.now();
+  t.mock.timers.enable({ apis: ['Date'], now: epoch });
+  const at = minutes => new Date(epoch + minutes * 60000).toISOString();
+  const advance = minutes => t.mock.timers.setTime(Date.parse(at(minutes)));
+  const { request, db } = await start(t, { demo: true });
+  const [host, reviewer, captain, mate, solo, judge, voter] = await Promise.all(
+    ['host', 'reviewer', 'guest', 'teammate', 'solo', 'judge', 'sponsor'].map(role => demoUser(request, role)));
+  const event = createBody({
+    theme: '雨后', submissionUrl: 'https://example.org/external', startsAt: at(60), endsAt: at(240),
+    stages: [{ kind: 'theme', startsAt: at(60) }, { kind: 'submit', startsAt: at(180) },
+      { kind: 'showcase', startsAt: at(190) }]
+  });
+  async function publish(data) {
+    const jam = await draft(request, host.token, data);
+    await publication(request, jam, host.token, 'submit');
+    await publication(request, jam, reviewer.token, 'approve');
+    return '/api/jams/' + jam.id;
+  }
+  const path = await publish(event);
+  const call = (feature, actor, body, status = 200, method = body ? 'POST' : 'GET') =>
+    request(path + '/' + feature, status, { token: actor?.token, method, body });
+  const register = (actor, status) => call('registration', actor, undefined, status, 'PUT');
+  assert.equal((await request(path, 200)).theme, '');
+  assert.equal((await request(path, 200)).submissionUrl, '');
+  assert.equal((await request(path, 200, { token: host.token })).submissionUrl, event.submissionUrl);
+  await call('signup', host, { action: 'configure', revision: 0, questions: [{ label: '参赛方式', required: true }] });
+  await register(captain, 409);
+  for (const actor of [captain, mate, solo, voter]) {
+    await call('signup', actor, { action: 'answer', revision: 1, answers: ['现场'] });
+    await register(actor, 200);
+  }
+  await call('signup', mate, { action: 'profile', looking: true, skills: ['音乐'] });
+  assert.equal((await call('signup', captain)).profiles[0].userId, mate.user.id);
+  await call('staff', host, { userId: judge.user.id, active: true }, 200, 'PUT');
+  await call('operations', captain, { action: 'issue', kind: 'participant' });
+  const { code } = db.prepare('SELECT code FROM checkin_tickets').get();
+  await call('operations', judge, { action: 'scan', code });
+  assert.equal((await call('operations', host)).stats.participantCheckins, 1);
+  advance(60);
+  assert.equal((await request(path, 200)).submissionUrl, event.submissionUrl);
+  assert.equal((await request(path, 200)).theme, event.theme);
+  const create = async (actor, name) => (await call('teams', actor, { action: 'create', name })).team.id;
+  const teamId = await create(captain, '小雨');
+  await call('teams', captain, { action: 'invite', userId: mate.user.id });
+  await call('teams', mate, { action: 'accept', teamId });
+  const soloId = await create(solo, '个人');
+  await create(voter, '未交组');
+  const entry = {
+    action: 'submit', teamId, revision: 0, title: '雨声', authors: '小雨', instructions: '浏览器打开',
+    description: '音乐游戏', url: 'https://example.org/play', consent: true
+  };
+  await call('works', mate, entry, 403);
+  await call('works', captain, entry);
+  await call('works', captain, { ...entry, revision: 1, title: '雨声 2' });
+  await call('works', solo, { ...entry, teamId: soloId, title: '落雨' });
+  const inbox = await call('works', host);
+  assert.equal(inbox.teams.length, 3);
+  assert.equal(inbox.teams.filter(row => !row.work).length, 1);
+  assert.equal(inbox.teams.find(row => row.teamId === teamId).history.length, 2);
+  advance(180);
+  assert.equal((await request(path, 200)).submissionUrl, '');
+  assert.equal((await request('/api/jams', 200))[0].submissionUrl, undefined);
+  await call('works', captain, { ...entry, revision: 2 }, 409);
+  await call('works', host, { action: 'grantLate', teamId, revision: 2, reason: '现场断网' });
+  await call('works', captain, { ...entry, revision: 2, title: '雨声 3' });
+  await call('works', host, { action: 'approve', teamId, revision: 3 });
+  await call('works', host, { action: 'return', teamId: soloId, revision: 1, reason: '请补充操作说明' });
+  assert.deepEqual((await call('works')).gallery, []);
+  await call('works', host, { action: 'publish', teamId, revision: 3 }, 409);
+  advance(190);
+  await call('works', host, { action: 'publish', teamId, revision: 3 });
+  const gallery = await call('works');
+  assert.equal(gallery.gallery.length, 1);
+  assert.deepEqual(gallery.teams, []);
+  const workId = gallery.gallery[0].id;
+  await call('operations', host, { action: 'schedule', workIds: [workId], startsAt: at(200), minutes: 5 });
+  assert.equal((await call('operations')).program[0].title, '雨声 3');
+  assert.equal((await call('judging')).state, 'off');
+  await call('judging', host, { action: 'configure', awards: ['最佳游戏'], criteria: ['创意', '音效'], voting: true });
+  await call('judging', host, { action: 'assign', workId, judgeId: judge.user.id });
+  const mine = await request('/api/jams?mine=1', 200, { token: judge.token });
+  assert.ok(mine.some(row => row.isJudge && path.endsWith(row.id)));
+  await call('judging', judge, { action: 'score', workId, scores: [9, 8] });
+  await call('judging', mate, { action: 'vote', workId }, 403);
+  await call('judging', voter, { action: 'vote', workId });
+  await call('judging', host, { action: 'review', winners: [workId] });
+  assert.deepEqual((await call('judging')).results, []);
+  await call('judging', host, { action: 'publish', winners: [workId] });
+  assert.equal((await call('judging')).results[0].title, '雨声 3');
+  advance(240);
+  await call('updates', host, { kind: 'recap', body: '感谢参与' }, 201);
+  assert.equal((await call('works')).gallery.length, 1);
+  const rerun = await publish(createBody({ title: event.title }));
+  assert.deepEqual((await request(rerun + '/works', 200, { token: host.token })).teams, []);
+  assert.equal((await request(rerun + '/judging', 200)).state, 'off');
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
 });

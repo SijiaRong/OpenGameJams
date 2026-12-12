@@ -2,7 +2,9 @@ import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { getSession, HttpError, startSession, wechatIdentity } from './auth.mjs';
-import { openDatabase } from './db.mjs';
+import { modules } from './lifecycle.mjs';
+import { startReminders } from './reminders.mjs';
+import { openDatabase, transaction } from './db.mjs';
 import {
   changePublication, checkIn, decideRegistration, decideSponsorship, field, getJam, getJamEditor, hideUpdate,
   listJams, manageJamEditorToken, publishUpdate, saveJam, saveJamEditor, setRegistration, setSponsorship, setStaff
@@ -88,7 +90,7 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false, revie
       if (demo && route === 'POST /api/auth/demo') {
         const input = await readJson(req);
         const preset = field(input.preset, '演示身份', 20);
-        if (!['host', 'guest', 'reviewer', 'sponsor'].includes(preset)) throw new HttpError(400, '请选择演示身份');
+        if (!['host', 'guest', 'reviewer', 'sponsor', 'teammate', 'judge', 'solo'].includes(preset)) throw new HttpError(400, '请选择演示身份');
         return json(res, 200, startSession(db, `demo:${preset}`));
       }
       if (route === 'POST /api/auth/logout') {
@@ -118,6 +120,20 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false, revie
       }
       const hidden = /^\/api\/jams\/([a-f0-9-]{36})\/updates\/([a-f0-9-]{36})$/.exec(pathname);
       if (hidden && method === 'DELETE') return jamJson(200, hideUpdate(db, hidden[1], hidden[2], auth().user));
+      const featureRoute = /^\/api\/jams\/([a-f0-9-]{36})\/([a-z]+)$/.exec(pathname);
+      const feature = featureRoute && modules.get(featureRoute[2]);
+      if (feature && (method === 'GET' || method === 'POST')) {
+        const id = featureRoute[1];
+        const body = method === 'POST' ? await readJson(req) : null;
+        const user = auth(method === 'POST')?.user;
+        const run = () => {
+          const jam = getJam(db, id, user);
+          if (jam.publication !== 'published') throw new HttpError(409, '仅已发布且未取消的活动可使用赛程服务');
+          if (body) feature.act(db, jam, user, body);
+          return feature.view(db, body ? getJam(db, id, user) : jam, user);
+        };
+        return json(res, 200, body ? transaction(db, run) : run());
+      }
       const match = /^\/api\/jams\/([a-f0-9-]{36})(?:\/(registration|audience|registration-review|publication|updates|sponsorship|sponsorship-review|editor|editor-token|page-package|page-preview|staff|checkin))?$/.exec(pathname);
       if (match) {
         const [, id, action] = match;
@@ -210,5 +226,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   }
   const host = demo ? '127.0.0.1' : process.env.HOST || '127.0.0.1';
   const port = Number(process.env.PORT || 8787);
+  if (!demo && process.env.NODE_ENV === 'production') startReminders(config.db);
   buildServer(config).listen(port, host, () => console.log(`Game Jam API listening on ${host}:${port}`));
 }

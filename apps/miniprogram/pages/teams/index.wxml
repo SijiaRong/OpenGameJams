@@ -1,0 +1,72 @@
+<view class="page">
+  <view class="card" wx:if="{{error}}">
+    <view class="error">{{error}}</view>
+    <button class="secondary" bindtap="retry" disabled="{{busy}}">刷新</button>
+  </view>
+  <view class="muted" wx:if="{{!info && busy}}">正在读取队伍…</view>
+  <block wx:if="{{info}}">
+    <view class="cover">
+      <view class="status">{{info.open ? '组队开放中' : '暂不可变更队伍'}}</view>
+      <view class="heading">{{info.isHost ? '参赛队伍 · ' + info.teams.length + ' 队' : info.team ? info.team.name : '参赛组队'}}</view>
+      <view class="muted">北京时间 {{starts}} 至 {{deadline}}</view>
+    </view>
+    <block wx:if="{{info.isHost}}">
+      <view class="card">
+        <view class="heading">未组队 · {{info.unassigned.length}} 人</view>
+        <view class="pre" wx:for="{{info.unassigned}}" wx:key="key">{{item.nickname}}</view>
+      </view>
+      <view class="card" wx:for="{{info.teams}}" wx:key="id">
+        <view class="heading">{{item.name}}</view>
+        <view class="pre" wx:for="{{item.members}}" wx:for-item="player" wx:key="key">
+          {{player.nickname}} {{player.captain ? '· 队长' : ''}}
+        </view>
+      </view>
+    </block>
+    <block wx:elif="{{info.team}}">
+      <view class="card">
+        <view class="heading">队伍成员 · {{info.team.members.length}} 人</view>
+        <view class="pre" wx:for="{{info.team.members}}" wx:key="key">
+          {{item.nickname}} {{item.captain ? '· 队长' : ''}} {{item.me ? '（我）' : ''}}
+        </view>
+        <view class="muted">{{info.team.submitted ? '已交稿，队伍成员已锁定。' : '仅队长可交稿，首次提交后成员锁定。'}}</view>
+        <navigator class="event-caption" url="/pages/works/index?id={{jamId}}">前往作品页 ›</navigator>
+      </view>
+      <block wx:if="{{info.open && !info.team.submitted}}">
+        <view class="card" wx:if="{{info.team.isCaptain}}">
+          <view class="heading">邀请队友</view>
+          <view class="muted">请对方在「我的」复制账号编号，收到邀请后在组队页下拉刷新并接受。</view>
+          <input data-key="account" value="{{account}}" bindinput="edit" placeholder="粘贴队友账号编号" maxlength="36"/>
+          <button class="action" data-action="invite" bindtap="submit" disabled="{{busy || !account}}">发送邀请</button>
+          <view class="label" wx:if="{{info.team.pending.length}}">等待确认</view>
+          <view wx:for="{{info.team.pending}}" wx:key="userId">
+            <view class="event-meta">{{item.userId}}</view>
+            <button class="secondary" data-action="revoke" data-user-id="{{item.userId}}" bindtap="submit" disabled="{{busy}}">撤回邀请</button>
+          </view>
+        </view>
+        <button class="secondary" data-action="{{info.team.isCaptain ? 'dissolve' : 'leave'}}" bindtap="submit" disabled="{{busy}}">
+          {{info.team.isCaptain ? '解散队伍' : '退出队伍'}}
+        </button>
+      </block>
+    </block>
+    <block wx:else>
+      <view class="card">
+        <view class="heading">加入队伍</view>
+        <view class="muted">分享账号编号给队长，收到邀请后下拉刷新。每场只能加入一队，组队后昵称对队友可见。</view>
+        <button class="secondary" bindtap="copy">复制我的账号编号</button>
+        <view wx:for="{{info.invitations}}" wx:key="teamId">
+          <view class="label pre">{{item.name}} · 队长 {{item.captain}}</view>
+          <view class="row">
+            <button class="action" data-team-id="{{item.teamId}}" data-action="accept" bindtap="submit" disabled="{{busy}}">接受</button>
+            <button class="secondary" data-team-id="{{item.teamId}}" data-action="decline" bindtap="submit" disabled="{{busy}}">拒绝</button>
+          </view>
+        </view>
+      </view>
+      <view class="card" wx:if="{{info.open}}">
+        <view class="heading">创建队伍</view>
+        <view class="muted">单人参赛也请建队。建队后你将成为队长，其他邀请自动失效。</view>
+        <input data-key="name" bindinput="edit" maxlength="40" value="{{name}}" placeholder="队伍名称"/>
+        <button class="action" bindtap="submit" data-action="create" disabled="{{busy || !name}}">创建队伍</button>
+      </view>
+    </block>
+  </block>
+</view>

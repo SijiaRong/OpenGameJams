@@ -16,6 +16,7 @@
     "ogj": "node apps/cli/ogj.mjs"
   },
   "dependencies": {
+    "qrcode-generator": "2.0.4",
     "sanitize-html": "2.18.2"
   }
 }

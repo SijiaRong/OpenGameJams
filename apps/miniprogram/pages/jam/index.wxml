@@ -89,7 +89,7 @@
         <view class="label">其他安排</view>
         <view class="pre">{{jam.schedule}}</view>
       </block>
-      <button class="secondary" wx:if="{{jam.submissionUrl && jam.publication === 'published'}}" data-value="{{jam.submissionUrl}}" bindtap="copy">复制作品提交链接</button>
+      <button class="secondary" wx:if="{{jam.submissionUrl && jam.accepting && jam.publication === 'published'}}" data-value="{{jam.submissionUrl}}" bindtap="copy">复制外部投稿链接</button>
     </view>
 
     <view id="participant" class="card stack" wx:if="{{jam.shareable}}">
@@ -106,6 +106,19 @@
         <view class="pre" wx:if="{{jam.externalSignupNote}}">{{jam.externalSignupNote}}</view>
         <button class="secondary" data-value="{{jam.externalSignupUrl}}" bindtap="copy">复制登记链接</button>
         <view class="muted">此项状态以外部平台为准。</view>
+      </view>
+    </view>
+
+    <view class="card stack" wx:if="{{jam.publication === 'published'}}">
+      <view class="heading">{{jam.isHost ? '办赛工作台' : '参加活动'}}</view>
+      <view class="muted">{{jam.closed ? '已截稿' : jam.accepting ? '正在收件' : '开赛后可组队交稿'}} · {{jam.cutoffText}} 截稿（北京时间）</view>
+      <view class="features">
+        <button class="secondary" wx:if="{{jam.isHost || jam.signupState === 'confirmed' || jam.signupState === 'pending'}}" data-page="signup" bindtap="openFeature">{{jam.isHost ? '报名表与答卷' : '报名资料与找队'}}</button>
+        <button class="secondary" wx:if="{{jam.isHost || jam.signupState === 'confirmed'}}" data-page="teams" bindtap="openFeature">{{jam.isHost ? '队伍名单' : '我的队伍'}}</button>
+        <button class="action" data-page="works" bindtap="openFeature">{{jam.isHost ? '收件与发布' : jam.signupState === 'confirmed' ? '交稿与展厅' : '作品展厅'}}</button>
+        <button class="secondary" data-page="judging" bindtap="openFeature">{{jam.isHost ? '评奖管理' : '评审、投票与结果'}}</button>
+        <button class="secondary" data-page="operations" bindtap="openFeature">{{jam.isHost ? '现场、排期与统计' : '签到与演示日程'}}</button>
+        <button class="secondary" wx:if="{{jam.signupState === 'confirmed' && !jam.closed}}" data-page="reminders" bindtap="openFeature">订阅赛程提醒</button>
       </view>
     </view>
 

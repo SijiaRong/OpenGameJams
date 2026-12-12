@@ -23,12 +23,12 @@
       </view>
       <view class="label">其他安排（可选）</view>
       <textarea data-field="schedule" value="{{schedule}}" maxlength="2000" bindinput="change" placeholder="赛程之外的补充说明，如餐食、住宿和设备" />
-      <view class="label">作品提交入口（可选）</view>
+      <view class="label">额外的外部投稿入口（可选）</view>
       <input data-field="submissionUrl" value="{{submissionUrl}}" maxlength="2048" bindinput="change" placeholder="官方 HTTPS 投稿链接" />
     </view>
     <view class="card">
       <view class="heading">赛程（北京时间）</view>
-      <view class="muted">阶段可安排在活动开始前 24 小时至活动结束之间，保存后按时间排序。揭题、作品提交截止和公开展示各限一个。</view>
+      <view class="muted">阶段可安排在活动开始前 24 小时至活动结束之间，保存后按时间排序。揭题、作品提交截止和公开展示各限一个。站内组队和交稿在开赛后开放，未设截稿时间时按活动结束时间截稿。截稿且到达展示时间后可发布作品。</view>
       <view class="muted stage-empty" wx:if="{{pendingStages}}">复办的阶段将按原活动的相对时间，在选定开始时间后自动换算。</view>
       <block wx:else>
         <view class="muted stage-empty" wx:if="{{!stages.length}}">还没有阶段。可先选好开始和结束时间，再填入模板。</view>
