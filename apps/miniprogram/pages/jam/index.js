@@ -1,13 +1,31 @@
 const { request, requireLogin } = require('../../lib/api');
 const { chinaDateTime, displayJam } = require('../../lib/time');
 const labels = require('../../lib/states');
+const { stageName } = require('../../lib/stages');
+
+const kindNames = { participant: '参赛', audience: '观众' };
+const cell = (value) => String(value || '').replace(/[\t\r\n]+/g, ' ');
+
+function timeline(jam, time) {
+  const stages = jam.stages || [];
+  const active = jam.publication !== 'canceled';
+  let current = -1;
+  stages.forEach((stage, index) => { if (stage.startsAt <= time) current = index; });
+  const next = stages.findIndex((stage) => stage.startsAt > time);
+  return stages.map((stage, index) => ({
+    ...stage, key: index, name: stageName(stage), timeText: chinaDateTime(stage.startsAt),
+    tag: !active ? '' : index === current && time < jam.endsAt ? '进行中' : index === next ? '下一步' : '',
+    past: index < current || time >= jam.endsAt
+  }));
+}
 
 Page({
   data: {
     jam: null, loading: true, busy: false, error: '',
     agentOpen: false, agentBusy: false, agentError: '', agentToken: '', agentExpiry: '',
     kind: 'notice', body: '', imageUrl: '', workUrl: '', reason: '',
-    organization: '', contact: '', offer: ''
+    organization: '', contact: '', offer: '',
+    staffUserId: '', checkinKind: 'participant', checkinQuery: '', checkinList: [], checkinStats: ''
   },
 
   onLoad({ id, target }) {
@@ -33,9 +51,29 @@ Page({
     if (!agentEditable) this.closeAgentAccess();
     if (shareable) wx.showShareMenu({ menus: ['shareAppMessage'] });
     else wx.hideShareMenu();
+    const time = new Date().toISOString();
+    const showcase = (jam.stages || []).find((stage) => stage.kind === 'showcase');
+    const revealPending = Boolean(jam.themeRevealAt) && jam.themeRevealAt > time;
+    const checkinOpensAt = new Date(Date.parse(jam.startsAt) - 24 * 3600000).toISOString();
     this.setData({
       jam: {
         ...displayJam(jam), shareable, agentEditable,
+        timeline: timeline(jam, time),
+        themeNote: jam.theme && revealPending ? '将于 ' + chinaDateTime(jam.themeRevealAt) + ' 公布，公布前仅发起人和审核员可见' : '',
+        themeRevealText: jam.theme || !jam.themeRevealAt ? '' : revealPending
+          ? '主题将于 ' + chinaDateTime(jam.themeRevealAt) + ' 公布' : '主题已公布，下拉刷新查看',
+        scheduleUpdatedText: jam.scheduleUpdatedAt ? chinaDateTime(jam.scheduleUpdatedAt) : '',
+        showcaseText: showcase ? chinaDateTime(showcase.startsAt) : '',
+        showShowcase: shareable && jam.audience !== 'none' && Boolean(showcase),
+        works: time >= jam.endsAt ? jam.updates.filter((item) => item.workUrl)
+          .map((item) => ({ ...item, time: chinaDateTime(item.publishedAt) })) : [],
+        canManageStaff: jam.isHost && ['draft', 'returned', 'pending', 'published'].includes(jam.publication) &&
+          time < jam.endsAt,
+        showCheckin: (jam.isHost || jam.isStaff) && shareable,
+        checkinOpen: jam.publication === 'published' && time >= checkinOpensAt && time <= jam.endsAt,
+        checkinRoster: (jam.checkinRoster || []).map((item) => ({
+          ...item, key: item.userId + item.kind, time: item.checkedInAt ? chinaDateTime(item.checkedInAt) : ''
+        })),
         contentBlocks: (jam.contentBlocks || []).map((block, editorKey) => ({ ...block, editorKey })),
         deadlineText: chinaDateTime(jam.signupDeadline),
         editedText: jam.editedAt ? chinaDateTime(jam.editedAt) : '',
@@ -50,6 +88,68 @@ Page({
         }))
       }
     });
+    this.filterCheckin();
+  },
+
+  filterCheckin() {
+    const { jam, checkinKind, checkinQuery } = this.data;
+    if (!jam?.showCheckin) return;
+    const query = checkinQuery.trim().toLowerCase();
+    const roster = jam.checkinRoster.filter((item) => item.kind === checkinKind);
+    const checked = roster.filter((item) => item.checkedInAt).length;
+    this.setData({
+      checkinStats: '已签到 ' + checked + ' / 已确认 ' + roster.length,
+      checkinList: query ? roster.filter((item) => item.nickname.toLowerCase().includes(query)) : roster
+    });
+  },
+
+  chooseCheckinKind(event) {
+    this.setData({ checkinKind: event.currentTarget.dataset.kind });
+    this.filterCheckin();
+  },
+
+  searchCheckin(event) {
+    this.setData({ checkinQuery: event.detail.value });
+    this.filterCheckin();
+  },
+
+  checkIn(event) {
+    const { userId, kind, checked } = event.currentTarget.dataset;
+    return this.update('checkin', 'PUT', { userId, kind, checkedIn: !checked }, checked ? '已撤销签到' : '已签到');
+  },
+
+  async addStaff() {
+    const userId = this.data.staffUserId.trim();
+    if (!userId) {
+      wx.showToast({ title: '请输入账号编号', icon: 'none' });
+      return;
+    }
+    if (await this.update('staff', 'PUT', { userId, active: true }, '已添加签到员')) this.setData({ staffUserId: '' });
+  },
+
+  removeStaff(event) {
+    return this.update('staff', 'PUT', { userId: event.currentTarget.dataset.userId, active: false }, '已移除签到员');
+  },
+
+  copyRoster() {
+    const jam = this.data.jam;
+    if (!jam?.isHost) return;
+    const rows = [['昵称', '类型', '状态', '签到时间'], ...jam.registrations.map((item) => [
+      item.nickname, kindNames[item.kind], item.label, item.checkedInAt ? chinaDateTime(item.checkedInAt) : ''
+    ])];
+    wx.setClipboardData({ data: rows.map((row) => row.map(cell).join('\t')).join('\n') });
+  },
+
+  showShowcase() { wx.pageScrollTo({ selector: '#audience', duration: 300 }); },
+
+  async hideUpdate(event) {
+    const confirmed = await new Promise((resolve) => {
+      wx.showModal({
+        title: '隐藏这条动态', content: '隐藏后所有人都不会再看到这条动态。',
+        success: (result) => resolve(result.confirm), fail: () => resolve(false)
+      });
+    });
+    if (confirmed) await this.update('updates/' + event.currentTarget.dataset.id, 'DELETE', undefined, '动态已隐藏');
   },
 
   async load() {

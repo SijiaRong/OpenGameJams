@@ -14,6 +14,7 @@
       <button class="action" wx:if="{{jam.isHost && (jam.publication === 'draft' || jam.publication === 'returned' || jam.publication === 'published')}}" bindtap="edit">编辑活动</button>
       <button class="secondary" wx:if="{{jam.isHost && (jam.publication === 'published' || jam.publication === 'canceled')}}" bindtap="duplicate">复办</button>
       <button class="secondary" wx:if="{{jam.shareable}}" open-type="share">分享活动</button>
+      <button class="secondary" wx:if="{{jam.showShowcase}}" bindtap="showShowcase">查看展示</button>
     </view>
     <view wx:if="{{error}}" class="error">{{error}}</view>
     <button class="secondary" wx:if="{{jam.pageUrl || jam.canPreviewPage}}" bindtap="openCustomPage">{{jam.canPreviewPage ? '预览活动专页' : '查看活动专页'}}</button>
@@ -65,13 +66,27 @@
 
     <view class="card stack">
       <view class="heading">参加指南</view>
-      <view class="muted" wx:if="{{jam.editedText}}">活动信息更新于 {{jam.editedText}}</view>
+      <view class="muted" wx:if="{{jam.scheduleUpdatedText}}">安排更新于 {{jam.scheduleUpdatedText}}</view>
+      <view class="muted" wx:if="{{jam.isHost && jam.editedText}}">活动信息更新于 {{jam.editedText}}（仅发起人可见）</view>
       <view class="label">地点或线上入口</view>
       <view class="pre">{{jam.venue}}</view>
       <button class="secondary" data-value="{{jam.venue}}" bindtap="copy">复制地点或入口</button>
+      <block wx:if="{{jam.timeline.length}}">
+        <view class="label">赛程（北京时间）</view>
+        <view class="record stage {{item.past && !item.tag ? 'stage--past' : ''}}" wx:for="{{jam.timeline}}" wx:key="key">
+          <view>{{item.timeText}} · {{item.name}} <text class="status {{item.tag === '进行中' ? 'status--live' : 'status--open'}}" wx:if="{{item.tag}}">{{item.tag}}</text></view>
+          <view class="muted pre" wx:if="{{item.note}}">{{item.note}}</view>
+        </view>
+      </block>
+      <block wx:if="{{jam.theme}}">
+        <view class="label">主题</view>
+        <view class="pre">{{jam.theme}}</view>
+        <view class="muted" wx:if="{{jam.themeNote}}">{{jam.themeNote}}</view>
+      </block>
+      <view class="muted" wx:elif="{{jam.themeRevealText}}">{{jam.themeRevealText}}</view>
       <jam-content description="{{jam.description}}" cover-url="{{jam.coverUrl}}" content-blocks="{{jam.contentBlocks}}" />
       <block wx:if="{{jam.schedule}}">
-        <view class="label">关键日程（北京时间）</view>
+        <view class="label">其他安排</view>
         <view class="pre">{{jam.schedule}}</view>
       </block>
       <button class="secondary" wx:if="{{jam.submissionUrl && jam.publication === 'published'}}" data-value="{{jam.submissionUrl}}" bindtap="copy">复制作品提交链接</button>
@@ -86,25 +101,78 @@
         <button class="secondary" wx:if="{{(jam.signupState === 'pending' || jam.signupState === 'confirmed') && (jam.status === '报名中' || jam.status === '报名结束')}}" bindtap="register" data-action="registration" data-cancel="{{true}}" disabled="{{busy}}">取消参赛报名</button>
         <button class="action" wx:elif="{{jam.participantOpen && jam.signupState !== 'declined'}}" bindtap="register" data-action="registration" disabled="{{busy || (jam.capacity && jam.registrationCount >= jam.capacity)}}">{{jam.capacity && jam.registrationCount >= jam.capacity ? '参赛名额已满' : '报名参赛'}}</button>
       </block>
+      <view class="record" wx:if="{{jam.externalSignupUrl}}">
+        <view class="label">必办：外部平台登记</view>
+        <view class="pre" wx:if="{{jam.externalSignupNote}}">{{jam.externalSignupNote}}</view>
+        <button class="secondary" data-value="{{jam.externalSignupUrl}}" bindtap="copy">复制登记链接</button>
+        <view class="muted">此项状态以外部平台为准。</view>
+      </view>
     </view>
 
     <view id="audience" class="card stack" wx:if="{{jam.shareable && (jam.audience !== 'none' || jam.audienceLabel)}}">
       <view class="heading">观众与作品展示</view>
-      <view class="muted" wx:if="{{jam.audience === 'public'}}">公开展示无需预约，见上方的关键日程。</view>
-      <view class="muted" wx:elif="{{jam.audience === 'reservation'}}">{{jam.audienceCount}}{{jam.audienceCapacity ? ' / ' + jam.audienceCapacity : ''}} 人已预约。</view>
+      <block wx:if="{{jam.showcaseText}}">
+        <view class="label">展示时间（北京时间）</view>
+        <view>{{jam.showcaseText}}</view>
+        <view class="label">地点或线上入口</view>
+        <view class="pre">{{jam.venue}}</view>
+      </block>
+      <view class="muted" wx:if="{{jam.audience === 'public'}}">公开展示无需预约，{{jam.showcaseText ? '按上述时间到场即可。' : '时间见赛程中的「公开展示」阶段。'}}</view>
+      <view class="muted" wx:elif="{{jam.audience === 'reservation'}}">展示需预约观众席，{{jam.audienceCount}}{{jam.audienceCapacity ? ' / ' + jam.audienceCapacity : ''}} 人已预约。</view>
       <view class="status" wx:if="{{jam.audienceLabel}}">{{jam.audienceLabel}}</view>
       <block wx:if="{{!jam.isHost && jam.publication === 'published'}}">
         <button class="secondary" wx:if="{{jam.audienceState === 'confirmed' && (jam.status === '报名中' || jam.status === '报名结束')}}" bindtap="register" data-action="audience" data-cancel="{{true}}" disabled="{{busy}}">取消观众预约</button>
         <button class="action" wx:elif="{{jam.audienceOpen}}" bindtap="register" data-action="audience" disabled="{{busy || (jam.audienceCapacity && jam.audienceCount >= jam.audienceCapacity)}}">{{jam.audienceCapacity && jam.audienceCount >= jam.audienceCapacity ? '观众名额已满' : '预约观众席'}}</button>
       </block>
+      <block wx:if="{{jam.works.length}}">
+        <view class="label">作品</view>
+        <view class="record" wx:for="{{jam.works}}" wx:key="id">
+          <view class="muted">{{item.time}}</view>
+          <view class="pre">{{item.body}}</view>
+          <button class="secondary" data-value="{{item.workUrl}}" bindtap="copy">复制作品或相册链接</button>
+        </view>
+      </block>
+    </view>
+
+    <view class="card stack" wx:if="{{jam.canManageStaff}}">
+      <view class="heading">工作人员</view>
+      <view class="muted">签到员可在现场签到，看到已确认的报名昵称。对方在「我的 → 复制账号编号」获取编号。</view>
+      <view class="muted" wx:if="{{!jam.staff.length}}">暂无签到员。</view>
+      <view class="record" wx:for="{{jam.staff}}" wx:key="userId">
+        <view>{{item.nickname}} · 签到员</view>
+        <button class="secondary" data-user-id="{{item.userId}}" bindtap="removeStaff" disabled="{{busy}}">移除</button>
+      </view>
+      <block wx:if="{{jam.staff.length < 20}}">
+        <view class="label">账号编号</view>
+        <input value="{{staffUserId}}" data-field="staffUserId" bindinput="change" maxlength="36" placeholder="粘贴对方的账号编号" />
+        <button class="action" bindtap="addStaff" disabled="{{busy}}">添加签到员</button>
+      </block>
+    </view>
+
+    <view id="checkin" class="card stack" wx:if="{{jam.showCheckin}}">
+      <view class="heading">现场签到</view>
+      <view class="row">
+        <button class="{{checkinKind === 'participant' ? 'action' : 'secondary'}}" data-kind="participant" bindtap="chooseCheckinKind">参赛</button>
+        <button class="{{checkinKind === 'audience' ? 'action' : 'secondary'}}" data-kind="audience" bindtap="chooseCheckinKind">观众</button>
+      </view>
+      <view class="status">{{checkinStats}}</view>
+      <view class="muted" wx:if="{{!jam.checkinOpen}}">{{jam.publication === 'canceled' ? '活动已取消，名单仅供查看。' : '签到时间为活动开始前 24 小时至活动结束。'}}</view>
+      <input value="{{checkinQuery}}" bindinput="searchCheckin" maxlength="30" placeholder="按昵称搜索" />
+      <view class="muted" wx:if="{{!checkinList.length}}">没有匹配的已确认报名。</view>
+      <view class="record" wx:for="{{checkinList}}" wx:key="key">
+        <view>{{item.nickname}}</view>
+        <view class="muted">{{item.time ? '已签到 · ' + item.time : '未签到'}}</view>
+        <button class="{{item.checkedInAt ? 'secondary' : 'action'}}" wx:if="{{jam.checkinOpen}}" data-user-id="{{item.userId}}" data-kind="{{item.kind}}" data-checked="{{item.checkedInAt ? true : false}}" bindtap="checkIn" disabled="{{busy}}">{{item.checkedInAt ? '撤销签到' : '签到'}}</button>
+      </view>
     </view>
 
     <view wx:if="{{jam.isHost && jam.shareable}}" class="card stack">
       <view class="heading">报名与预约名单</view>
       <view class="muted" wx:if="{{!jam.registrations.length}}">暂无报名或预约。</view>
+      <button class="secondary" wx:else bindtap="copyRoster">复制名单</button>
       <view class="record" wx:for="{{jam.registrations}}" wx:key="key">
         <view>{{item.nickname}} · {{item.kind === 'participant' ? '参赛' : '观众'}}</view>
-        <view class="muted">{{item.label}}</view>
+        <view class="muted">{{item.label}}{{item.checkedInAt ? ' · 已签到' : ''}}</view>
         <view class="row" wx:if="{{item.state === 'pending' && (jam.status === '报名中' || jam.status === '报名结束')}}">
           <button class="action" bindtap="decideRegistration" data-user-id="{{item.id}}" data-kind="{{item.kind}}" data-state="confirmed" disabled="{{busy}}">确认</button>
           <button class="secondary" bindtap="decideRegistration" data-user-id="{{item.id}}" data-kind="{{item.kind}}" data-state="declined" disabled="{{busy}}">不通过</button>
@@ -152,6 +220,7 @@
         <view class="pre">{{item.body}}</view>
         <button class="secondary" wx:if="{{item.imageUrl}}" bindtap="preview" data-url="{{item.imageUrl}}">查看公开照片</button>
         <button class="secondary" wx:if="{{item.workUrl}}" data-value="{{item.workUrl}}" bindtap="copy">复制作品或相册链接</button>
+        <button class="secondary" wx:if="{{jam.isHost}}" data-id="{{item.id}}" bindtap="hideUpdate" disabled="{{busy}}">隐藏</button>
       </view>
     </block>
 

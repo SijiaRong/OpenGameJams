@@ -15,7 +15,7 @@
         </view>
       </block>
       <button wx:else class="action" bindtap="login" disabled="{{busy}}" loading="{{busy}}">微信登录</button>
-      <view class="account-privacy muted">报名昵称对活动发起人可见。</view>
+      <view class="account-privacy muted">报名昵称对活动发起人及本场签到员可见。</view>
       <view class="error" wx:if="{{error}}">{{error}}</view>
     </view>
   </view>
@@ -47,13 +47,16 @@
       <view class="state-title">暂时没有活动</view>
       <view>发起或参与活动后可在这里查看进度。</view>
     </view>
-    <navigator class="card event-card" hover-class="event-card--pressed" wx:for="{{jams}}" wx:key="id" url="/pages/jam/index?id={{item.id}}">
-      <view class="event-topline">
-        <view class="status {{item.isHost ? 'status--open' : ''}}">{{item.isHost ? '我发起的' : '我参与的'}} · {{item.status}}</view>
-        <view class="forward" aria-hidden="{{true}}" />
-      </view>
-      <view class="heading">{{item.title}}</view>
-      <view class="event-meta">{{item.scheduleText}}（北京时间）</view>
-    </navigator>
+    <block wx:for="{{jams}}" wx:for-item="group" wx:key="key">
+      <view class="section-title">{{group.title}}</view>
+      <navigator class="card event-card" hover-class="event-card--pressed" wx:for="{{group.jams}}" wx:key="id" url="/pages/jam/index?id={{item.id}}">
+        <view class="event-topline">
+          <view class="status {{item.isHost ? 'status--open' : ''}}">{{group.title}} · {{item.status}}</view>
+          <view class="forward" aria-hidden="{{true}}" />
+        </view>
+        <view class="heading">{{item.title}}</view>
+        <view class="event-meta">{{item.scheduleText}}（北京时间）</view>
+      </navigator>
+    </block>
   </block>
 </view>

@@ -15,3 +15,4 @@
 .content-block-name { color: #18604e; font-weight: 700; }
 .content-block-actions { margin-bottom: 0; }
 .content-block-actions button.secondary { flex: 1 1 120rpx; padding-inline: 10rpx; }
+.stage-empty { margin: 18rpx 0 12rpx; }

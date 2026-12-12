@@ -4,8 +4,8 @@ import { pathToFileURL } from 'node:url';
 import { getSession, HttpError, startSession, wechatIdentity } from './auth.mjs';
 import { openDatabase } from './db.mjs';
 import {
-  changePublication, decideRegistration, decideSponsorship, field, getJam, getJamEditor, listJams,
-  manageJamEditorToken, publishUpdate, saveJam, saveJamEditor, setRegistration, setSponsorship
+  changePublication, checkIn, decideRegistration, decideSponsorship, field, getJam, getJamEditor, hideUpdate,
+  listJams, manageJamEditorToken, publishUpdate, saveJam, saveJamEditor, setRegistration, setSponsorship, setStaff
 } from './jams.mjs';
 import { createPreview, getPageDocument, PAGE_BODY_BYTES, pageStatus, publicPagePath, savePagePackage } from './page-packages.mjs';
 import { respondPage } from './page-renderer.mjs';
@@ -116,7 +116,9 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false, revie
       if (customPages && eventPage && method === 'GET') {
         return respondPage(res, getPageDocument(db, eventPage[1], searchParams.get('preview')));
       }
-      const match = /^\/api\/jams\/([a-f0-9-]{36})(?:\/(registration|audience|registration-review|publication|updates|sponsorship|sponsorship-review|editor|editor-token|page-package|page-preview))?$/.exec(pathname);
+      const hidden = /^\/api\/jams\/([a-f0-9-]{36})\/updates\/([a-f0-9-]{36})$/.exec(pathname);
+      if (hidden && method === 'DELETE') return jamJson(200, hideUpdate(db, hidden[1], hidden[2], auth().user));
+      const match = /^\/api\/jams\/([a-f0-9-]{36})(?:\/(registration|audience|registration-review|publication|updates|sponsorship|sponsorship-review|editor|editor-token|page-package|page-preview|staff|checkin))?$/.exec(pathname);
       if (match) {
         const [, id, action] = match;
         if (!action && method === 'GET') return jamJson(200, getJam(db, id, auth(false)?.user));
@@ -170,6 +172,14 @@ export function buildServer({ db, appId, appSecret, fetcher, demo = false, revie
         if (action === 'sponsorship-review' && method === 'PUT') {
           const { user } = auth();
           return jamJson(200, decideSponsorship(db, id, user, await readJson(req)));
+        }
+        if (action === 'staff' && method === 'PUT') {
+          const { user } = auth();
+          return jamJson(200, setStaff(db, id, user, await readJson(req)));
+        }
+        if (action === 'checkin' && method === 'PUT') {
+          const { user } = auth();
+          return jamJson(200, checkIn(db, id, user, await readJson(req)));
         }
         if (action === 'updates' && method === 'POST') {
           const { user } = auth();
